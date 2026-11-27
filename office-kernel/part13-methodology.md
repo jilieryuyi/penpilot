@@ -1,25 +1,7 @@
----
-title: "第 13 部 方法论"
-sub: "13"
-vol: "下卷 · 编辑与产品化"
-order: 13
-book: true
-date: 2026-11-27
-desc: "保真度测试、样本治理与工程节奏。"
-tags: ["Office", "文档引擎"]
-nav_prev: "/office-kernel/part12-edit-product.html"
-nav_prev_title: "第 12 部 编辑与产品化"
-nav_next: "/office-kernel/appendix.html"
-nav_next_title: "附录"
----
-
-<div class="qr-float">{% include qr.html %}</div>
-
-
 # 第 13 部 方法论
 
-> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 12 部 编辑与产品化](part12-edit-product.html) | **下一部**：[附录](appendix.html)
+> **导航**：[总目录](README.md)
+> **上一部**：[第 12 部 编辑与产品化](part12-edit-product.md) | **下一部**：[附录](appendix.md)
 
 前面十二部讲"怎么实现"，这一部讲"**怎么知道实现对了**"。
 对 Office 内核来说，这一部的重要性不低于任何一部分 ——
@@ -30,8 +12,13 @@ nav_next_title: "附录"
 <a id="ch-13-1"></a>
 ## 13.1 保真度测试
 
-> **前置**：[9.3 三个层级](part09-model.html#ch-9-3) · [10.3 断行](part10-layout.html#ch-10-3)
+> **前置**：[9.3 三个层级](part09-model.md#ch-9-3) · [10.3 断行](part10-layout.md#ch-10-3)
 > **相关**：[13.3 基准](#ch-13-3) · [13.4 踩坑总表](#ch-13-4)
+
+
+![图 13-1](assets/fig-13-1-fidelity-ladder.svg)
+
+*图 13-1　保真度五级阶梯：越往下越容易断言，越往上越接近「人觉得对不对」*
 
 ### 问题
 
@@ -90,7 +77,7 @@ abs(got - want) <= 0.01   // pt
 <a id="ch-13-2"></a>
 ## 13.2 探针文化
 
-> **前置**：[11.7 前端交互](part11-render.html#ch-11-7) · [12.4 命中测试](part12-edit-product.html#ch-12-4)
+> **前置**：[11.7 前端交互](part11-render.md#ch-11-7) · [12.4 命中测试](part12-edit-product.md#ch-12-4)
 > **相关**：[13.4 踩坑总表](#ch-13-4)
 
 ### 问题
@@ -189,7 +176,7 @@ function start() {
 <a id="ch-13-3"></a>
 ## 13.3 基准与回归
 
-> **前置**：[10.13 性能](part10-layout.html#ch-10-13)
+> **前置**：[10.13 性能](part10-layout.md#ch-10-13)
 > **相关**：[13.1](#ch-13-1)
 
 ### 问题
@@ -240,7 +227,7 @@ function start() {
 ## 13.4 踩坑总表（索引）
 
 > **前置**：全书各章
-> **相关**：[附录 D 完整总表](appendix.html#app-d) · [附录 F 症状速查](appendix.html#app-f)
+> **相关**：[附录 D 完整总表](appendix.md#app-d) · [附录 F 症状速查](appendix.md#app-f)
 
 ### 问题
 
@@ -253,11 +240,11 @@ function start() {
 |---|---|---|
 | **① 三态** | "未设置" ≠ "设为 0/空" | toggle 的 unset/on/off；`indent=0` 被继承覆盖 |
 | **② 编码切换** | 标志位表示"接下来怎么解"，不是"压了没有" | `fcCompressed`；`\'hh` 的代码页 |
-| **③ 索引空间** | 两套坐标混用 | 语义地址 vs hitmap（[9.7](part09-model.html#ch-9-7)） |
-| **④ 生命周期** | 缓存/对象的存活期不一致 | 排版缓存不同步失效（[10.11](part10-layout.html#ch-10-11)） |
-| **⑤ 异步契约** | 调用方式与真实实现不符 | IPC 桥必须返回 Promise（[12.9](part12-edit-product.html#ch-12-9)） |
-| **⑥ 边界哨兵** | 特殊值表示"不存在" | `0xFFFFFFFF` 表示"无 KF8 段"（[6.5](part06-ebook.html#ch-6-5)） |
-| **⑦ 递归状态** | 共享可变状态被递归复用 | 全局正则 `lastIndex` 被重置（[8.3](part08-lightweight-text.html#ch-8-3)） |
+| **③ 索引空间** | 两套坐标混用 | 语义地址 vs hitmap（[9.7](part09-model.md#ch-9-7)） |
+| **④ 生命周期** | 缓存/对象的存活期不一致 | 排版缓存不同步失效（[10.11](part10-layout.md#ch-10-11)） |
+| **⑤ 异步契约** | 调用方式与真实实现不符 | IPC 桥必须返回 Promise（[12.9](part12-edit-product.md#ch-12-9)） |
+| **⑥ 边界哨兵** | 特殊值表示"不存在" | `0xFFFFFFFF` 表示"无 KF8 段"（[6.5](part06-ebook.md#ch-6-5)） |
+| **⑦ 递归状态** | 共享可变状态被递归复用 | 全局正则 `lastIndex` 被重置（[8.3](part08-lightweight-text.md#ch-8-3)） |
 
 ### 三条通用排查动作
 
@@ -277,6 +264,408 @@ function start() {
 
 ---
 
+<a id="ch-13-5"></a>
+## 13.5 工程深水区：零拷贝、对象池与缓存预算
+
+> **前置**：[2.1 ZIP/OPC](part02-foundation.md#ch-2-1) · [10.11 缓存失效](part10-layout.md#ch-10-11) · [11.x 光栅](part11-render.md#ch-11-1)
+> **相关**：[16.2 回滚边界](part16-sandbox-diff.md#ch-16-2)
+
+### 问题
+
+一份 200 MB 的 docx，里面 190 MB 是图片，用户改了一个段落的对齐方式。
+
+如果实现方式正确，这次保存应该只重新压缩 `document.xml`（几十 KB），
+其余 190 MB **一个字节都不变**。如果实现方式错误，它会把 190 MB 解压再压回去：
+
+- 白烧几百毫秒 CPU（每次按键）；
+- **产物字节面目全非** —— 于是 [16.3](part16-sandbox-diff.md#ch-16-3) 的字节账彻底失效；
+- 压缩器换了实现或版本时，可能压出不同结果，甚至触发下游工具的不一致。
+
+这不是"性能优化"，这是**正确性**。
+
+### 算法一：原始字节透传
+
+```go
+// 未改的条目走 CreateRaw + OpenRaw（拷贝**已压缩**字节），不解压也不重压。
+func editorOoxmlMemCopyOne(zw *zip.Writer, f *zip.File) error {
+    h := f.FileHeader
+    raw, err := f.OpenRaw()          // 拿压缩后的原始数据
+    ...
+    fw, err := zw.CreateRaw(&h)      // 按原始 FileHeader 写回
+    ...
+    io.Copy(fw, raw)
+}
+```
+
+改过的那个部件走另一条路（**必须**重压）：
+
+```go
+h.Method = zip.Deflate
+// 大小/CRC 交给 zip.Writer 在 Close 时按实际写入重算（CreateHeader 会清零）。
+fw, err := zw.CreateHeader(&h)
+```
+
+三个值得单独记住的细节：
+
+**细节一：为什么把"搬一个条目"抽成函数。**
+源码原话：
+
+> 之所以要抽出来：重拼（换内容）与新增（插一条）都要把一大堆没动的条目搬过去，
+> 而「搬」的写法一旦有两份，就很容易只在一处改成 `CreateRaw`、另一处退回 `CreateHeader`
+> —— 那种偏差在功能上完全看不出来，**只表现为每次保存都白烧 CPU 且包字节全变**。
+
+**细节二：新增条目必须追加到末尾。**
+
+> OPC 不要求条目有序（`[Content_Types].xml` 排第一只是 Office 的习惯），
+> 而「原地原样拷贝 + 末尾追加」是唯一能保证未改条目**字节级不变**的写法。
+
+**细节三：同名条目必须拒绝。**
+
+> 插入的语义是「新增」，撞名说明调用方给的随机名没起作用 ——
+> 这时**默默覆盖掉已有条目**正是最难排查的那种破坏。
+
+**收尾必检**：每次重拼后跑一次 `editorOoxmlMemCheckPackage(out)`，不通过就整次失败。
+写出一份"能生成但打不开"的包，是最坏的失败形态。
+
+**上限**：`editorOoxmlMaxPart` 同时守在**三处** —— 请求体（新内容）、请求体（整包）、
+以及单个部件解压后的大小。第三处是防 zip bomb：`UncompressedSize64` 与
+`io.LimitReader(rc, max+1)` 双保险。
+
+#### 同一个原则的另一个形态：图片也走原字节
+
+重拼包时"不改的部件字节能级不变"，推广到资源层就是：**能不能不转码**。
+
+```go
+// display/assets.go:204
+// PassthroughEncoded 判定这份字节本身是否已是浏览器可直显的合法编码。
+// 是 → ��原本字节入资产表；不是 → 调用方回落常规编码。
+func PassthroughEncoded(raw []byte) (mime string, ok bool)
+```
+
+它在 `pptx` 上的效果是 **121 倍**：
+
+| 指标 | 转码路径（基线） | 直通路径 | 变化 |
+|---|---:|---:|---|
+| `wall_ms` | 29,979 | **247** | −99.2% |
+| `total_alloc_mb` | 1,331 | **92.8** | −93.0% |
+
+pprof 直接指出了钱花在哪：`image/png.(*Encoder).Encode` 累计 **1,383.19 MB**、
+`base64.EncodeToString` **511.28 MB**、`flate.findMatch` **12.53 s**。
+根因一句话：
+
+> 图片唯一的消费者是"让浏览器显示"，但服务端做了完整的
+> `Decode → 重采样 → png.Encode → base64`。
+
+⚠ **直通必须带判据，不是"跳过处理"**。必须回落的三类：
+
+| 必回落 | 原因 |
+|---|---|
+| 图表光栅化产物 | 源是矢量指令，现画的位图本来就不在文件里 |
+| EMF / WMF / SVG | 浏览器不认这些格式，必须 Go 侧光栅化 |
+| 超绝对像素上限的巨图 | 要先限尺寸，否则解码就 OOM |
+
+判定函数是 `imageFormatByContent`（`docx/image_format.go:17`）：它的前身为拿一个 MIME 字符串
+而调 `image.Decode` 整图解码，换成 `bytes.TrimSpace` + `image.DecodeConfig`（只读文件头）后：
+
+```
+image.NewYCbCr   317.69 MB → 10.57 MB   （−96.7%）
+image.NewNRGBA    44.62 MB → 21.55 MB
+```
+
+⇒ **一个函数只为拿一个字符串，代价是 300 MB。** 详见 [17.5](part17-architecture-perf.md#ch-17-5)。
+
+### 算法二：对象池 —— 置 nil 不是洁癖
+
+```go
+var paintCmdSlicePool = sync.Pool{ New: func() any {
+    s := make([]PaintCmd, 0, 32); return &s } }
+
+func releasePaintCmds(p *[]PaintCmd) {
+    for i := range *p { (*p)[i] = nil }   // ★ 逐元素置 nil
+    *p = (*p)[:0]
+    paintCmdSlicePool.Put(p)
+}
+```
+
+对比同一文件里的另一个池：
+
+```go
+func releaseLayoutRuns(p *[]layoutRun) {
+    *p = (*p)[:0]        // 不置 nil
+    layoutRunSlicePool.Put(p)
+}
+```
+
+**同样是 `sync.Pool`，一个置 nil 一个不置，区别在元素类型**：
+
+- `PaintCmd` 是引用型（可能指着图片/字体/资源表），不置 nil ⇒ 池里长期钉着整页资源
+  ⇒ `sync.Pool` 从"减少分配"变成"内存泄漏"；
+- `layoutRun` 是值类型，不含指针 ⇒ 置 nil 既无对象可断，也没有意义。
+
+> **通用判据**：池的释放函数要不要清元素，只看**元素里有没有引用外部对象**。
+> 有就清（否则钉住整棵树），没有就不清（清了是白干）。
+
+池的另一个前提：**取出来的切片必须先 `[:0]`**，不能假设是空的。
+`sync.Pool` 的语义是"可能拿到，也可能拿到别人用过的"，任何"内容为零"的假设都是 bug。
+
+### 算法三：缓存预算 —— 三道不同层级的闸
+
+页缓存有三层，各自的判据完全不同：
+
+| 层 | 常量 | 判据 | 满时策略 |
+|---|---|---|---|
+| 单次导出 | `editorCBZExportBudgetMs = 250` | **时间** | 至少出 1 页，之后按剩余预算收工 |
+| 单源页缓存 | `editorCBZPageCacheMax = 8` | **条数** | FIFO |
+| 会话页块 | `editorPageCacheMaxBytes = 96 << 20` | **字节** | 按"离最近视口最远"逐出 |
+
+**为什么第一层是"时间"而不是"数量"**：
+
+> `ExportRange` 在 `s.mu` 下被调用，一页位图的解码 + 编码可以是数百毫秒（大页扫描图），
+> 一批 8 页都撞上重页就会**压住 `/pages` 的滚动请求**。
+> 至少出 1 页保证有进展，之后按剩余预算提前收工，把锁还给会话层。
+
+这是"持锁时间"作为稀缺资源来调度的典型例子：**超时预算不是为了快，是为了不解锁别人。**
+
+**为什么第二层是 8 条 FIFO 而不是 LRU**：
+
+> 一页显示记录本身很小（一条 `OpImage` + 资源表），位图以 data URL 挂在 `Assets` 里；
+> 漫画页按落位像素（150dpi 页盒）编码后通常几百 KB，8 页量级几 MB，
+> **远小于会话层的页块缓存上限（96 MB），故只做「抵消滚动时的重复解码」**，
+> 不做字节级核算。FIFO 而不是 LRU：**视口滚动的访问模式本就是顺序的**。
+
+两层缓存用两种判据，是因为它们在**两个不同的尺度上**起作用：
+小缓存只需抵消"上下翻一页"的重复解码（顺序访问，FIFO 最优）；
+大缓存要防总量失控（必须字节核算）。
+
+**为什么逐出到 75% 而不是 100%**：
+
+```go
+target := editorPageCacheMaxBytes * 3 / 4
+for _, c := range cands {
+    if total <= target { break }
+    delete(s.blocks, c.page)
+    total -= c.size
+}
+```
+
+如果逐出到恰好 100%，那么"再多看一页"就会立刻再触发一次逐出 —— 每翻一页付一次
+全表遍历的成本。留 25% 余量是**抗抖动**，不是浪费。
+
+**逐出与失效是两件事，不能混**：
+
+```go
+// invalidateFromLocked 废弃 [first, encodedTo) 的页块并回退编码前沿。
+func (s *editorSession) invalidateFromLocked(first int) { ... s.encodedTo = first }
+
+// evictPageCacheLocked 缓存超限时按「离最近视口最远」逐出。
+func (s *editorSession) evictPageCacheLocked() { /* 只 delete，不动 encodedTo */ }
+```
+
+`invalidateFromLocked` 动 `encodedTo`（**正确性**：几何变了，之后的页块全都作废），
+`evictPageCacheLocked` 不动（**只影响再回看的 CPU**）。
+若逐出也回退 `encodedTo`，编码前沿会永远原地踏步。
+
+而 `invalidateFromLocked` 本身还有一条硬约束：
+
+> 页盒几何变化只影响「首个变化页及其之后」…… **绝不能一变就整体回零**：
+> approx 追高时页高每批都在细化，**整体回零会让 `encodedTo` 永远停在 0**，
+> pump 与 `/pages` 都无法前进。
+
+"永远停在 0"是个很典型的死锁形态：每次细化都全量作废 ⇒ 永远没有一页是"稳定可用"的。
+
+#### 第四道闸：像素缓存的字节上限
+
+除了页缓存，图片解码后的像素也得有预算。
+
+```go
+// docx/layout_image_cache.go:40
+const defaultDecodedImageCacheLimit = 64 << 20   // 64 MB，单 File 局部
+```
+
+两个要素决定了它能不能真的省下来：
+
+**① 键必须是 `PartPath`，不能是 `rId`。**
+那份 121 页的样本里有 **103 个 `headerReference` + 118 个 `footerReference`**，
+而 `word/media/` 下只有 42 个文件 —— 典型情形是 **47 个页眉页脚关系全指向同一张
+`word/media/image2.jpeg`**。用 `rId` 做键，47 个引用各缓存一份同样的像素：
+缓存"命中率"看着很高，内存翻 47 倍。
+
+⇒ 通用判据：**缓存的键必须是「内容的身份」，不是「引用的身份」。**
+同理，同一张图在不同尺寸下重采样后的位图必须分开缓存（键里要带尺寸）。
+
+**② 预算要按"字节"不按"条数"。**
+条数无法约束内存（一条可能是 4 KB 图标，也可能是 200 MB 扫描页）；
+字节预算 + LRU 才能给出上界。63 MB 与 65 MB 的图差别不大，
+但 1 千个图标与 1 千张扫描页差 4 个数量级。
+
+⇒ 这三个缓存（页块 / 字形 / 像素）的预算单位分别是
+**条数（8）· 分片 FIFO · 字节（64 MB）**——
+选择依据是"哪一维的分布最均匀"，而不是统一抄一个。
+
+### 算法四：字体字节共享 —— 三层，只有中间那层能共享
+
+```js
+// crossOriginIsolated 时用 SharedArrayBuffer，主线程与 WASM Worker 共读同一份 SFNT，
+// 避免 Transferable 掏空后再 slice 第二份；file:// 无 COI 时回退独立 ArrayBuffer。
+// Go 线性内存仍各拷一份 pin（WASM 堆无法直接映射 SAB），共享发生在 JS↔Worker 通道。
+```
+
+三层分别是什么：
+
+| 层 | 能否共享 | 原因 |
+|---|---|---|
+| JS 主线程 ↔ Worker | ✅（有 COI 时） | `SharedArrayBuffer` |
+| Go/WASM 线性内存 | ❌ | WASM 堆无法直接映射 SAB，只能各拷一份 |
+| `file://` 打开（无 COI） | ❌ | 浏览器直接禁用 SAB |
+
+判据函数把三态处理对了：
+
+```js
+function canShare() {
+  if (typeof SharedArrayBuffer === 'undefined') return false;
+  if (typeof crossOriginIsolated !== 'undefined' && !crossOriginIsolated) return false;
+  return true;
+}
+```
+
+`crossOriginIsolated` **未定义**时按"可以"处理（老浏览器/非浏览器宿主），
+这是**向后兼容的乐观默认** —— 如果按"不可以"，老宿主上永远走慢路径。
+
+而 `adopt()` 的第一句是"同 key 已存在则复用"，key 是 `family + bold + italic`。
+这条**槽位键而非内容键**的设计让同一份 `embedRegular` 可以被 Regular/Bold 槽共享引用
+（ECMA-376 §17.8.3.10 `w:embedRegular` 常只嵌一份 Regular）。
+
+### 陷阱与验证
+
+| 陷阱 | 症状 | 验证 |
+|---|---|---|
+| 只在一处用了 `CreateRaw` | 功能全对，但每次保存白烧 CPU、包字节全变 | 改一个小段落保存，比对未改条目的 CRC |
+| 池释放不置 nil | 内存不降反升（钉住了整页资源） | 反复排版同一文档，看 RSS / WASM heap |
+| 逐出也回退编码前沿 | 编码前沿永远不前进（页面永不出） | 断言 `encodedTo` 单调不减（除显式 invalidate） |
+| 缓存上限当硬阈值 | 每加一页触发一次全表逐出 | 统计逐出次数 / 页数比 |
+| 上限只守在请求体 | 单个部件解压后爆内存（zip bomb） | 构造声明 1 GB 的条目 |
+
+---
+
+<a id="ch-13-6"></a>
+## 13.6 工程深水区：多端宿主隔离
+
+> **前置**：[12.9 Electron/VSCode 宿主](part12-edit-product.md#ch-12-9) · [12.10 构建分层](part12-edit-product.md#ch-12-10)
+> **相关**：[15.2 工具契约](part15-agent-tools.md#ch-15-2)
+
+### 问题
+
+同一份内核，要被三个宿主使用：浏览器直开（`file://` 或本地服务）、Electron 壳、VSCode Webview。
+它们的能力集合不一样：
+
+| 能力 | 浏览器 | Electron | VSCode Webview |
+|---|---|---|---|
+| `SharedArrayBuffer` | 需 COI | 通常可用 | 取决于配置 |
+| 写回磁盘 | 需下载/保存对话框 | IPC | 扩展 API |
+| 原生菜单/快捷键 | 无 | 有 | 有 |
+| 文件路径 | 无真实路径 | 有 | 有（虚拟） |
+
+问题不在"能力不同"（那是必然的），而在**同一件事有三份实现时，它们的结论必须一致**。
+
+三份实现永远不可能靠"对齐"保持一致 —— 只能靠**只有一个出口**。
+
+### 架构：唯派发出口 + 唯一裁决点
+
+```js
+/**
+ * 一句话：**三层界面与快捷键只有这一个出口，而它自己不带任何裁决逻辑。**
+ *   · 裁决永远发生在 `capability-gate.js` 的 `guard(op, what)`。
+ *     本模块**不读** `allowedOps`，一行都不读。
+ *   · 执行永远落在内核既有命令上（`bridge.execute(name, value)`）。
+ *     本模块**不碰**编辑器模型，也不自己实现「加粗」这种动作。
+ *   · 于是「同一条命令从功能区 / 悬浮层 / 属性面板 / 快捷键进来结果一致」
+ *     不是靠四份实现对齐出来的，而是因为**四者最终都是同一次 `invoke(id)`**。
+ */
+```
+
+这里最值得学的是**"本模块不读 allowedOps，一行都不读"**这句话的存在理由。
+
+它不是洁癖，它防的是一种具体的腐化路径：
+
+```
+第 1 天：总线里加一句 if (allowedOps.includes(op)) 快速判断 —— 看起来是优化
+第 2 天：某个面板为了"提前变灰"自己读了一次 allowedOps
+第 3 天：两处判断出现分歧（一处漏了 hasFeature，一处漏了 canWriteBack）
+结果：按钮亮着但点了拒、或者按钮灰了但快捷键能用
+```
+
+**裁决必须只有一处**，第二处哪怕只是"提前问一下"都是隐患。
+所以 `guard(op, what)` 是唯一入口，且它自己负责给中文原因（含"为什么不能"），
+总线不补文案 —— 文案分两处写，必然有一天只有一处被更新。
+
+### 为什么快捷键也要走总线
+
+这是全章最反直觉的一条：内核 canvas-editor **自己就带一套编辑快捷键**
+（Ctrl+B/I/U/L/E/R/J、Ctrl+Z/Y …），而且它是按"可编辑"前提**直接执行**的。
+
+不接管会怎样？用户按 Ctrl+S 会**弹出浏览器的保存对话框**；按 Ctrl+B 会**静默改了文档**。
+
+所以本层的价值**不在重新实现这些动作**，而在**在它之前插一道能力裁决**：
+
+> 档位不允许时，内核那一下必须在**抵达之前**就被拦掉，并给出中文原因。
+
+这就引出了三个必须理解的取舍。
+
+### 取舍一：放行之后仍要 `preventDefault + stopPropagation`
+
+```js
+if (ev.preventDefault) ev.preventDefault();
+if (ev.stopPropagation) ev.stopPropagation();
+```
+
+源码原话：
+
+> 裁决**放行**时本层仍然自己执行一次（`invoke` → `run` → `bridge.execute`），
+> 并把事件 `preventDefault()` + `stopPropagation()`，**绝不让内核再执行一遍 ——
+> 双击加粗等于没加粗**。
+
+这是最容易忘的一条：**"拦下被拒的"直觉上很好记，"拦下已放行的"才是 bug 源头。**
+被拒不执行最多是"按了没反应"，已放行执行两次是"按一次加粗、再加粗回来" —— 表现为"失灵"。
+
+配套的验证：`run` 指向的方法必须与内核快捷键绑的是**同一个**（`executeBold` 就是 `executeBold`），
+这一点由 `tools/command_bus_smoke.cjs` 逐条对核。
+
+### 取舍二：`bind: false` —— 登记但不接管
+
+```js
+if (!c || !c.bind) return;              // 只登记不接管
+```
+
+适用场景：内核已经在管、且本层没有增益可言的键（`Ctrl+F` 查找）。
+
+为什么还要登记？为了 `list()` 与可发现性（快捷键面板、帮助）。
+**"这条命令存在"与"这个键归我管"是两件事**，用 `bind` 显式分开。
+
+### 取舍三：键位冲突的判据是"内核这个键做什么"
+
+> 键位冲突的判据是「内核这个键**做什么**」，不是「这个键有没有被占」。
+> `Ctrl+J` 被内核占为两端对齐，那是**真实功能**，本层不得为了新功能把它夺走。
+
+这两种判据的差别在于：
+
+- 「有没有被占」⇒ 只要冲突就换键 ⇒ 你会逐步把内核的编辑快捷键全抢光，
+  用户从 Word 带来的肌肉记忆全部失效；
+- 「它做什么」⇒ 只有当这个键位**在本产品里没有真实语义**时才可用。
+
+**通用判据**：快捷键是用户资产，不是实现细节。抢一个键位的代价，等于让用户重学一次。
+
+### 陷阱与验证
+
+| 陷阱 | 症状 | 验证 |
+|---|---|---|
+| 放行后不 `stopPropagation` | 按一次加粗等于没加粗 | 逐条对核 `run` 与内核绑定是否同一个函数 |
+| 面板自己读 `allowedOps` | 按钮亮着但点了拒 / 按钮灰了但快捷键能用 | 全局搜 `allowedOps`，只允许出现在 `capability-gate.js` |
+| 用"有没有被占"判冲突 | 逐步抢光内核快捷键 | 冲突列表里每条都要能说出"它做什么" |
+| 在 `file://` 下假设有 SAB | 字体池走 SAB 分支后整页崩 | 见 [13.5](#ch-13-5) 的 `canShare()` 三态 |
+| 桥接方法返回 `undefined` | 首屏白屏（前端 `.catch()` 直接炸） | 所有异步语义方法必须返回 Promise |
+
+---
+
 ## 本部小结
 
 1. 保真度测试**断语义量**（y 坐标、行数、分页位置），截图只做辅助；浮点用容差。
@@ -284,5 +673,9 @@ function start() {
 3. 打桩三纪律：**返回 Promise**、兜底要给页面真正持有的引用、`addInitScript` 每次导航重跑。
 4. 基准流程：**先基线、再 pprof、改一处、重测**；复杂度用"规模 ×2 → 时间 ×?" 判断。
 5. 所有坑可归为七类：三态、编码切换、索引空间、生命周期、异步契约、边界哨兵、递归状态。
+6. **零拷贝是正确性问题不只是性能**：未改的部件必须字节级不变（`CreateRaw`/`OpenRaw`），否则字节账失效。
+7. **对象池要不要清元素，只看元素里有没有引用外部对象**；缓存的三层闸分别按时间、条数、字节，且逐出 ≠ 失效。
+8. **多端一致性只能靠"唯一出口 + 唯一裁决点"**；快捷键放行之后仍要 `preventDefault + stopPropagation`。
 
-全书正文到此结束。附录提供速查工具：[附录](appendix.html)。
+第三卷到此结束。接着进入**第四卷：AI 原生内核与工程深水区** ——
+[第 14 部](part14-ai-bridge.md) 讲确定性内核与概率性模型的桥接。

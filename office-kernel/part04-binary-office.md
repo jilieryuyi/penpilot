@@ -27,6 +27,11 @@ nav_next_title: "第 5 部 PDF 解析"
 **核心策略**：不在旧格式上做完整编辑，而是**读出来 → 归化成 OOXML → 走同一条引擎**（[4.5](#ch-4-5)）。
 这一步把"支持 3 种格式"降维成"1 套语义 + 3 个 Reader"。
 
+> 🧠 **开篇先建一个直觉**：[模型 1：集装箱码头](mental-models.md#mm-1)。
+> 这里的箱子（CFB）没有目录树索引，只有一个**链表**（FAT）；
+> 而"箱子里装的东西"（FIB / 片段表 / 目录流）又是三套完全不同的摆放法。
+> 这一部的难点不在格式多，而在**同一个容器里住了三个互相不认识的租客**。
+
 ---
 
 <a id="ch-4-1"></a>
@@ -133,6 +138,55 @@ for i in 0..n-1:
 | 8 位 piece 不除 2 | 文字成段跳错 | `fc/2` |
 | `fCompressed` 当压缩 | 乱码但版式对 | [2.5](part02-foundation.html#ch-2-5) |
 | 按顺序读 piece 而不按 CP | 文字顺序错乱 | 按 CP 升序 |
+
+### 实践切片：样式继承链必须自带"访问集"
+
+上面一句话带过了 `basedOn` 继承链。真实实现里，这条链是**递归**的，
+而递归的入口第一件事就是查 `seen`：
+
+```go
+func (ss *docStylesheet) resolvePara(stds []stdRec, istd int, seen map[int]bool) ParaProps {
+    if istd < 0 || istd >= len(stds) || seen[istd] {
+        return defaultParaProps()
+    }
+    seen[istd] = true
+    pp := defaultParaProps()
+    if stds[istd].istdBase != nilStyle && stds[istd].istdBase != istd {
+        pp = ss.resolvePara(stds, stds[istd].istdBase, seen)
+    }
+    if len(stds[istd].papx) > 2 {
+        prls := parseGrpprl(stds[istd].papx, 2)
+        applyGrpprlPara(&pp, prls)
+    }
+    return pp
+}
+```
+
+`resolveRun` 是同一个模子：同样的 `seen`，同样的 `istdBase != istd`。
+
+这段代码里有**四层防护**，每一层都能单独触发真实故障：
+
+| 防护 | 不写会怎样 |
+|---|---|
+| `seen[istd]` 命中就返回默认值 | **样式 A → B → A** 自环 ⇒ 栈溢出（事故 9） |
+| `istd < 0 \|\| istd >= len(stds)` | `istdBase` 指向不存在的样式 ⇒ panic |
+| `istdBase != istd` | **自环**（自己的基准是自己）⇒ 一次递归就无限 |
+| 先递归再应用自己的 `papx` | 子样式应**覆盖**父样式，顺序反了就是父覆盖子 |
+
+其中第一、三条是**两回事**，必须都写：`istdBase != istd` 只能挡长度为一的自环，
+挡不住 A→B→A；`seen` 只能挡重复，但如果**先递归后标记**，A→B→A 依然无限。
+
+⇒ 可推广的判据：**凡是从文件里读出的“指向自己的索引”（`basedOn`、
+父节点下标、下一段偏移），递归函数必须带一个访问集，并在入口处检查。**
+这不是防御性编程，因为文件**真的会**这么写——不一定是恶意，
+“从别的模板拷样式时改了一半”就能造出环。
+
+同样值得记住的是末尾的**默认值兜底**：`resolvePara` 无论从哪里提前返回，
+返回的都是 `defaultParaProps()` 而不是零值。因为“段落属性”的零值不是“没属性”，
+而是“行距 0、缩进 0、对齐未设”这种**非法状态**。
+
+> 这与 [事故 9 样式成环](postmortems.html#pm-9) 是同一个现场；
+> docx 侧的 `basedOn`（[3.3 四张表](part03-ooxml.html#ch-3-3)）是同一个问题的另一份实现。
 
 ---
 
@@ -252,6 +306,11 @@ Current User 流
 
 > **前置**：[4.2](#ch-4-2) · [4.3](#ch-4-3) · [4.4](#ch-4-4) · [3.9 写回](part03-ooxml.html#ch-3-9)
 > **相关**：[9.1 语义真源](part09-model.html#ch-9-1) · [0.3 统一抽象](part00-intro.html#ch-0-3)
+
+
+![图 4-5](assets/fig-04-1-normalize.svg)
+
+*图 4-5　三条二进制 Reader（`.doc` / `.xls` / `.ppt`）各自解析，最终汇入同一套语义模型，再交给渲染与导出*
 
 ### 问题
 

@@ -25,6 +25,10 @@ nav_next_title: "第 3 部 OOXML 家族"
 核心认知：**七个格式的 L1 建在同一层上** —— docx/xlsx/pptx/epub/odt/cbz/pdg 全是 ZIP。
 所以 ZIP 没搞干净，七个格式一起废。
 
+> 🧠 **开篇先建两个直觉**：[模型 1：集装箱码头](mental-models.md#mm-1)（容器与内容的关系）
+> 与 [模型 3：三层档案](mental-models.md#mm-3)（为什么容器/压缩/XML 是三层而不是一层）。
+> 这一部讲的全部是"把货从箱子里取出来"，一部三卷都在反复用这套动作。
+
 ---
 
 <a id="ch-2-1"></a>
@@ -32,6 +36,11 @@ nav_next_title: "第 3 部 OOXML 家族"
 
 > **前置**：[1.1 三种字节形态](ch01-format-map.html#ch-1-1) · [1.3 家族树](ch01-format-map.html#ch-1-3)
 > **相关**：[3.1 OOXML 最小闭环](part03-ooxml.html#ch-3-1) · [3.9 关系网与写回](part03-ooxml.html#ch-3-9) · [6.1 EPUB](part06-ebook.html#ch-6-1) · [6.2 ODT](part06-ebook.html#ch-6-2)
+
+
+![图 2-1](assets/fig-02-1-opc-package.svg)
+
+*图 2-1　OPC 包的目录形状，以及打开一个包的三步：读 `[Content_Types].xml`、顺着关系走、落到具体 part*
 
 ### 问题
 
@@ -107,6 +116,11 @@ type Relationship struct{ ID, Type, Target string; External bool }
 > **前置**：[2.1 ZIP 与 OPC](#ch-2-1)
 > **相关**：[4.1 `.doc` 总图](part04-binary-office.html#ch-4-1) · [4.3 `.xls`](part04-binary-office.html#ch-4-3) · [4.4 `.ppt`](part04-binary-office.html#ch-4-4) · [2.3 加密](#ch-2-3)
 
+
+![图 2-2](assets/fig-02-2-cfb-layers.svg)
+
+*图 2-2　CFB 的四层寻址：Header → FAT → Directory → MiniFAT/Stream。魔数只说明「这是 OLE2」，不说明「这是什么格式」*
+
 ### 问题
 
 `.doc/.xls/.ppt` 是同一个容器，**魔数完全相同**：
@@ -162,6 +176,58 @@ Open(r):
 | 把 `Book` 当成未知 | 老 xls 打不开 | 两个名字都要认 |
 | 在 CFB 里做全量解压 | 内存翻倍 | 大文件用流式读（[1.6](ch01-format-map.html#ch-1-6) 的 `openInput`） |
 
+### 实践切片：填充字节为什么不能被当成数据
+
+上面第三行"用 `length` 直接切片 → 截断文件 panic"，实际代码里处理得更绕：
+`ole2/stream_reader.go` 的 `Read` 第一段不是读数据，而是**先把 `p` 截短**：
+
+```go
+// MS-CFB 2.6.1：流长度由目录项的 StreamSize 定义，扇区链尾部剩下的
+// 填充字节不属于该流，读它们没有任何定义。旧实现只靠 FAT 链结束来停，
+// 于是「流的最后一个扇区没填满」时会把填充字节当数据吐出来。
+//
+// 实测的伤害（语料 179.xls / 191.xls）：Workbook 流 StreamSize 分别
+// 6748 / 21332，都正好落在 BIFF 记录边界上；BIFF 扫描器于是把填充区
+// 当记录头读，拿到 size=8704 之类的假长度，记录体读不满 ⇒ 整份文件
+// 报 unexpected EOF 而打不开。Excel/WPS 打开同一文件完全正常。
+if r.size > 0 {
+    rem := r.size - r.offset
+    if rem <= 0 {
+        return 0, io.EOF
+    }
+    if int64(len(p)) > rem {
+        p = p[:rem]
+    }
+}
+```
+
+这段注释值得逐句拆开看，因为它完整记录了一次"**元凶在别处**"的排查过程：
+
+1. **症状是 `unexpected EOF`**，第一反应会去查"文件是不是截断了"、"FAT 链是不是断了"。
+2. **真相是"多读了"而不是"少读了"**：CFB 的扇区链按 512B（或 4KB）对齐，
+   而流的真实长度由目录项的 `StreamSize` 决定。两者不整除时，最后一个扇区尾部有填充。
+3. **填充区被 BIFF 扫描器当成了记录头**：`6748` / `21332` 这两个长度正好落在记录边界上，
+   于是紧接着的填充字节被读成"下一条记录的长度 = 8704"，然后当然读不满。
+4. **最强的判据是"别的软件能打开"**：Excel / WPS 都正常 ⇒ 文件本身没问题，
+   是我们的读法超出了规范定义的范围。
+
+⇒ 这条给出一个可以推广的判据：**当解析器报 EOF，而其它实现能打开同一文件时，
+先怀疑"我们读多了"，而不是"文件坏了"**。
+
+顺带还有一处性能取舍，同样写在注释里：
+
+```go
+// maxSectorBatch 限制一次底层读合并的扇区数（512B*128=64KB，4KB*128=512KB）。
+// 合并可以把「每扇区一次 Seek+Read」压成「每 128 扇区一次 ReadAt」，
+// 这是 ole2 流读取的主要系统调用开销来源。
+const maxSectorBatch = int64(128)
+```
+
+`128` 这个数字有明确来历：512B 扇区时是 64 KB，4 KB 扇区时是 512 KB——
+两头都还在"一次系统调用别拷太大"的合理区间里。为什么不无限合并？
+因为 CFB 的分配器**通常**连续，但**不保证**连续；合并必须逐扇区检查后继，
+批次越大，遇到不连续时浪费的预检查越多。
+
 ---
 
 <a id="ch-2-3"></a>
@@ -216,6 +282,11 @@ PDF 的权限位（`/P`）是 32 位整数，第 3 位管打印、第 4 位管�
 
 > **前置**：[2.1](#ch-2-1)
 > **相关**：[3.2 docx 正文](part03-ooxml.html#ch-3-2) · [3.9 写回](part03-ooxml.html#ch-3-9) · [12.2 回写 OOXML](part12-edit-product.html#ch-12-2)
+
+
+![图 2-4](assets/fig-02-3-dom-vs-encodingxml.svg)
+
+*图 2-4　DOM 路与 `encoding/xml` 路的分岔，以及选后者必须自己承担的几条硬约束*
 
 ### 问题
 
@@ -382,6 +453,49 @@ Office 生态里至少有 **7 种长度单位**，来源不同、基准不同：
 | 字号取整 | 小字号行高塌陷 | 用 half-point 整数，别转 float pt 再回来 |
 | 中文字体 `OS/2` vs `hhea` 混用 | 行距随机偏大 | `metric_font_yahei_latin_test.go` |
 | 字体回退不考虑 CJK | 宋体缺失后变方框 | `docx/host_font.go` |
+
+### 实践切片：换算常量为什么必须是浮点
+
+`ooxml/units.go` 整个文件只有二十几行，但每个常量都值得看一眼：
+
+```go
+const (
+    TwipsPerPt    = 20.0
+    EmuPerPt      = 12700.0
+    EmuPerPixel96 = 9525.0 // 914400/96
+    PixelsPerPt   = 96.0 / 72.0
+)
+
+func TwipsToPt(t float64) float64 { return t / TwipsPerPt }
+func EmuToPt(e float64) float64   { return e / EmuPerPt }
+func PxToPt(px float64) float64   { return px * 72.0 / 96.0 }
+func PtToPx(pt float64) float64   { return pt * PixelsPerPt }
+```
+
+**① 常量带 `.0` 不是风格问题。** `20` 是 `int`，`20.0` 是 `untyped float`。
+写成 `const TwipsPerPt = 20` 的话，`t / TwipsPerPt` 在某些表达式里会触发整数除法——
+这类错误**只在部分输入上出现**（正好整除时看起来全对），是最难抓的一类。
+
+**② `EmuPerPixel96 = 9525.0` 是精确值。** `914400 / 96 = 9525`，整除。
+所以「96 dpi 下像素 ↔ EMU」这一对换算是**无误差**的。
+这张表里能做到精确整除的只有它——记住这一点，可以省掉很多"要不要四舍五入"的纠结。
+
+**③ `PixelsPerPt = 96.0 / 72.0` 是无限小数。** $96/72 = 4/3 = 1.333\ldots$
+⇒ `PxToPt` 与 `PtToPx` **不互为精确逆运算**。所以：
+
+```go
+// 能只转一次，就不要转两次
+bad:  px → pt → px → 排版
+good: px → pt → 一直用 pt → 最后一步才回 px
+```
+
+这也解释了本节陷阱表里"统一在 pt/EMU 上算，最后一步才转 px"那条：
+不是因为 px 不好，而是因为**任何非精确换算，往返一次就多一份误差**。
+
+**④ 为什么换算函数接受 `float64` 而不是 `int64`。**
+因为输入本来就是浮点（`w:sz` 可能写成 `21.5` 表示 10.75pt 字号），
+而且上游 [9.4 `CeNum`](part09-model.html#ch-9-4) 已经把"前端传来的小数"这一层挡掉了。
+⇒ 分工是：**入口宽容（`CeNum` 取整），中段精确（这里不做取整），出口决定精度**。
 
 ---
 

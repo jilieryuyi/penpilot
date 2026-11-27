@@ -149,6 +149,11 @@ bac  → 封底
 > **前置**：[2.5 BZZ / IW44](part02-foundation.html#ch-2-5)
 > **相关**：[5.4 图像滤镜](part05-pdf.html#ch-5-4) · [11.3 光栅化](part11-render.html#ch-11-3)
 
+
+![图 7-3](assets/fig-07-1-djvu-layers.svg)
+
+*图 7-3　DjVu 的块树与三层合成：背景层、前景层、隐藏文本层*
+
 ### 问题
 
 DjVu 的设计目标是"**扫描书的最优压缩**"，所以它把一页拆成三层：
@@ -319,6 +324,63 @@ docx 里有 `wp:extent`（EMU），那就是"作者期望的显示尺寸"，是�
 | 记录长度当 DWORD | 记录错位 | WMF 是 WORD |
 | 边界为 0 时崩 | 空白或异常 | 三级兜底 |
 | `META_SETWINDOWORG` 忽略 | 图形偏出画布 | 跟踪原点 |
+
+### 实践切片：GDI 的"空"不是"黑"
+
+WMF 记录里最常见的四种"看起来该画、其实不画"的情况，
+在 `wmf/raster_device.go` 里各有一个专门的处理。它们的共同点是：
+**GDI 里"没有画刷"和"黑色画刷"在内存里几乎一样（都是零值）**。
+
+#### ① `BS_NULL` 画刷必须不填充
+
+```go
+// dc.brushColor() 对零值 ColorRef 返回不透明黑 ⇒ 「没有画刷」变成「黑画刷」。
+// guarded 点：fillWithBrush、drawPolygon、drawPolypolygon、patBlt。
+```
+
+⇒ 修法不是改 `brushColor()` 让它返回"透明"，而是**让每个调用点自己判 `BS_NULL` 并且不画**。
+因为 `brushColor()` 还要服务"真的要画黑色"的场合，返回一个魔法透明值只会把问题挪到别处。
+
+#### ② 多边形填充必须是路径级扫描线，不能三角形扇
+
+老实现从第 0 个顶点做 triangle fan——只对凸多边形成立。
+而 `.xls` / `.docx` 里的装饰横幅多是**扁平化 EPS**（`%!PS-Adobe-3.1 EPSF-3.0`），
+每条"描边"都是一条**凹的轮廓带**：
+
+> 扇形填充会把细线糊成实心色块（骰子/雪花变纯色斑）。
+
+正解是 `fillPolygons(w, polys, color, evenOdd)`：扫 `y+0.5` 收集交点 `{x, dir}`，
+`ALTERNATE=1` 按奇偶配对填充，`WINDING=2` 按非零环绕累加。
+
+#### ③ 一个 `META_POLYPOLYGON` 的所有子多边形是**同一条路径**
+
+这条特别反直觉：记录名叫 POLY**POLY**GON，看起来像"多条多边形"，
+但 GDI 的语义是**一条路径里的多个子路径**。所以不能逐个 `Over` 填——
+在 ALTERNATE 规则下，重叠部分必须**抵消**，逐个填就会越叠越黑。
+
+#### ④ 铺满画布的空心 RECTANGLE 是"画框声明"，不画
+
+扁平化 EPS 的第一条绘制记录常是：
+
+```
+RECTANGLE 133,1650,-133,-1650     ; brush = BS_NULL，pen = 1px 黑
+```
+
+设备坐标正好是 `(0,0)-(3300,266)`，即整个画布。GDI 只会在最后一行/列留一根发丝线，
+**Excel / WPS 一根都不画**。所以判据是：
+
+> `brush == BS_NULL` 且矩形（容差 1.5px）覆盖整个 canvas ⇒ 直接 return。
+
+#### 这两套后端必须语义同步
+
+`wmf` 包有两条渲染路径：`wmf/device_render.go` + `wmf/device_svg.go`（走 `render.Device`，
+是**参考正确**的那一个），以及 `wmf/raster_device.go`（`RenderToImage` 与
+`ooxml.DecodeBlipImage` 用它）。上面四个坑**全都在后者**。
+
+⇒ 一条可以搬走的工程纪律：**同一个格式有两套后端时，
+"哪个对"要提前定下来，出 bug 时第一动作是把两边实现 diff 一遍**，
+而不是各自猜。这里的钉子是 `wmf/raster_device_bsnull_test.go` 与
+`wmf/raster_device_fill_test.go`——它们锁的是**语义**（该不该填），不是像素值。
 
 ---
 

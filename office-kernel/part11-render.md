@@ -1,37 +1,28 @@
----
-title: "第 11 部 渲染后端"
-sub: "11"
-vol: "中卷 · 模型与排版"
-order: 11
-book: true
-date: 2026-11-27
-desc: "绘制管线、光栅化与输出后端。"
-tags: ["Office", "文档引擎"]
-nav_prev: "/office-kernel/part10-layout.html"
-nav_prev_title: "第 10 部 排版引擎"
-nav_next: "/office-kernel/part12-edit-product.html"
-nav_next_title: "第 12 部 编辑与产品化"
----
-
-<div class="qr-float">{% include qr.html %}</div>
-
-
 # 第 11 部 渲染后端
 
-> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 10 部 排版引擎](part10-layout.html) | **下一部**：[第 12 部 编辑与产品化](part12-edit-product.html)
+> **导航**：[总目录](README.md)
+> **上一部**：[第 10 部 排版引擎](part10-layout.md) | **下一部**：[第 12 部 编辑与产品化](part12-edit-product.md)
 
 排版算出"盒子在哪"，渲染决定"盒子里画什么"。
 本部有一个核心设计决定：**中间加一层 Display list**，
 让"排版"与"输出目标"彻底解耦。
+
+> 🧠 **先给个直觉**：Display list 就是[剧场的灯光单](mental-models.html#mm-5)——
+> 舞台监督不关心"这盏灯为什么开"，只按单子上的顺序喊位置和颜色。
+> 于是"屏幕、导出 PDF、打印"三者一致，**不是靠三份实现对齐出来的，而是因为读的是同一张单子**。
 
 ---
 
 <a id="ch-11-1"></a>
 ## 11.1 Display list
 
-> **前置**：[10.1 流水线](part10-layout.html#ch-10-1)
+> **前置**：[10.1 流水线](part10-layout.md#ch-10-1)
 > **相关**：[11.4 SVG](#ch-11-4) · [11.5 位图](#ch-11-5) · [11.6 PDF](#ch-11-6)
+
+
+![图 11-1](assets/fig-11-1-display-list.svg)
+
+*图 11-1　DisplayList 的 `Op` 结构与五个绘制层、六种后端。中间那一层只描述「画什么」，不描述「画到哪」*
 
 ### 问题
 
@@ -79,12 +70,97 @@ layer 4: 批注/高亮/选框（交互层）
 | 不分层 | 每次重绘全画 | 分层 |
 | Op 里存绝对像素 | 缩放模糊 | 存 pt + 变换矩阵 |
 
+### 实践切片：真实的 Op 长什么样
+
+上一段的 `Op` 是**教学示意**，简化到能看清思路。真实定义（`display/types.go`）
+长得很不一样：
+
+```go
+// Op is one drawing command. Fields depend on Op (see op constants).
+type Op struct {
+    Op string `json:"op"`
+
+    X, Y, W, H             float64
+    X1, Y1, X2, Y2         float64
+    Width                  float64 // line width / stroke width
+    Text, Font             string
+    Size, Ascent, Spacing  float64
+    Bold, Italic           bool
+    Fill, Stroke, Color    string
+    Gradient               []GradientStop
+    ImageRef               string
+    RotDeg                 float64
+    FlipH, FlipV           bool
+    Segments               []Segment
+    UnderlineStyle         string
+    EvenOdd, Blend, MaskRef …
+    HeaderFooter           bool
+}
+```
+
+**注意它没有 `Kind` 字段**——用的是小写 `Op`（`"op"`）字符串，取值见同文件的
+op 常量（`fill` / `stroke` / `text` / `image` / `clipBegin` / …）。
+而且它是一个**稀疏大结构体**：一个 `fill` 只需要 `X/Y/W/H + Fill`，一个 `text` 只需
+`Text/Font/Size/Fill`，其余字段全是零值并被 `omitempty` 吃掉。
+
+这是有意选的：**一个结构体 + 一个字符串分派**，换来前端 `switch (op.op)` 直接读、
+无需解嵌套 union。代价是这个结构体会越来越大——所以每加一个字段，注释里都会写
+"为什么非加不可"。下面两个字段是最好的例子。
+
+#### 字段一：`FlipH` / `FlipV` 为什么不烘进图片资源
+
+```go
+// 为什么 op 上需要这两位：位图资源是按内容寻址的「原样字节」（PDF 扫描页
+// 走 display.EncodedAsset 直通，不解码），镜像**不能**烘进资源里 ——
+// 烘进去就要先解码再重编码，整页扫描图实测 2ms → 640ms／页。
+// 故镜像与 rotDeg 一样落成 op 级的绘制变换，回放端绕落位框中心 scale(-1,1) 即可。
+```
+
+⇒ **一个 320 倍的性能差，决定了一个字段存在与否。**
+如果为了"资源干净"把翻转烘进位图，就得解码 → 翻转 → 重编码，而输入本来就是
+JPEG 压缩流，这一往返把一个纯拷贝操作变成了图像处理。
+
+同一个注释还把语义钉死了：
+
+```go
+// 语义（与 render.ImageFlipper 一致）：FlipV 表示「源位图第 0 行画在落位框底部」。
+// PDF 内容流是唯一的生产者：图像空间第 0 行贴 +v 边（ISO 32000 §8.9.5.4），
+// 整页扫描件的经典写法 `595.9 0 0 -842 0 842 cm /Im0 Do` 靠负的 d 翻正，
+// 而 DrawImage 只认四角包围盒、丢了轴方向的正负号 ⇒ 由调用方算出镜像交下来。
+```
+
+这句话的含金量在于它回答了"**为什么不在绘制端自己算**"：
+`DrawImage` 的入参只是四角包围盒，**负的 `d` 这个信息在传进去之前就丢了**。
+所以只能在能看见变换矩阵的那一层（PDF 内容流解析）算出来，落成 op 上的布尔位。
+
+#### 字段二：`UnderlineStyle` 为什么不能用一个 bool 代替
+
+```go
+// 为什么必须是独立字段而不是一个 bool：Underline 只回答「有没有」，线型回答
+// 「长什么样」。WPS 对 `\uldashdd`（= dotDotDash）画的是「点 划 点」——一条
+// 几乎看不见的虚点线，而实线 fillRect 画出来是一条实心横杠。1.rtf 页眉正是
+// `\uldashdd10` + 一个空格，旧表现是页眉上压一条 5×1px 实心黑杠。
+//
+// 空串 = 未指定：绘制端按实线处理（与 Underline=true 的旧字节逐像素一致），
+// 所以这个字段是**纯增量**，旧数据的行为一个像素都不变。
+UnderlineStyle string `json:"ulStyle,omitempty"`
+```
+
+三个可以直接学的做法：
+
+1. **用"值域"而不是"开关"建模**：`Underline` 是开关，`UnderlineStyle` 是值域（取
+   OOXML `ST_Underline` 名）。两个都要，因为旧数据只有开关。
+2. **新增字段必须是纯增量**：空串 = 实线，与旧行为**逐像素一致**。
+   这是能安全改一个已经被大量缓存数据使用的结构体的唯一姿势。
+3. **症状要写清楚**："页眉上压一条 5×1px 实心黑杠"——这句话比"线型未支持"
+   更容易被下一次报障的人认出来。
+
 ---
 
 <a id="ch-11-2"></a>
 ## 11.2 字形、路径与仿制粗斜体
 
-> **前置**：[10.2 字体度量](part10-layout.html#ch-10-2)
+> **前置**：[10.2 字体度量](part10-layout.md#ch-10-2)
 > **相关**：[11.3 光栅化](#ch-11-3) · [11.6 PDF 字体子集](#ch-11-6)
 
 ### 问题
@@ -131,7 +207,7 @@ faux italic：对字形做 x 方向切变（skew）
 ## 11.3 光栅化
 
 > **前置**：[11.2](#ch-11-2)
-> **相关**：[11.5 位图后端](#ch-11-5) · [7.4 EMF](part07-comic-metafile.html#ch-7-4)
+> **相关**：[11.5 位图后端](#ch-11-5) · [7.4 EMF](part07-comic-metafile.md#ch-7-4)
 
 ### 问题
 
@@ -183,7 +259,7 @@ faux italic：对字形做 x 方向切变（skew）
 ## 11.4 SVG 后端
 
 > **前置**：[11.1](#ch-11-1) · [11.2](#ch-11-2)
-> **相关**：[11.5 位图](#ch-11-5) · [12.9 VS Code](part12-edit-product.html#ch-12-9)
+> **相关**：[11.5 位图](#ch-11-5) · [12.9 VS Code](part12-edit-product.md#ch-12-9)
 
 ### 问题
 
@@ -218,6 +294,11 @@ SVG 与 Canvas 只是把命令序列化成不同语法。**共用翻译层是防
 > **前置**：[11.3](#ch-11-3)
 > **相关**：[11.8 打印](#ch-11-8)
 
+
+![图 11-5](assets/shot-11-5-rendered-page.png)
+
+*图 11-5　同一条流水线画出来的真实一页：标题层级、粗斜体、行内代码、列表悬挂缩进、引用缩进、等宽代码块、三线表格*
+
 ### 问题
 
 位图后端最常被用在两个场景：**长图导出**（"AllInOne"）与**缩略图**。
@@ -250,8 +331,8 @@ SVG 与 Canvas 只是把命令序列化成不同语法。**共用翻译层是防
 <a id="ch-11-6"></a>
 ## 11.6 PDF 写出
 
-> **前置**：[5.1 PDF 对象](part05-pdf.html#ch-5-1) · [11.2](#ch-11-2)
-> **相关**：[5.6 增量签名](part05-pdf.html#ch-5-6) · [3.9 回写](part03-ooxml.html#ch-3-9)
+> **前置**：[5.1 PDF 对象](part05-pdf.md#ch-5-1) · [11.2](#ch-11-2)
+> **相关**：[5.6 增量签名](part05-pdf.md#ch-5-6) · [3.9 回写](part03-ooxml.md#ch-3-9)
 
 ### 问题
 
@@ -300,7 +381,7 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 | **全量重写** | 从 Office 文档导出新 PDF |
 | **增量更新** | 在已有 PDF 上改（去水印、填表、签名） |
 
-增量更新必须保留原字节并在末尾追加（[5.6](part05-pdf.html#ch-5-6)），
+增量更新必须保留原字节并在末尾追加（[5.6](part05-pdf.md#ch-5-6)），
 因为签名覆盖了原 `/ByteRange`。
 
 ### 陷阱与验证
@@ -317,8 +398,8 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 <a id="ch-11-7"></a>
 ## 11.7 HTML / Canvas 后端与前端交互
 
-> **前置**：[8.2 HTML](part08-lightweight-text.html#ch-8-2) · [9.7 索引空间](part09-model.html#ch-9-7)
-> **相关**：[12.3 前端内核](part12-edit-product.html#ch-12-3) · [12.4 命中测试](part12-edit-product.html#ch-12-4)
+> **前置**：[8.2 HTML](part08-lightweight-text.md#ch-8-2) · [9.7 索引空间](part09-model.md#ch-9-7)
+> **相关**：[12.3 前端内核](part12-edit-product.md#ch-12-3) · [12.4 命中测试](part12-edit-product.md#ch-12-4)
 
 ### 问题
 
@@ -335,7 +416,7 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 ### Canvas 路线的四项额外工作
 
 ```
-① hit test：坐标 → 语义偏移（用 [9.7](part09-model.html#ch-9-7) 的映射）
+① hit test：坐标 → 语义偏移（用 [9.7](part09-model.md#ch-9-7) 的映射）
 ② 光标绘制：闪烁定时器 + 位置来自 hit test
 ③ 选区绘制：多个矩形（跨行/跨页）
 ④ IME 支持：把 textarea 定位到光标处（否则输入法候选框在左上角）
@@ -351,7 +432,7 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 2. **浏览器原生**（聚焦元素自动滚动、滚动锚定）。
 
 `focus({ preventScroll: true })` 只能挡第 2 类，**挡不住应用自己的 `scroll()`**。
-诊断方法见 [13.2](part13-methodology.html#ch-13-2) 的打桩判据。
+诊断方法见 [13.2](part13-methodology.md#ch-13-2) 的打桩判据。
 
 ### 陷阱与验证
 
@@ -367,8 +448,8 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 <a id="ch-11-8"></a>
 ## 11.8 打印
 
-> **前置**：[11.6](#ch-11-6) · [10.8 分页](part10-layout.html#ch-10-8)
-> **相关**：[12.10 构建发布](part12-edit-product.html#ch-12-10)
+> **前置**：[11.6](#ch-11-6) · [10.8 分页](part10-layout.md#ch-10-8)
+> **相关**：[12.10 构建发布](part12-edit-product.md#ch-12-10)
 
 ### 问题
 
@@ -414,4 +495,4 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 5. Canvas 渲染要自己实现 hit test / 光标 / 选区 / **IME textarea 定位**。
 6. 打印必须与屏幕**共用同一套排版**。
 
-下一部进入"改"与"产品"：[第 12 部 编辑与产品化](part12-edit-product.html)。
+下一部进入"改"与"产品"：[第 12 部 编辑与产品化](part12-edit-product.md)。

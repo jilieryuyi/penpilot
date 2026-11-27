@@ -85,6 +85,61 @@ null      null
 | `stream` 长度不信 `/Length` | 少读或越界 | 兼容"扫到 `endstream`" |
 | 忽略增量更新 | 只显示第一次保存的内容 | 后出现的同名对象覆盖前者 |
 
+### 实践切片：自愈机制的真实写法
+
+上面第 ② 步"校验每个偏移：该位置是否真的是 `n g obj`"，代码里就三行：
+
+```go
+// 容错
+// 见测试样例 "D:/ooxml-test-files/pdf/resource/PDF_A-1a/564/resulticbe852e3-....pdf"
+sObjectId := strconv.FormatInt(ref.ObjectId, 10)
+if len(pos.Content) < len(sObjectId) || Bytes2Str(pos.Content[:len(sObjectId)]) != sObjectId {
+    pdf.tryFixRefPosition(ref)
+    return pdf._readObject(ref)
+}
+```
+
+三个细节值得注意：
+
+1. **校验方式是"读出来的内容是不是以对象号开头"**，而不是"偏移在文件范围内"。
+   后者挡不住"偏移错了但仍在范围内"——而错位偏移**绝大多数**都还在范围内，
+   这才是真正的故障形态。
+2. **`len(pos.Content) < len(sObjectId)` 必须单独判**，否则 `[:len]` 会越界 panic。
+   在自愈路径上 panic，等于"本来只是想修一下，结果整个程序崩了"。
+3. **注释里挂了一条真实测试文件路径**。这条路径比任何描述都有用：
+   下次改这段代码，直接拿这份文件跑一遍就知道有没有回退。
+
+而重建 xref 的实现写得很坦白：
+
+```go
+var findAllObjIndex, err = regexp.Compile(`[\d]{1,}[\s]{1,}[\d]{1,}[\s]{1,}obj`)
+
+// 注意这个函数使用正则修复position
+// 如果文件比较大，会很慢
+func (pdf *Pdf) rebuildXref() {
+    if pdf.rebuildRef {
+        return
+    }
+    // 只需要修复一次即可
+    pdf.rebuildRef = true
+    ...
+}
+```
+
+**"如果文件比较大，会很慢"**——作者没有假装这是个优雅的方案。
+这是一个明确标注了代价的兜底：正则扫全文，几百 MB 的 PDF 会明显卡。
+但它仍然必须有，理由书上文已经说了：真实世界里 xref 全错而对象体完好的文件极多。
+
+而 `pdf.rebuildRef` 这个布尔位回答了一个容易被忽略的问题：**重建只做一次**。
+不做这个标记，每一次"对象找不到"都会触发一次全文正则扫描，
+一份坏文件会从"打开慢"恶化成"永远打不开"。
+
+⇒ 两条可推广的结论：
+
+- **兜底路径必须有"只做一次"的闸**，否则兜底会变成性能黑洞；
+- **兜底的代价要写在注释里**，不能只在心里知道。写清楚了，后来人才不会
+  误以为可以拿它当常规路径用。
+
 ---
 
 <a id="ch-5-2"></a>
@@ -163,6 +218,11 @@ type GState struct {
 
 > **前置**：[5.2](#ch-5-2) · [2.6 字体容器](part02-foundation.html#ch-2-6)
 > **相关**：[2.5 编码](part02-foundation.html#ch-2-5) · [11.2 字形](part11-render.html#ch-11-2)
+
+
+![图 5-3](assets/fig-05-1-font-cid.svg)
+
+*图 5-3　PDF 文字的取字链：字节 → CMap 映射为 CID → CIDToGIDMap 映射为 GID → 字形；`ToUnicode` 是另一条通往「能复制」的支路*
 
 ### 问题
 

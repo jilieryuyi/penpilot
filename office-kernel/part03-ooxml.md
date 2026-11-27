@@ -25,6 +25,11 @@ OOXML 是本书的**语义真源**：老格式一律向它归化（[4.5](part04-
 前端编辑器也以它的模型为基准（[9.1](part09-model.html#ch-9-1)）。
 所以这一部是全书的重量级。
 
+> 🧠 **先给个直觉**：把 OOXML 包想成[集装箱码头](mental-models.html#mm-1)——
+> 索引牌（`[Content_Types].xml`）写着"哪种货该进哪个仓"，
+> 调度单（`_rels`）写着"这批货要送到哪个仓"。两者是**两份不同的账**，
+> 下文 3.9 与事故 4（[幽灵图片](postmortems.html#pm-4)）说的全部是"两份账忘了对"。
+
 ---
 
 <a id="ch-3-1"></a>
@@ -79,6 +84,59 @@ func (p *Package) Rel(src, typSuffix string) (string, error)
 | 忽略 `External` 关系 | 去包里找超链接目标，找不到 | 检查 `TargetMode` |
 | strict vs transitional 命名空间混用 | 严格模式的文档元素全"未知" | 两套命名空间都要认 |
 
+### 实践切片：一个真能用的 OPC 层长什么样
+
+上面的伪码只有 5 步，但要跑在真实文档上，`docx/opc/package.go` 里多写了三件事，
+每一件都对应一类真实文件：
+
+**① 打开时不 inflate 整包。**
+
+```go
+// OpenZip 索引 ZIP 中央目录。ECMA-376 Part 2：按 part 打开；
+// 仅立即 inflate [Content_Types].xml 与 *.rels，正文/媒体保持压缩直至 PartData。
+func OpenZip(z *zip.Reader) (*Package, error)
+
+// ErrPartPending：部件只有中央目录坐标，尚未从宿主 Blob 喂入。
+// ECMA-376 Part 2：按 part 打开，禁止为未点开的媒体 inflate 整包。
+var ErrPartPending = errors.New("opc: part not fed")
+```
+
+⇒ 打开一份 500 MB 的 pptx，`OpenZip` 只解两个小文件。
+媒体真正解压发生在 `PartData` 被调用时。这不是性能优化，是**能不能打开**的问题：
+一次性 inflate 会让 32 位进程直接 OOM。
+
+**② 类型表必须容错，因为真实包里就有缺登记。**
+
+```go
+for _, v := range []string{fileName, "/" + fileName} {
+    if v == "word/numbering.xml" || v == "/word/numbering.xml" {
+        return "xml", defaultNumberingOverride.ContentType
+    }
+}
+```
+
+`word/numbering.xml` 在 `Overrides` 里查不到时，**直接返回一个内置的默认类型**，
+而不是返回空串。理由很实在：有的生成器（尤其是第三方库）确实漏写这条 Override，
+而编号定义文件确实存在。严格按规范它该判包损坏，按用户预期它该正常打开。
+
+> 这与 [3.9](#ch-3-9) 的回写纪律不矛盾：**读**可以宽容（缺登记也能读懂），
+> **写**必须补齐（见 3.9 的"新增 part 要登记"）。两者是同一个问题的两面。
+
+**③ Strict 与 Transitional 的映射是查表，不是分支。**
+
+```go
+// namespaceStrictToTransitional maps Strict OOXML namespace URIs to Transitional
+// equivalents so encoding/xml can decode parts from either variant (ECMA-376).
+func namespaceStrictToTransitional(content []byte) []byte
+```
+
+实现里只有 **6 条**替换（`purl.oclc.org/ooxml/...` → `schemas.openxmlformats.org/...`）：
+relationships、officeDocument、chart、comments、image、spreadsheetml/main。
+
+为什么只有 6 条就够？因为**只有会被本引擎解码的部件名**才需要映射。
+不做"全集映射"是一种自觉的克制：映射表越长，越容易把内容里恰好长得像 URL 的
+普通文本改掉。
+
 ---
 
 <a id="ch-3-2"></a>
@@ -86,6 +144,11 @@ func (p *Package) Rel(src, typSuffix string) (string, error)
 
 > **前置**：[3.1](#ch-3-1) · [2.4 XML 层](part02-foundation.html#ch-2-4)
 > **相关**：[3.3 四张表](#ch-3-3) · [9.2 元素模型](part09-model.html#ch-9-2) · [10.5 段落布局](part10-layout.html#ch-10-5)
+
+
+![图 3-2](assets/fig-03-2-docx-body-stream.svg)
+
+*图 3-2　`w:body` 的四种包裹形态，以及流式解码的分批粒度（表格按行批、段落按子节点批）*
 
 ### 问题
 
@@ -147,6 +210,42 @@ walk(body):
 | `w:tab` 当空格 | 制表位对不齐 | `layout_page230_tab_test.go` |
 | 只认 body 末尾 `sectPr` | 多节文档页码错 | `ce_sectpr_roundtrip_test.go` |
 | `w:br` 与 `w:cr` 不分 | 软换行变硬换行 | `linebreak_test.go` |
+
+### 实践切片：正文流为什么必须是"流"
+
+上面的 `walk` 是递归写法，递归就要建整棵树。真实实现里没有这么写：
+
+```go
+// bodyBlockStream 按 ISO 29500-1 §17.2.2 逐个吐出 w:body 子块，不建全书 DOM。
+type bodyBlockStream struct {
+    dec     *xml.Decoder
+    inBody  bool
+    sectPr  *base.Element   // 只留节属性，正文随手吐掉
+    tblChrome *ast.Table
+    ...
+}
+```
+
+配套两个批次上限，注释把理由写得很直白：
+
+```go
+// ceTableRowBatch：CE Next 每次最多折这么多 w:tr（ECMA-376 17.4），避免一次攒整表 AST。
+const ceTableRowBatch = 32
+
+// xmlParaChildBatch：一次最多解码这么多 w:p 子元（ECMA-376 17.3.1 w:r），
+// 避免超长段落一次 decodeXMLElement 整棵子树。
+const xmlParaChildBatch = 64
+```
+
+⇒ **"不建全书 DOM"不是抽象口号，而是两个数字（32 / 64）与一个 struct 的字段设计。**
+它带来三个可验证的后果：
+
+1. 一份 20 万段的 docx 不会在第 3 秒就把内存打满；
+2. 首屏能在"只解析了前 32 行表格"时就画出来；
+3. 但代价是**不能往回走**——流只能向前，所以任何"要回头改上文"的操作
+   （例如把一段拆成两段并重排编号）都必须先落成块树，不能靠流本身。
+
+这条代价在 [12.1 编辑模型](part12-edit-product.html#ch-12-1) 里会再次出现。
 
 ---
 
@@ -269,6 +368,11 @@ w:drawing
 > **前置**：[3.1](#ch-3-1)
 > **相关**：[3.6 样式与公式](#ch-3-6) · [10.12 网格世界](part10-layout.html#ch-10-12) · [12.5 表格交互](part12-edit-product.html#ch-12-5)
 
+
+![图 3-5](assets/fig-03-5-xlsx-sparse.svg)
+
+*图 3-5　稀疏工作表：只有出现过的单元格才落盘；共享字符串表只追加，所以文本要按索引取*
+
 ### 问题
 
 工作表的存储是**稀疏**的：不存在的单元格就是不存在，不是空字符串。
@@ -351,6 +455,47 @@ w:drawing
 | 丢 `<v>` | 打开后公式格空白 | 保留缓存 |
 | 数组公式按普通公式改 | Excel 报"不能更改数组的一部分" | 检查 `t="array"` |
 | `_xlfn.` 前缀被剥 | 函数变 `#NAME?` | 原样保留 |
+
+### 实践切片：共享公式的"两半"结构
+
+上一段说"主单元格带 `<f>`，从属只带 `si`"——这句话在代码里的形状是这样的：
+
+```go
+// SharedFormulaOptions 描述共享公式组里的一个单元格（ECMA-376 18.3.1.40 的
+// <f @t="shared"> / @ref / @si）。
+//
+// 共享公式把一条表达式拆成两半：锚点的 <f> 带覆盖范围 @ref 与表达式正文，组内
+// 其余单元格只写序号 @si 且没有正文。组的划分与序号**不在这里推断** —— BIFF 的
+// ShrFmla 记录（MS-XLS 2.5.198.141）已经把范围和顺序给定，调用方照原样传进来。
+type SharedFormulaOptions struct {
+    Si        int    // 组序号，写进 @si
+    Reference string // 组的 A1 范围，只在锚点上有意义（写进 @ref）
+    Anchor    bool   // true = 本格是锚点，写正文与 @ref
+    AlwaysCalc bool  // true = 写 ca="1"
+}
+```
+
+这段注释里有三个判断值得单独拎出来：
+
+**① "组的划分与序号不在这里推断"** —— 写入函数只**照抄**调用方给的 `Si` 与 `Reference`，
+不做任何"我猜这一组是哪几个格"的推断。原因：共享公式组的真实来源常常是 BIFF 的
+`ShrFmla` 记录（[4.3 xls 的 XF](part04-binary-office.html#ch-4-3)），推断会和原件打架。
+
+**② 锚点没有正文就不写。**
+
+```go
+if formula == "" {
+    // 锚点没有正文就写不成合法的共享公式组，让调用方降级成普通值。
+    return ErrParameterRequired
+}
+```
+
+⇒ 宁可报错让上层改走"普通公式"这条路，也不生成一个"有 `@ref` 没正文"的坏组。
+这种"**宁可退回简单路径，也不产出半合法结构**"的判断，是第 16 部反复出现的同一条纪律。
+
+**③ 从属格忽略传入的 `formula`。** 注释原话："跟随格在 OOXML 里只有序号，
+表达式只存在锚点一处。" 如果写入函数好心把从属格的表达式也写进去，
+Excel 会认为这个组不一致，重算时整组报错。
 
 ---
 
@@ -497,6 +642,113 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 | 删 rel 不删目标 | 孤儿 part（Word 容忍，但体积浪费） | 清理 + 校验 |
 | 用字节比较做测试 | 天天误报 | 结构化比较 |
 | 保存时重排 `w:sectPr` | 分节错乱 | 只改必要节点 |
+
+### 实践切片：两份清单，四个同步点
+
+上文说"四个必须同时维护的东西"。在代码里它们不是四个独立的 map，而是**两份视图**：
+
+| 视图 | 真实字段 | 谁在读 |
+|---|---|---|
+| OPC 索引 | `d.opcPkg`（`ContentTypes` + `Parts` + `Rels`） | 打包、写回、登记类型 |
+| DOM 视图 | `d.files`（`word/document.xml`、`*.rels`、`[Content_Types].xml` 各自的解析结果） | 排版、编辑、序列化 |
+
+两份视图不会自动一致，必须**显式同步**——这就是 `docx/opc_bridge.go` 里那两个函数存在的全部理由：
+
+```go
+// syncOPCRelationships copies a .rels part from the OPC index into d.files.
+func (d *File) syncOPCRelationships(relsPath string) error
+
+// syncOPCContentTypes copies [Content_Types].xml from the OPC index into d.files.
+func (d *File) syncOPCContentTypes() error
+```
+
+典型调用链（`docx/ce_hooks.go` 里加超链接）：
+
+```go
+rid, err := rm.AddExternal("word/document.xml", opc.RelTypeHyperlink, url)
+if err != nil { return nil, err }
+if err := d.syncOPCRelationships("word/_rels/document.xml.rels"); err != nil {
+    return nil, err
+}
+```
+
+⇒ 先改索引 → 再把索引刷进 DOM → 然后才能在 DOM 里写下 `r:id="rId7"`。
+**少这一步，DOM 里就会出现一个指向不存在关系的 `r:id`**——序列化时不报错，
+Word 打开时报"内容有问题"。
+
+#### 删除部件：一个动作，三处清理
+
+编辑器里"删除部件"这个操作，在 `cmd/editor_ooxml_mem.go` 里是这样写的：
+
+```go
+next, err := editorOoxmlMemRebuildRemove(pkg, name)
+next, rels := editorOoxmlMemDropRelsTo(next, name)
+next, droppedOverride := editorOoxmlMemDropContentTypeOverride(next, name)
+```
+
+三行三件事，缺一行就在包里留一个悬空引用。而每件事内部还各有一个"想清楚了才敢写"的判断：
+
+**① 先收齐，再重拼。**
+
+```go
+// ★ 先收齐所有需要改的 .rels，再逐个重拼：下面的重拼会返回新切片，
+//   边遍历边换包会读到旧 zr 之外的内容。
+type relsEdit struct{ name, text string }
+var edits []relsEdit
+```
+
+ZIP 是只读的，每次"改一个条目"都得**整包重拼**并返回新切片。
+若边遍历旧 `zip.Reader` 边换包，后面的条目就读到已释放的底层数据上。
+这类 bug 的可怕之处在于：**多数文件上不发作**（取决于条目顺序与尺寸），只在某些包上崩。
+
+**② 改坏了就不改。**
+
+```go
+if msg := editorOoxmlMemCheckXML(out); msg != "" {
+    // 改坏了就整条跳过：留一个悬空关系，也好过留一段坏 XML。
+    continue
+}
+```
+
+两种残缺必须选一个时，选**结构性可诊断的那一个**：悬空关系只是"多了一条引用"，
+而坏 XML 会让整份文档打不开。
+
+**③ `<Default>` 一律不动。**
+
+```go
+// OPC 要求每个 Override 都必须对应一个真实存在的部件；删了部件却留着 Override，
+// 严格的消费者会直接判包损坏。返回 (新包, 是否有改动)。
+//
+// 按扩展名生效的 `<Default>` **不动**：它可能还被别的同扩展名部件用着，
+// 而且多余的 Default 在规范里是合法的。
+```
+
+⇒ **Override 是"点名"，Default 是"分类"。** 点名错了必须改；分类多了不违规。
+这个非对称是 OPC 设计里最容易被抹平的一条，抹平的后果是"删一张图，把别的图也删坏"。
+
+#### 还有三条硬拒
+
+同一个 handler 在动手前先拦掉三种部件名，每条都给了理由原话：
+
+```go
+case "[content_types].xml":
+    http.Error(w, "不能删 [Content_Types].xml：OPC 必需的骨架部件，删了整份文档就打不开了", ...)
+case "_rels/.rels":
+    http.Error(w, "不能删 _rels/.rels：包根关系，删了整份文档就打不开了", ...)
+}
+if main := editorOoxmlMemPickMain(editorOoxmlMemFormatOf(sess), parts); strings.EqualFold(main, name) {
+    http.Error(w, fmt.Sprintf("不能删主部件 %s：它就是这份文档本身（要换内容请用「替换部件内容…」）", main), ...)
+}
+```
+
+最后返回给用户的提示也把"清理了什么"写清楚：
+
+> 已把这个部件从内存包里删掉……同时清掉了 `[Content_Types].xml` 里对应的 `<Override>`；
+> 这些 `.rels` 里指向它的 `<Relationship>`：……，**否则包里会留下悬空引用（Word 会报「内容有问题」）**。
+
+⇒ 好的错误与成功提示都在回答同一个问题：**"你做了这个之后，还有哪几处依赖于它"**。
+这正是[事故 4 幽灵图片](postmortems.html#pm-4) 的反面教材：当时删了字节，
+没删那两份点名。
 
 ---
 

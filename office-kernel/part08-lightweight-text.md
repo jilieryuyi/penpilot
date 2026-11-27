@@ -163,6 +163,11 @@ HTML 表格默认 `auto`：列宽由内容决定。这和 docx 的 `auto` 是同
 > **前置**：[8.2 HTML](#ch-8-2)
 > **相关**：[12.3 前端编辑器内核](part12-edit-product.html#ch-12-3) · [7.5 WMF](part07-comic-metafile.html#ch-7-5)
 
+
+![图 8-3](assets/fig-08-1-md-two-pass.svg)
+
+*图 8-3　Markdown 的两段式解析，以及「递归函数里带 `lastIndex` 的全局正则会死循环」这条坑*
+
 ### 问题
 
 Markdown 只有两个难点，但每一个都能让程序**死掉**或**卡死**：
@@ -231,6 +236,52 @@ dev 模式下 React 的 "Too many re-renders" 保护帮不上忙，
 | 一次扫完块级+行内 | 代码块里的 `*` 被当强调 | 两段式 |
 | 强调只看星号个数 | `**a*b**` 错 | 左右邻接规则 |
 | 列表懒续行不支持 | 多段落列表项被切开 | 实现懒续行 |
+
+### 实践切片：两条管线，一套语义
+
+上面那个死循环发生在**前端**（浏览器里的 Markdown 预览）。而 Go 侧解析
+Markdown 时走的是完全不同的路。`markdown/file.go` 的类型注释把这条线画得很清楚：
+
+```go
+// File is a Markdown document (.md / .markdown / .mdown).
+//
+// 独立管线：CommonMark/GFM（goldmark AST）→ ContentDoc → 布局/Device；
+// 不再经 HTML DOM。实现 document.Office。
+type File struct {
+    document.Office
+    src string           // original markdown source (UTF-8)
+    cd  *docx.ContentDoc // 解析后的中间文档（Parse 时构建）
+    ...
+}
+```
+
+三个词值得单独拎出来：
+
+**① `goldmark`**。不手写正则。这与上面那个死循环是同一条教训的两个面：
+手写 Markdown 正则的复杂度不在"能不能匹配 `**粗体**`"，而在
+**强调的左右邻接规则、列表懒续行、代码围栏嵌套**这些边界上。
+用一个符合 spec 的解析器，等于把这些边界交给已经处理过它们的人。
+
+**② `不再经 HTML DOM`**。这是本仓库一个明确的架构选择：
+常见做法是 `Markdown → HTML → 浏览器渲染/再解析`，这里是
+`Markdown → ContentDoc → 布局/Device`，**跳过了 HTML 这一跳**。
+
+省掉这一跳换来两件事：
+- 不用为"HTML 到排版树"写一套容错解析（[8.2](#ch-8-2) 那四个现实问题全部消失）；
+- 表格、图片这类结构直接进 `docx.ContentDoc`，与 docx 走同一套布局代码。
+
+代价也有：**HTML 里那些 Markdown 表达不了的东西，这里就没法支持**。这是自觉的取舍。
+
+**③ `src string // original markdown source (UTF-8)`**。
+原文**必须留着**。因为 Markdown 是有损中间格式：一旦只留 ContentDoc，
+就没法做"切回源码编辑"、也没法在导出 docx 时保留原文的换行风格。
+这与 [9.3 有损转换的记账](part09-model.html#ch-9-3) 是同一条纪律。
+
+> **两条管线必须一套语义**：前端 canvas 渲染与后端 HTML 导出如果对同一个
+> `**a*b**` 给出不同结果，用户就会说"预览和导出的不一样"。
+> 所以仓库里有 `markdown/canvas_html_parity_test.go`（canvas token 对齐 HTML code style）
+> 与 `markdown/docx_parity_test.go`（Markdown→DOCX 的 `w:docDefaults` 对齐 HTML）。
+> **"对齐"这种事只有写成测试才会一直成立**。
 
 ---
 

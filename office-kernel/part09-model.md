@@ -34,6 +34,11 @@ nav_next_title: "第 10 部 排版引擎"
 > **前置**：[0.3 统一抽象](part00-intro.html#ch-0-3) · [3.2 docx 正文](part03-ooxml.html#ch-3-2)
 > **相关**：[9.3 双向转换](#ch-9-3) · [12.2 回写](part12-edit-product.html#ch-12-2)
 
+
+![图 9-1](assets/fig-09-1-three-layers.svg)
+
+*图 9-1　三层分工：格式层只认字节，语义层只认结构，排版层只认量。层与层之间不共享类型*
+
 ### 问题
 
 如果"文档的真相"有多个副本（一份 XML、一份前端 JSON、一份排版结果），
@@ -78,6 +83,41 @@ graph LR
 | 前端把排版结果当文档 | 保存后格式漂移 | 保存链路只传语义（[12.6](part12-edit-product.html#ch-12-6)） |
 | 多个真源 | 修改后不同步 | 只保留一份 |
 | 排版层持久化 | 版本升级后不一致 | 排版层可全丢重建 |
+
+### 实践切片：三层在代码里各是哪个包
+
+| 层 | 真实包/文件 | 对外形态 |
+|---|---|---|
+| 格式层 | `docx/` `xlsx/` `pdf/` `ooxml/` `doc/` … | 各格式自己的 AST |
+| 语义层 | `ast/` `celement/` `element/` | 统一模型 + CE JSON |
+| 排版层 | `display/` `render/` | display list / 位图页 |
+
+把"谁是权威"写进代码的方式，是**统一抽象里故意少放东西**。
+`document/type.go` 的 `Office` 接口只有这些方法：
+
+```go
+type Office interface {
+    GetText(opts ...TextOption) (string, error)
+    GetImages() ([]*Image, error)
+    GetFonts() ([]*Font, error)
+    GetParagraphs() ([]Paragraph, error)
+    GetExt() string
+    GetMime() string
+    IsEncrypted() bool
+    Render(opts ...RenderOption) ([][]byte, error)
+    ExportPDF(w io.Writer) error
+    ExportHTML(dir string, opts ...render.HTMLOption) error
+}
+```
+
+**里面没有 `Save`，也没有 `ExportDocx` / `ExportPPTX`。** 这不是没来得及加。
+
+原因就是本节的标题：三层里只有一层能当"真源"。只有 docx 有无损回写能力，
+把它提上接口，等于向所有格式宣告"你也能无损保存"——而 pdf / cbr / mobi 做不到。
+所以**能力差异不能用接口抹平**，只能在能做的格式上单独开方法（[12.8](part12-edit-product.html#ch-12-8) 的能力矩阵是同一个思路）。
+
+> 🧩 对应[心智模型 4：三层 = 原始档案 / 编辑工作台 / 翻译稿](mental-models.html#mm-4)。
+> 接口只给"翻译稿"那一层的读法，是**故意的窄**。
 
 ---
 
@@ -231,15 +271,33 @@ px   → pt:  *72/96（并按 zoom 反除）
 ### `CeNum` 的由来
 
 前端算出的 `0.7407...` 传回来后，Go 侧如果要求"精确匹配"就会失败。
-所以 `celement` 用一个宽容的数字类型：
+所以 `celement` 用一个宽容的数字类型。**真实定义是 `int`，不是 `float64`**：
 
 ```go
-type CeNum float64
-func (n *CeNum) UnmarshalJSON(b []byte) error {
-    // 接受 12、"12"、"12.0"、null
-    // 小数四舍五入到合理精度
-}
+// CeNum 是 CE 尺寸类字段的宽容数字。
+//
+// canvas-editor 的 IElement.width/height、trList.height、colgroup.width 都是 JS
+// number，编辑器运行期会算出小数（实测 hadoop-guide 里 inline 图 278.73×404.75）。
+// 下游全是 px 整数运算，故内部沿用整数语义，但 JSON 反序列化必须容忍小数；
+// 否则前端回传保存时报：
+//
+//	bad CE JSON: json: cannot unmarshal number 0.7407… into Go struct field
+//	Element.main.height of type int
+//
+// 而整个保存回路就此中断（图片尺寸在导入时另有 extension.penpilot.imageFormat.drawingXml
+// 真源，这里只是显示提示，四舍五入无损）。
+type CeNum int
 ```
+
+注意三个细节，每一个都是从真实故障里长出来的：
+
+1. **`int` 而不是 `float64`**：下游全是 px 整数运算，存 float 只会把误差往下游传。
+   容差只放在**入口**（`UnmarshalJSON` 里 `math.Round`），内部一律整数。
+2. **报错原文被写进了注释**：`cannot unmarshal number 0.7407… into Go struct field ... of type int`。
+   下次谁想把它改回 `float64`，注释里就是当时的现场。
+3. **"四舍五入无损"这句话有前提**：图片尺寸的**真源**不在 CE JSON 里，而在
+   `extension.penpilot.imageFormat.drawingXml`。CE 里的 `width/height` 只是显示提示。
+   ⇒ **同一个量在两处存在时，必须说清楚哪一处是权威**（回到 9.1 那条主线）。
 
 这不是"凑合"，而是**跨语言协作的必需品**。代价是"精度损失要知道"：
 对字号、缩进这类量，1/100 pt 的误差无感；对坐标累加，则必须用整数单位。
@@ -359,6 +417,44 @@ num(numId) → abstractNumId + startOverride[]
 | `numFmt` 当 decimal | 中文编号变阿拉伯数字 | numFmt 表 |
 | `startOverride` 忽略 | 每节重新从 1 开始/不从 1 开始 | 读 override |
 | 合并文档不重编号 | 编号交错 | 重编号 |
+
+### 实践切片：列表在 CE 里根本没有"容器"
+
+上面讲的是编号**在格式层**的模型。但到了语义层（[9.1](#ch-9-1)），
+同一个列表会被**展平**——而且这一步如果搞错，症状离"编号"很远。
+
+`celement/types.go` 里 `Element.ListID` 的注释就是这场事故的完整记录：
+
+```go
+// ListID：canvas-editor 的 listId（同一源 w:numId 的段落共享同一个值）。
+//
+// ★ CE 的载荷契约（core/src/editor/utils/element.ts formatElementList）把列表
+// **容器**展平成「普通正文元素 + listId/listType/listStyle/listLevel」，且对
+// level>0 的子元素重新 getUUID() 分配 listId；前端 exportDocument() 交出来的流里
+// **永远不会出现 type:'list'**。故导出侧必须直接发这个展开形态（若仍发容器，
+// 每段都会拿到一个新 UUID ⇒ 同一个 w:numId 的 21 段在编辑器里变成 21 个互不
+// 相干的一级列表，每段都显示「1、」），导入侧必须先折回 TypeList 再写 numPr
+//（否则真实前端往返把所有 w:numPr 丢光，实测 21 → 0）。
+ListID string `json:"listId,omitempty"`
+```
+
+这段注释里有三个可以直接背下来的教训：
+
+**① 契约不在本书里，在对方代码里。**
+"前端交出来的流里永远不会出现 `type:'list'`"这是**看了前端实现**（`formatElementList`）才知道的，
+不是从 OOXML 规范推出来的。跨层协作时，**对方的实现就是规范**。
+
+**② 症状与原因隔了两层，正是最难查的那类。**
+一个 `w:numId` 带 21 段的列表，回来变成 **21 个互不相干的一级列表，每段都显示「1、」**。
+看到这个现象，人的第一反应是"编号计数器坏了"（去查 9.6 的深层归零），
+而真因在"容器被展平后每段重新分配了 UUID"。
+
+**③ `21 → 0` 这个数字比任何形容词都硬。**
+导入侧如果没把展平形态折回 `TypeList`，往返一趟 `w:numPr` 会**全部丢光**
+——实测是 21 条变 0 条。把计数写进注释，是为了让以后的人一眼知道"这行代码删不得"。
+
+> 这与 [9.3 有损转换的记账](#ch-9-3) 是同一件事：
+> 展平是**有损**的（容器结构丢了），所以必须**双向**都实现，否则损失不可恢复。
 
 ---
 

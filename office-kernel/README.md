@@ -11,7 +11,7 @@ tags: ["Office", "文档引擎"]
 
 # 《手搓 Office 内核》
 
-> 副题：**从字节到像素**——用 Go 实现一个能打开、能排版、能编辑、能回写的文档引擎
+> 副题：**从字节到像素**——用 Go 实现一个能打开、能排版、能编辑、能回写、还能交给 AI 改的文档引擎
 >
 > 这不是一本"API 用法书"，而是一本**逆向工程 + 引擎构造**手记：
 > 每个结论背后都有本仓库的一段代码、一条测试、或者一次真实的"打不开"事故。
@@ -26,7 +26,11 @@ tags: ["Office", "文档引擎"]
 | **要动手写解析器** | [第 1 部](ch01-format-map.html) → [第 2 部 通用地基](part02-foundation.html) → 你那一族 → [第 9 部 中间表示](part09-model.html) |
 | **要做"能看"** | 同上，然后跳到 [第 10 部 排版](part10-layout.html) → [第 11 部 绘制](part11-render.html) |
 | **要做"能改"** | 上面全部 + [第 12 部 回写与产品化](part12-edit-product.html) |
-| **只是踩坑了来查** | [附录 D 踩坑总表](appendix.html#app-d) → [附录 F 症状速查](appendix.html#app-f) |
+| **要给 AI 改文档** | [第 14 部 为什么不能直接喂 XML](part14-ai-bridge.html#ch-14-1) → [14.2 不可变寻址](part14-ai-bridge.html#ch-14-2) → [第 15 部 原子工具](part15-agent-tools.html) → [第 16 部 事务与回滚](part16-sandbox-diff.html) |
+| **要做性能 / 进大厂面** | [13.5 零拷贝与缓存预算](part13-methodology.html#ch-13-5) → [13.6 多端宿主隔离](part13-methodology.html#ch-13-6) → [17.3 增量重算](part17-architecture-perf.html#ch-17-3) → [17.5 病态基线](part17-architecture-perf.html#ch-17-5) → [17.6 一字之差 8.8 倍](part17-architecture-perf.html#ch-17-6) |
+| **只是踩坑了来查** | [附录 D 踩坑总表](appendix.html#app-d) → [附录 F 症状速查](appendix.html#app-f) → [事故解剖室](postmortems.html) |
+| **就想马上动手** | [附录 G 动手实验台](lab.html)：L1 拆包 / L2 命令行 / L3 探针 / L4 加工具 |
+| **读不下去，先要个直觉** | [心智模型集](mental-models.html)：8 个类比，每个都能直接对应到一节正文 |
 
 ---
 
@@ -59,13 +63,41 @@ tags: ["Office", "文档引擎"]
 | 部 | 文件 | 章节 |
 |---|---|---|
 | 12 编辑、回写与产品化 | [part12-edit-product.md](part12-edit-product.html) | [12.1](part12-edit-product.html#ch-12-1) · [12.2](part12-edit-product.html#ch-12-2) · [12.3](part12-edit-product.html#ch-12-3) · [12.4](part12-edit-product.html#ch-12-4) · [12.5](part12-edit-product.html#ch-12-5) · [12.6](part12-edit-product.html#ch-12-6) · [12.7](part12-edit-product.html#ch-12-7) · [12.8](part12-edit-product.html#ch-12-8) · [12.9](part12-edit-product.html#ch-12-9) · [12.10](part12-edit-product.html#ch-12-10) |
-| 13 工程方法论 | [part13-methodology.md](part13-methodology.html) | [13.1](part13-methodology.html#ch-13-1) · [13.2](part13-methodology.html#ch-13-2) · [13.3](part13-methodology.html#ch-13-3) · [13.4](part13-methodology.html#ch-13-4) |
+| 13 工程方法论、性能与宿主 | [part13-methodology.md](part13-methodology.html) | [13.1](part13-methodology.html#ch-13-1) · [13.2](part13-methodology.html#ch-13-2) · [13.3](part13-methodology.html#ch-13-3) · [13.4](part13-methodology.html#ch-13-4) · [13.5](part13-methodology.html#ch-13-5) · [13.6](part13-methodology.html#ch-13-6) |
+
+**第四卷《AI 原生内核》——让概率性的调用者安全地操作确定性文档**
+
+> 前三卷的世界是确定性的：同样的字节，永远同样的结果。
+> 第四卷多了一个**概率性的调用者**：它可能选错工具、可能打转、可能自信地胡说。
+> 这一卷不讨论"怎么让 AI 更聪明"，只讨论**怎么让它改坏了能撤回**。
+
+| 部 | 文件 | 章节 |
+|---|---|---|
+| 14 确定性内核 × 概率性模型 | [part14-ai-bridge.md](part14-ai-bridge.html) | [14.1 为什么不喂 XML](part14-ai-bridge.html#ch-14-1) · [14.2 不可变寻址](part14-ai-bridge.html#ch-14-2) · [14.3 降维与回编](part14-ai-bridge.html#ch-14-3) |
+| 15 Agent 原子工具设计学 | [part15-agent-tools.md](part15-agent-tools.html) | [15.1 死循环三道闸](part15-agent-tools.html#ch-15-1) · [15.2 工具五字段](part15-agent-tools.html#ch-15-2) · [15.3 快慢分离](part15-agent-tools.html#ch-15-3) |
+| 16 事务、Diff 与人机回环 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [16.1 事务边界](part16-sandbox-diff.html#ch-16-1) · [16.2 回滚的诚实边界](part16-sandbox-diff.html#ch-16-2) · [16.3 三本账](part16-sandbox-diff.html#ch-16-3) · [16.4 人机回环](part16-sandbox-diff.html#ch-16-4) |
+**第五卷《架构与性能硬仗》——复盘：这些机制为什么长成这样**
+
+> 前四卷讲「这套东西长什么样」，这一卷讲「它是怎么变成现在这样的」。
+> 每一节都从一个**具体的失败**或**一个具体的倍数**出发：
+> 一次 4 GiB 的 OOM、一张被转码三次的图、一行只差 `Data!` 的公式。
+
+| 部 | 文件 | 章节 |
+|---|---|---|
+| 17 架构演进与性能硬仗 | [part17-architecture-perf.md](part17-architecture-perf.html) | [17.0 演进谱系](part17-architecture-perf.html#ch-17-0) · [17.1 WASM → 服务端](part17-architecture-perf.html#ch-17-1) · [17.2 大文档 cliff](part17-architecture-perf.html#ch-17-2) · [17.3 增量重算](part17-architecture-perf.html#ch-17-3) · [17.4 内存战役](part17-architecture-perf.html#ch-17-4) · [17.5 病态基线](part17-architecture-perf.html#ch-17-5) · [17.6 一字之差 8.8 倍](part17-architecture-perf.html#ch-17-6) · [17.7 自以为在省](part17-architecture-perf.html#ch-17-7) · [17.8 把内核借出去](part17-architecture-perf.html#ch-17-8) |
+**贯穿式侧栏（不占部号，任意处可跳读）**
+
+| 文件 | 什么时候看 |
+|---|---|
+| [mental-models.md](mental-models.html) —— 心智模型集（8 个） | **读某部之前**：集装箱码头 / 四种房子 / 三层档案 / 灯光单 / 门牌号 vs GPS / 手术刀+实习生 / 围挡+验收单 … |
+| [postmortems.md](postmortems.html) —— 事故解剖室（9 例） | **读完之后**：按「症状 → 误判 → 真因 → 判据」写，每例都指向真章节 |
 
 **附录**
 
 | 文件 | 内容 |
 |---|---|
 | [appendix.md](appendix.html) | [A 术语表](appendix.html#app-a) · [B 单位换算](appendix.html#app-b) · [C 嗅探决策树](appendix.html#app-c) · [D 踩坑总表](appendix.html#app-d) · [E 包结构速查](appendix.html#app-e) · [F 症状速查](appendix.html#app-f) |
+| [lab.md](lab.html) | **G 动手实验台**：[L1 拆包](lab.html#lab-1) · [L2 命令行](lab.html#lab-2) · [L3 探针](lab.html#lab-3) · [L4 加工具](lab.html#lab-4) |
 
 ---
 
@@ -138,9 +170,57 @@ tags: ["Office", "文档引擎"]
 
 ---
 
+## 配图
+
+全书 25 张图，编号取所在小节号（`图 10-3` 就在 §10.3 里），分两类：
+
+| 类别 | 数量 | 存放 | 特点 |
+|---|---|---|---|
+| 结构图 | 23 张 `.svg` | `assets/` | 纯手绘矢量，无外部字体依赖，能直接用文本编辑器打开改字 |
+| 渲染实拍 | 2 张 `.png` | `assets/` | 本仓库自己的排版内核画出来的页面，未经任何二次排版 |
+
+结构图只讲一件事：一张图对应一个「不画出来讲不清」的环节，配色有固定语义
+（蓝＝数据通路，橙＝注意，红＝陷阱，绿＝修复，灰＝背景/缺席，紫＝宿主与文本型）。
+
+渲染实拍是用来堵「你怎么证明这排版真是你自己画的」这个问题的：
+
+- **图 10-3**（§10.3 断行）：中文断行、标点不落行首、中英混排、西文单词不断开；
+- **图 11-5**（§11.5 位图后端）：标题层级、粗斜体、行内代码、列表悬挂缩进、引用缩进、等宽代码块、三线表格。
+
+复现方式（生成的中间文件不随书提交）：
+
+```bash
+# 结构图：build/bookfigs/figs_{a,b,c,d,e}.py 各自 import figlib.py
+python build/bookfigs/figs_e.py
+
+# 渲染实拍：Markdown → docx → PNG，两步都走本仓库的 cmd
+cmd.exe --input=build/bookfigs/shots/shot-mixed.md --cmd=export.docx --output=shot-mixed.docx
+cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_png
+```
+
+这三份测试文档（`shot-breaklines.md` / `shot-table.md` / `shot-mixed.md`）的措辞是刻意写的：
+专挑标点密集处、专挑长标识符、专挑跨页边界，目的是让排版缺陷无处可藏。
+
+---
+
 ## 全书状态
 
-| 部 | 状态 |
+| 部分 | 状态 |
 |---|---|
-| 0–13 + 附录 | ✅ 已成稿 |
+| 上卷 第 0–8 部 | ✅ 已成稿 |
+| 中卷 第 9–11 部 | ✅ 已成稿 |
+| 下卷 第 12–13 部（13.5 / 13.6 已扩写） | ✅ 已成稿 |
+| 第四卷 第 14–16 部 | ✅ 已成稿 |
+| 第五卷 第 17 部（架构演进与性能战役，含实测 A/B 数据） | ✅ 已成稿 |
+| 两个侧栏（心智模型 / 事故解剖室） | ✅ 已成稿 |
+| 附录 A–F / 附录 G 实验台 | ✅ 已成稿 |
 | 总大纲（含写作顺序与规模） | [OUTLINE.md](OUTLINE.html) |
+
+### 三条建议读法
+
+1. **从头读**（0 → 17）：适合要真的写一个引擎的人。
+2. **倒着读**（17 → 14 → 16 → 13 → 12）：适合已经在做产品、马上要接 AI 的人。
+   先看“性能天花板在哪”（第 17 部的四个倍数与三条墙），
+   再看代价（事务 / 回滚 / diff 三本账），再回头补解析与排版。
+3. **按症状读**：[附录 F](appendix.html#app-f) 或 [事故解剖室](postmortems.html) 找现象 →
+   跳到对应章 → 顺“前置”行往上追。这条路线最快，但只适合救火。

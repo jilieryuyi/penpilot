@@ -1,25 +1,12 @@
----
-title: "第 10 部 排版引擎"
-sub: "10"
-vol: "中卷 · 模型与排版"
-order: 10
-book: true
-date: 2026-11-27
-desc: "字体度量、断行算法、行内布局与分页。"
-tags: ["Office", "文档引擎"]
-nav_prev: "/office-kernel/part09-model.html"
-nav_prev_title: "第 9 部 统一文档模型"
-nav_next: "/office-kernel/part11-render.html"
-nav_next_title: "第 11 部 渲染后端"
----
-
-<div class="qr-float">{% include qr.html %}</div>
-
-
 # 第 10 部 排版引擎
 
-> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 9 部 统一文档模型](part09-model.html) | **下一部**：[第 11 部 渲染后端](part11-render.html)
+> **导航**：[总目录](README.md)
+> **上一部**：[第 9 部 统一文档模型](part09-model.md) | **下一部**：[第 11 部 渲染后端](part11-render.md)
+
+> 🧠 **先给个直觉**：排版就是[玩俄罗斯方块 + 下双人跳棋](mental-models.html#mm-3)——
+> 西文块块形状固定、找地方塞；中文每颗棋子一样宽，但**某些位置不许停**。
+> 本部的血泪主要集中在"棋子宽度量错了"：一个空格差 1.7pt，整行就多掉一个字。
+> 现场见 [事故 1：半个字宽压住图标](postmortems.html#pm-1)。
 
 排版是全书**代码量最大、最容易被低估**的一部分。
 一个"能把 docx 显示出来"的实现，90% 的代码在这里。
@@ -32,8 +19,13 @@ nav_next_title: "第 11 部 渲染后端"
 <a id="ch-10-1"></a>
 ## 10.1 流水线总览
 
-> **前置**：[9.1 真源分层](part09-model.html#ch-9-1) · [9.4 单位](part09-model.html#ch-9-4)
-> **相关**：[11.1 Display list](part11-render.html#ch-11-1) · [10.11 增量](#ch-10-11)
+> **前置**：[9.1 真源分层](part09-model.md#ch-9-1) · [9.4 单位](part09-model.md#ch-9-4)
+> **相关**：[11.1 Display list](part11-render.md#ch-11-1) · [10.11 增量](#ch-10-11)
+
+
+![图 10-1](assets/fig-10-1-five-stages.svg)
+
+*图 10-1　排版五段流水线，以及每一段的可缓存性——越靠前越稳定，越靠后越易碎*
 
 ### 问题
 
@@ -72,7 +64,7 @@ type Line struct {
 }
 ```
 
-**每个 `LineRun` 都带语义地址**（[9.7](part09-model.html#ch-9-7)），
+**每个 `LineRun` 都带语义地址**（[9.7](part09-model.md#ch-9-7)），
 这样 hit test 和画选区都不需要再反查。
 
 ### 陷阱与验证
@@ -88,8 +80,8 @@ type Line struct {
 <a id="ch-10-2"></a>
 ## 10.2 字体与度量
 
-> **前置**：[2.6 字体容器](part02-foundation.html#ch-2-6)
-> **相关**：[10.3 断行](#ch-10-3) · [11.2 字形](part11-render.html#ch-11-2)
+> **前置**：[2.6 字体容器](part02-foundation.md#ch-2-6)
+> **相关**：[10.3 断行](#ch-10-3) · [11.2 字形](part11-render.md#ch-11-2)
 
 ### 问题
 
@@ -146,13 +138,80 @@ OS/2.usWinAscent / usWinDescent ← Windows GDI 用
 | 按 em 硬算宽度 | 中英混排错位 | 查 advance 表 |
 | 吞行首空格 | 首行缩进差一个空格 | 保留 |
 
+### 实践切片：同一个空格，两处量法打架
+
+上面的"字符宽度三个特例"里最坑的不是 emoji，而是**一个普通的 U+0020**。
+因为它有两套量法，而且两套要**按上下文切换**：
+
+| 量法 | 值（10.5pt 字号下） | 何时用 |
+|---|---|---|
+| 字体 `hmtx` 真实 advance | 约 3.55pt | 词间空格（「2000 and」） |
+| ½em 平衡 | 5.25pt | 汉字/数字旁边的**填充对齐**空格 |
+
+`docx/layout_balancesbcs_digit_space_test.go` 的注释是这件事的侦察记录：
+
+```go
+// 实测 GPS 侦查法制之研究.doc 第 13 页「為是否構成刑法第 315 條之 1  竊錄罪，
+// 目前實務上亦有出現分歧之意見，然」：WPS 中「315」后的空格宽 3.55pt（= hmtx），
+// 「條」字盒紧贴其后；若按 ½em 扩宽，同一行多出约 5pt，行尾的「然」被挤到下一行
+// （与 WPS 断行不一致）。
+```
+
+⇒ 一个 1.7pt 的差值，在一行里放大成 **5pt**，结果就是**行尾多掉一个字**。
+度量错误不会"看起来略微不对"，它会直接改变**分页结果**。
+
+#### 而反方向的错误代价更大
+
+`docx/layout_005_contact_pad_spaces_test.go` 记录了右边那个极端。
+那份文档的联系行用「文字 + 多个空格」手工对齐四个栅位，小图标是绝对定位的：
+
+```
+定位 57.90 + 13.30 = 71.20
+电话 169.50 + 10.80 = 180.30
+邮箱 276.90 + 13.30 = 290.20
+```
+
+```go
+// 文本只有在「每个填充空格都被 BalanceSBCS 平衡到 ½em」时才会落在图标右侧；
+// 一旦跨 run 前瞻（为 GPS Abstract 的拉丁词间空格加的修复）把连续空格也判成
+// hmtx，手机号左移约 26pt、邮箱左移约 43pt，直接压到图标下面（用户截图现象）。
+```
+
+这是一个典型的**修一处、坏一处**：为了修 A 文档（拉丁词间空格不该扩）加了一条
+跨 run 前瞻，结果把 B 文档（填充空格该扩）打破了——**手机号左移 26pt，压到图标上**。
+
+最终实现只能把两个判据叠起来：
+
+```go
+balanceSBCSAppliesToSpace(prev rune, hasPrev bool, rest string, ps *paraStyle) bool
+balanceSBCSAppliesToSpaceLook(prev rune, hasPrev bool, rest string, across rune, hasAcross bool, ps *paraStyle) bool
+```
+
+`Look` 版本多两个参数（`across` / `hasAcross`），因为空格被拆到独立 run 时，
+**前瞻信息不在本 run 里**，只能由调用方从下一个 run 首字符传进来。
+而 `hasAcross == false` 时退回原逻辑（注释："无前瞻信息时退回原逻辑"）。
+
+⇒ 三个可直接背下的判断：
+
+1. **`hmtx` 也不是万能的**：当引用实现（WPS/Word）就不按 `hmtx` 走时，
+   要的是"和它一样"，不是"更正确"（[13.1 以引用实现为准](part13-methodology.html#ch-13-1)）。
+2. **跨 run 的信息必须显式传**：排版器不能"看看下一个 run"就算了，
+   因为断行时下一个 run 可能还没被取出来。所以只能做成**调用方喂参数**。
+3. **两个方向都要有测试**：本次事故的教训不是"改错了"，而是"改的时候没跑另一份基线"。
+   两份测试现在是互相钉死的——《005》不许缩，《GPS》不许扩。
+
 ---
 
 <a id="ch-10-3"></a>
 ## 10.3 断行
 
-> **前置**：[10.2](#ch-10-2) · [8.3 Markdown 的教训](part08-lightweight-text.html#ch-8-3)
-> **相关**：[10.5 段落](#ch-10-5) · [13.1 保真度](part13-methodology.html#ch-13-1)
+> **前置**：[10.2](#ch-10-2) · [8.3 Markdown 的教训](part08-lightweight-text.md#ch-8-3)
+> **相关**：[10.5 段落](#ch-10-5) · [13.1 保真度](part13-methodology.md#ch-13-1)
+
+
+![图 10-3](assets/shot-10-3-breaklines.png)
+
+*图 10-3　内核真实渲染输出（未经任何二次排版）：中文断行、标点不落行首、中英混排、西文不断词*
 
 ### 问题
 
@@ -207,7 +266,7 @@ greedy：
 ## 10.4 行内布局
 
 > **前置**：[10.3](#ch-10-3)
-> **相关**：[11.2 字形](part11-render.html#ch-11-2) · [10.5 段落](#ch-10-5)
+> **相关**：[11.2 字形](part11-render.md#ch-11-2) · [10.5 段落](#ch-10-5)
 
 ### 问题
 
@@ -243,8 +302,8 @@ greedy：
 <a id="ch-10-5"></a>
 ## 10.5 段落布局
 
-> **前置**：[10.3](#ch-10-3) · [10.4](#ch-10-4) · [3.3 样式](part03-ooxml.html#ch-3-3)
-> **相关**：[9.5 样式](part09-model.html#ch-9-5) · [9.6 编号](part09-model.html#ch-9-6)
+> **前置**：[10.3](#ch-10-3) · [10.4](#ch-10-4) · [3.3 样式](part03-ooxml.md#ch-3-3)
+> **相关**：[9.5 样式](part09-model.md#ch-9-5) · [9.6 编号](part09-model.md#ch-9-6)
 
 ### 问题
 
@@ -300,8 +359,8 @@ greedy：
 <a id="ch-10-6"></a>
 ## 10.6 表格布局
 
-> **前置**：[10.5](#ch-10-5) · [3.4 块级对象](part03-ooxml.html#ch-3-4)
-> **相关**：[12.5 表格交互](part12-edit-product.html#ch-12-5) · [8.2 HTML 表格](part08-lightweight-text.html#ch-8-2)
+> **前置**：[10.5](#ch-10-5) · [3.4 块级对象](part03-ooxml.md#ch-3-4)
+> **相关**：[12.5 表格交互](part12-edit-product.md#ch-12-5) · [8.2 HTML 表格](part08-lightweight-text.md#ch-8-2)
 
 ### 问题
 
@@ -359,8 +418,8 @@ greedy：
 <a id="ch-10-7"></a>
 ## 10.7 浮动对象与文字绕排
 
-> **前置**：[10.6](#ch-10-6) · [3.4 图片](part03-ooxml.html#ch-3-4)
-> **相关**：[11.1 Display list](part11-render.html#ch-11-1)
+> **前置**：[10.6](#ch-10-6) · [3.4 图片](part03-ooxml.md#ch-3-4)
+> **相关**：[11.1 Display list](part11-render.md#ch-11-1)
 
 ### 问题
 
@@ -445,7 +504,7 @@ greedy：
 ### 分节
 
 节（section）决定：纸张大小、方向、页边距、页码格式、页眉页脚。
-**节的属性存在"本节的最后一段"或"body 末尾"**（[3.2](part03-ooxml.html#ch-3-2)）。
+**节的属性存在"本节的最后一段"或"body 末尾"**（[3.2](part03-ooxml.md#ch-3-2)）。
 
 ```
 新节 → 可以强制从新页、新栏、或偶数页开始
@@ -503,8 +562,8 @@ greedy：
 <a id="ch-10-10"></a>
 ## 10.10 页眉页脚与域
 
-> **前置**：[10.8](#ch-10-8) · [3.4 域](part03-ooxml.html#ch-3-4)
-> **相关**：[9.6 编号](part09-model.html#ch-9-6)
+> **前置**：[10.8](#ch-10-8) · [3.4 域](part03-ooxml.md#ch-3-4)
+> **相关**：[9.6 编号](part09-model.md#ch-9-6)
 
 ### 问题
 
@@ -549,8 +608,8 @@ even（偶数页，需 evenAndOddHeaders 开关）
 <a id="ch-10-11"></a>
 ## 10.11 增量排版与静默排版
 
-> **前置**：[10.9](#ch-10-9) · [9.7 索引空间](part09-model.html#ch-9-7)
-> **相关**：[12.4 命中测试](part12-edit-product.html#ch-12-4) · [13.3 基准](part13-methodology.html#ch-13-3)
+> **前置**：[10.9](#ch-10-9) · [9.7 索引空间](part09-model.md#ch-9-7)
+> **相关**：[12.4 命中测试](part12-edit-product.md#ch-12-4) · [13.3 基准](part13-methodology.md#ch-13-3)
 
 ### 问题
 
@@ -567,6 +626,76 @@ even（偶数页，需 evenAndOddHeaders 开关）
 判据：**"高度未变"是递归终止条件**：
 一个段落的行数不变 ⇒ 后面所有段落的位置不变 ⇒ 不需要重排。
 
+但原则落到代码上有一个很硬的问题：**谁来判断"该从哪一块开始重排"？**
+答案不是"算出来"，而是"**每个编辑操作自己声明**"——
+因为"这次改动影响多大范围"是**操作的性质**，不是可以事后推断的。
+
+```go
+// ast/dirty.go:3
+// NodeID is a stable identifier for AST nodes (Layer 3 incremental layout).
+type NodeID uint64
+
+// ast/dirty.go:14
+// DirtyKind describes what needs re-layout after a mutation.
+type DirtyKind int
+
+const (
+	DirtyNone DirtyKind = iota
+	DirtyParagraph
+	DirtyTable
+	DirtyBody
+)
+
+// ast/dirty.go:24
+// DirtyState tracks incremental layout invalidation on the document AST.
+type DirtyState struct {
+	Rev       int64
+	Kind      DirtyKind
+	BlockPath []int   // body block path; empty means whole body
+}
+```
+
+三个字段各自解决一件事：
+
+| 字段 | 作用 | 不写会怎样 |
+|---|---|---|
+| `Rev` | 单调递增的版本号 | 前端无法判断"拿到的页是新是旧" |
+| `Kind` | 失效的**粒度** | 改一个字的加粗也整篇重排 |
+| `BlockPath` | 失效的**起点** | 只能从第 0 块重排 |
+
+`PrepareEdit` 在编辑前给顶层块分配稳定 `NodeID`（注释：`Layer 3 ↔ Layer 4`）——
+因为 `[]int` 路径在下一次插入/删除后会指向**另一个块**，
+必须有一个不随数组下标漂移的身份。
+
+它怎么知道"下一个操作影响多大"？靠 `edit/dirty.go` 里一张 29 个 case 的 switch 表：
+
+```go
+case InsertTable:
+    // ★ 插表格是**块级**插入：整块正文从插入点往后都要重新排（表格有多高、
+    //   会不会被推到下一页，只有排一遍才知道）⇒ DirtyBody 而不是 DirtyParagraph。
+    return blockDirty(o.Path, ast.DirtyBody)
+
+case *ReorderBlocks:
+    // 整篇块序都变了 ⇒ 从第 0 块起重排。路径给 []int{0} 而不是 nil：
+    // nil 会被 markDirty 当成「不影响任何块」，于是排版一页都不重算，
+    // 用户看到的是重排后的文件里还印着重排前的旧墨。
+    return DirtyImpact{Path: []int{0}, Kind: ast.DirtyBody}
+```
+
+这张表里最值得学的判断是**代价不对称**：
+
+| 错法 | 后果 | 用户感知 |
+|---|---|---|
+| 该重排却标了"不脏" | 显示旧内容 | **数据看起来没改**（最糟） |
+| 不该重排却标了"脏" | 多重排几页 | 略慢（可接受） |
+
+所以 `SetTableBlock`（既可能改行列结构、也可能只改列宽框线）一律升到 `DirtyBody`，
+它的注释写得很直白：“表格高度一变，后面的块全要重排；只改外观时多排一块也只是多传几页，
+**比‘改了却没重排、用户看到旧墨’安全得多**”。
+
+完整的失效表、以及那个让增量重排静默失效三个月的 `nil` / `-1` 陷阱，
+详见 [17.3 增量重算](part17-architecture-perf.md#ch-17-3)。
+
 ### 静默排版
 
 "静默"指**不算页码、不排版页眉页脚**的快速布局，用于：
@@ -576,6 +705,10 @@ even（偶数页，需 evenAndOddHeaders 开关）
 
 本仓库对应 `display/silent_wire.go` 与一批 `silent_*` 测试。
 静默排版产物**不是真值**，只能用于交互；真正显示时必须换成完整排版。
+
+⚠ 静默排版的两种产物必须分开：**有墨水**（首窗 / 视口补页）才 `applySilentLayout` / `mergeSilentDisplay`；
+**纯追高**（partial 且无 display）只加台面高度，**禁止**再 `ensureSilentFirstPaint`，
+否则第 1 页会反复重绘。详见 [17.2](part17-architecture-perf.md#ch-17-2)。
 
 ### 缓存层级
 
@@ -597,14 +730,16 @@ even（偶数页，需 evenAndOddHeaders 开关）
 | 高度判据不用 | 每次全文重排 | 用"高度变"做终止 |
 | 缓存键漏因素 | 改了字体宽度还用旧断行 | 键含全部输入 |
 | 静默结果当真值 | 页码错 | 分离两条路径 |
+| 失效默认值是合法值（`nil` / `-1`） | 静默不重排，日志全绿 | 见 [17.3](part17-architecture-perf.md#ch-17-3) |
+| 追高时也画墨水 | 第 1 页反复重绘 | 追高路径禁止 `ensureSilentFirstPaint` |
 
 ---
 
 <a id="ch-10-12"></a>
 ## 10.12 网格与画布世界
 
-> **前置**：[10.6 表格](#ch-10-6) · [1.2 四种世界](ch01-format-map.html#ch-1-2)
-> **相关**：[3.5 xlsx](part03-ooxml.html#ch-3-5) · [3.8 pptx](part03-ooxml.html#ch-3-8)
+> **前置**：[10.6 表格](#ch-10-6) · [1.2 四种世界](ch01-format-map.md#ch-1-2)
+> **相关**：[3.5 xlsx](part03-ooxml.md#ch-3-5) · [3.8 pptx](part03-ooxml.md#ch-3-8)
 
 ### 问题
 
@@ -634,7 +769,7 @@ even（偶数页，需 evenAndOddHeaders 开关）
 
 ```
 形状的绝对坐标来自 xfrm（EMU）
-但可能继承自 layout/master（[3.8](part03-ooxml.html#ch-3-8)）
+但可能继承自 layout/master（[3.8](part03-ooxml.md#ch-3-8)）
 z 序 = spTree 数组顺序
 ```
 
@@ -661,7 +796,7 @@ z 序 = spTree 数组顺序
 ## 10.13 性能工程
 
 > **前置**：[10.11](#ch-10-11) · [10.12](#ch-10-12)
-> **相关**：[13.3 基准](part13-methodology.html#ch-13-3) · [LARGE_DOCX_STREAM_ARCHITECTURE.md](../../LARGE_DOCX_STREAM_ARCHITECTURE.md)
+> **相关**：[13.3 基准](part13-methodology.md#ch-13-3) · [LARGE_DOCX_STREAM_ARCHITECTURE.md](../../LARGE_DOCX_STREAM_ARCHITECTURE.md)
 
 ### 问题
 
@@ -695,6 +830,74 @@ z 序 = spTree 数组顺序
 
 仓库根目录的 `*_perf_report.md`（docx / pdf / office / xlsx_formula）就是这套流程的产物。
 
+### 实测：四场战役的真实数字
+
+只说"要量化"是没用的。下面每一行都能指到报告里的具体表格行。
+（完整剖析见 [第 17 部](part17-architecture-perf.md)：分别对应内存战役、病态基线与一字之差 8.8 倍。）
+
+**① 纯解析/渲染（`office_perf_report.md`，Go 1.25.0）**
+
+| 包 | 样本字节 | wall_ms 前→后 | alloc_mb 前→后 | mallocs 前→后 |
+|---|---:|---|---|---|
+| `pptx` | 27,324,659 | 29,979 → **247**（≈121×） | 1,331 → **92.8**（−93.0%） | 25,245,275 → **189,690** |
+| `ppt` | 25,340,416 | 534 → **41.0**（13×） | 1,473.8 → **32.2**（−97.8%） | 62,254 → **35,934** |
+| `xls` | 2,889,728 | 2,824.1 → **99.7**（28×） | 81.9 → 76.8（−6.2%） | 1,871,072 → **1,206,275** |
+| `doc` | 3,140,389 | 1,266.8 → **933.3**（−26.3%） | 373.9 → 302.9 | 1,789,485 → 1,714,241 |
+
+盯 `xls` 那一行：**28 倍提速，分配量只降 6.2%**。
+这说明分配量本来就紧，收益全来自"每记录一个 `*bytes.Reader`"变成了单层 256 KB `bufio`——
+**纯架构收益，不是省内存换来的**。
+
+**② docx 内存战役（`docx_perf_report.md`，121 页真实文档）**
+
+| 指标 | 基线 | 终值 | 变化 |
+|---|---:|---:|---|
+| `total_alloc_mb` | 505.4 | **261.1** | −48.3% |
+| `mallocs` | 3,677,272 | **2,892,651** | −21.3% |
+| `peak_mb` | 434 | **273** | −37.1% |
+| `pages` | 121 | **121** | 必须持平 |
+
+最后一行是**门禁而非指标**：优化后少排一页也是"变快了"，只有页数不变才能证明保真。
+
+**③ 公式引擎（`xlsx_formula_perf_report.md`）**
+
+| workload | 形状 | wall 中位 | alloc |
+|---|---|---:|---:|
+| `range` | `=SUM($A$1:$A$2000)` | 1,162.7 ms | 818.35 MB |
+| `rangesheet` | `=SUM(Data!$A$1:$A$2000)` | **17.35 ms** | **4.14 MB** |
+
+**同一份代码、同一个区间，只差一个 `Data!` 前缀 —— 8.8× 时间、198× 分配。**
+带表名的区间进了索引缓存，本地区间每次从零重扫。这是结构性差异，微优化追不上。
+
+### 口径纪律：先确认指标抖不抖，再谈收益
+
+上面那些数字之所以可信，是因为报告里同时写下了**哪些数字不可信**：
+
+| 纪律 | 原话/依据 | 后果 |
+|---|---|---|
+| 只认 `alloc` / `mallocs` | `lookup` 三次 1740.10 / 1740.11 / 1740.12 MB | 逐位稳定（抖动 0.001%） |
+| wall 有 ±10% 噪声 | `range` 三次 1,111.3 / 1,162.7 / 1,177.6 ms | 抖动 6%，大于很多"收益" |
+| 跨轮 `_ms` 不可比 | docx 单轮 784~1713 ms 摆动 | 明确写"不作收益依据" |
+| 建表不计时 | `DisableFormula(true)` 写完再开 | 否则测的是写 XML |
+| 每轮新建文件 | `calcResults` 是 doc 级缓存 | 复用会让后几轮全命中 |
+
+⇒ 一条可以搬走的判据：**抖动比收益大的指标，只能用来排除数量级错误，不能用来宣称优化成功。**
+报告对 `range` 档的结论就是"只认 malloc −6.9%，**不宣称时间收益**"——
+这种写法比任何一次 8.8 倍都更能说明方法可信。
+
+### 三类收益来源必须分开记
+
+把不同来源的提速混成一句"性能提升 100 倍"，下一次就没人知道该往哪儿改：
+
+| 类型 | 分配 | 时间 | 例子 |
+|---|---|---|---|
+| 修病态 | 暴跌 | 暴跌 | `ppt` 25 MB 输入却分配 1.44 GB 虚长缓冲 |
+| 去掉无谓中转 | 暴跌 | 暴跌 | `pptx` 图片被 `Decode → png.Encode → base64` 三趟 |
+| 纯架构（减少对象数/系统调用） | 微降 | 暴跌 | `xls` `binary.Read` × 3 → 单层 `bufio` |
+
+判据：**`alloc / 输入字节 > 20` 就说明有放大，先查逻辑再看算法**。
+`ppt` 的 25 MB → 1.44 GB 是 58 倍，`pptx` 的 27 MB → 1.3 GB 是 49 倍，两个都中了。
+
 ### 陷阱与验证
 
 | 陷阱 | 症状 | 验证 |
@@ -703,6 +906,8 @@ z 序 = spTree 数组顺序
 | 只看 CPU 不看 alloc | GC 停顿主导 | 看 alloc profile |
 | 用平均耗时判断 | 掩盖长尾 | 看 P99 |
 | 只在开发机测 | 用户机器更慢 | 用真实文档样本 |
+| 指标抖动 > 收益 | 结论全是噪声 | 先测抖动（见上） |
+| 混记收益类型 | 下次不知道往哪改 | 分三类记 |
 
 ---
 
@@ -718,5 +923,6 @@ z 序 = spTree 数组顺序
 8. 页眉页脚的域要**两遍求值**（最多迭代 3 轮）。
 9. 增量排版靠"**高度未变**"作递归终止；静默排版不是真值。
 10. 网格世界只排可见区域；三世界共用底层，只换放置规则。
+11. 收益要分三类记（修病态 / 去无谓中转 / 纯架构）；**先测指标抖动，再谈收益**。
 
-下一部把盒子变成像素：[第 11 部 渲染后端](part11-render.html)。
+下一部把盒子变成像素：[第 11 部 渲染后端](part11-render.md)。

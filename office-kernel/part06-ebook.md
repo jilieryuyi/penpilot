@@ -233,6 +233,56 @@ MOBI7 的图片**不是标记，而是按偏移引用**：
 | `textEncoding` 当 UTF-8 | 西文变乱码 | 读字段 |
 | EXTH 长度不跳过填充 | 后续字段全错 | 每条 4 字节对齐 |
 
+### 实践切片：坏一条记录，不能毁整本书
+
+PalmDOC 的解压主循环只有四种分支（字面字节 / 短复制 / 回溯复制 / 结束），
+但 `mobi/palmdoc.go` 在每个分支上都留了**容错出口**，而且注释写得比代码长：
+
+```go
+case c >= 0x01 && c <= 0x08:
+    n := int(c)
+    if i+n > len(src) {
+        // Tolerate truncated trailing literals (common when trailing-entry
+        // stripping is imperfect) instead of failing the whole book.
+        if i < len(src) {
+            out = append(out, src[i:]...)
+        }
+        return out, nil          // ← 注意：返回 nil 错误，不是 error
+    }
+```
+
+```go
+case c >= 0x80 && c <= 0xbf:
+    ...
+    if distance == 0 || distance > len(out) {
+        // Trailing garbage / imperfect strip: stop this record, keep what we have.
+        return out, nil
+    }
+```
+
+两个决定值得记住：
+
+**① 出错返回的不是 `error`，是"已经解出来的部分 + nil"。**
+这听起来违反直觉——但电子书场景下判据完全不同：一条记录坏掉，用户希望看到
+**这一页缺几个字**，而不是"整本 800 页打不开"。
+
+**② 注释里点明了畸形数据的来源：`trailing-entry stripping is imperfect`。**
+MOBI 有一种常见的尾部裁剪（去掉记录末尾的无用字节）并不总是精确，
+于是解压器会在记录末尾撞到截断的复制指令。**这不是文件损坏，是格式本身允许的模糊地带。**
+
+⇒ 这与 [2.2 CFB 流读取](part02-foundation.html#ch-2-2) 里那条"证明我们读多了"的判据互为镜像：
+
+| 场景 | 正确反应 |
+|---|---|
+| 结构层（容器、索引）错 | 先怀疑自己读多了（2.2） |
+| 内容层（文本流）尾部错 | 保留已解出的部分，继续（本节） |
+
+**层的性质决定容错策略**：结构错了后面全错，必须怀疑；内容尾部错了只影响一小段，可以放过。
+
+再配合本节开头那条"必须截断到 `textLength`"，
+就是一个完整的防御：**先用 `textLength` 截掉填充，再对残余的截断指令宽容**。
+两道防线都不做，症状是"正文末尾一段乱码兼丢字"——而这种问题几乎无法从用户侧定位。
+
 ---
 
 <a id="ch-6-5"></a>
@@ -240,6 +290,11 @@ MOBI7 的图片**不是标记，而是按偏移引用**：
 
 > **前置**：[6.4](#ch-6-4) · [8.2 HTML](part08-lightweight-text.html#ch-8-2)
 > **相关**：[1.4 嗅探顺序](ch01-format-map.html#ch-1-4) · [6.6 LIT/CHM](#ch-6-6)
+
+
+![图 6-5](assets/fig-06-1-kf8-combo.svg)
+
+*图 6-5　KF8 文件的双段结构与「这就是一本 combo」需要同时成立的三条判据*
 
 ### 问题
 
