@@ -1,6 +1,6 @@
 ---
 title: "怎么读这本书"
-book: "false"
+book: false
 date: "2026-11-27"
 tags: ["Office", "文档引擎"]
 ---
@@ -35,7 +35,7 @@ tags: ["Office", "文档引擎"]
 
 ## 全书链接地图
 
-**上卷《格式与解析》——把任意字节变成统一的中间表示**
+**第一卷《格式与解析》——把任意字节变成统一的中间表示**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
@@ -49,7 +49,7 @@ tags: ["Office", "文档引擎"]
 | 8 漫画、扫描书与元文件 | [part07-comic-metafile.md](part07-comic-metafile.html) | [8.1](part07-comic-metafile.html#ch-8-1) · [8.2](part07-comic-metafile.html#ch-8-2) · [8.3](part07-comic-metafile.html#ch-8-3) · [8.4](part07-comic-metafile.html#ch-8-4) · [8.5](part07-comic-metafile.html#ch-8-5) |
 | 9 轻量文本格式 | [part08-lightweight-text.md](part08-lightweight-text.html) | [9.1](part08-lightweight-text.html#ch-9-1) · [9.2](part08-lightweight-text.html#ch-9-2) · [9.3](part08-lightweight-text.html#ch-9-3) · [9.4](part08-lightweight-text.html#ch-9-4) |
 
-**中卷《模型与排版》——把模型变成几何与像素**
+**第二卷《模型与排版》——把模型变成几何与像素**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
@@ -57,7 +57,7 @@ tags: ["Office", "文档引擎"]
 | 11 排版引擎 | [part10-layout.md](part10-layout.html) | [11.1](part10-layout.html#ch-11-1) · [11.2](part10-layout.html#ch-11-2) · [11.3](part10-layout.html#ch-11-3) · [11.4](part10-layout.html#ch-11-4) · [11.5](part10-layout.html#ch-11-5) · [11.6](part10-layout.html#ch-11-6) · [11.7](part10-layout.html#ch-11-7) · [11.8](part10-layout.html#ch-11-8) · [11.9](part10-layout.html#ch-11-9) · [11.10](part10-layout.html#ch-11-10) · [11.11](part10-layout.html#ch-11-11) · [11.12](part10-layout.html#ch-11-12) · [11.13](part10-layout.html#ch-11-13) |
 | 12 绘制与输出后端 | [part11-render.md](part11-render.html) | [12.1](part11-render.html#ch-12-1) · [12.2](part11-render.html#ch-12-2) · [12.3](part11-render.html#ch-12-3) · [12.4](part11-render.html#ch-12-4) · [12.5](part11-render.html#ch-12-5) · [12.6](part11-render.html#ch-12-6) · [12.7](part11-render.html#ch-12-7) · [12.8](part11-render.html#ch-12-8) |
 
-**下卷《编辑与产品化》——把像素变回可编辑、可保存的产品**
+**第三卷《编辑与产品化》——把像素变回可编辑、可保存的产品**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
@@ -239,9 +239,9 @@ cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_pn
 
 | 范围 | 状态 |
 |---|---|
-| 上卷 第 1–9 章 | ✅ 已成稿 |
-| 中卷 第 10–12 章 | ✅ 已成稿 |
-| 下卷 第 13–14 章（14.5 / 14.6 已扩写） | ✅ 已成稿 |
+| 第一卷 第 1–9 章 | ✅ 已成稿 |
+| 第二卷 第 10–12 章 | ✅ 已成稿 |
+| 第三卷 第 13–14 章（14.5 / 14.6 已扩写） | ✅ 已成稿 |
 | 第四卷 第 15–17 章 | ✅ 已成稿 |
 | 第五卷 第十八章（架构演进与性能战役，含实测 A/B 数据） | ✅ 已成稿 |
 | 两个侧栏（心智模型 / 事故解剖室） | ✅ 已成稿 |

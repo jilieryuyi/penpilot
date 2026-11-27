@@ -10,7 +10,7 @@ permalink: /catalog.html
 
 # 章节表
 
-{%- assign books = site.pages | where_exp: "p", "p.book" | sort: "order" %}
+{%- assign books = site.pages | where_exp: "p", "p.book == true" | sort: "order" %}
 共 {{ books.size }} 篇，按章次排列。每章开篇给出「前置」「相关」两条交叉引用——前者是读懂本节的前置依赖，后者是同一条机制在别处的出现位置，用于按依赖跳读而非按页码顺序读。
 
 <table>

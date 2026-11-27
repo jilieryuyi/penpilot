@@ -3,7 +3,7 @@ title: "事故解剖室"
 sub: "序"
 vol: "前言 · 速读与复盘"
 order: -1
-book: "true"
+book: true
 date: "2026-11-27"
 desc: "真实事故按同一套结构解剖，重点在“误判方向”那一节。"
 tags: ["Office", "文档引擎"]

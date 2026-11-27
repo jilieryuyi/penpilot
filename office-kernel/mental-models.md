@@ -3,7 +3,7 @@ title: "一分钟心智模型"
 sub: "序"
 vol: "前言 · 速读与复盘"
 order: -2
-book: "true"
+book: true
 date: "2026-11-27"
 desc: "四行一个类比：容器、排版、渲染、回写分别在干什么，以及类比在哪里失效。"
 tags: ["Office", "文档引擎"]

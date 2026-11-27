@@ -11,7 +11,7 @@
   {% feed_meta %}
 </head>
 <body>
-  {%- assign books = site.pages | where_exp: "p", "p.book" -%}
+  {%- assign books = site.pages | where_exp: "p", "p.book == true" -%}
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="{{ '/' | relative_url }}">

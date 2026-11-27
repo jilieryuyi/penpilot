@@ -1,4 +1,4 @@
-{%- assign books = site.pages | where_exp: "p", "p.book" | sort: "order" -%}
+{%- assign books = site.pages | where_exp: "p", "p.book == true" | sort: "order" -%}
 {%- assign vols = books | group_by: "vol" -%}
 <aside class="sidebar">
   <div class="tree-search">

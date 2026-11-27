@@ -1,7 +1,7 @@
 ---
 title: "第一章 导读"
 sub: "1"
-vol: "上卷 · 格式与解析"
+vol: "第一卷 · 格式与解析"
 order: "0"
 book: true
 date: "2026-11-27"

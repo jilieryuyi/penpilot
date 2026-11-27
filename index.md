@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-{%- assign books = site.pages | where_exp: "p", "p.book" | sort: "order" -%}
+{%- assign books = site.pages | where_exp: "p", "p.book == true" | sort: "order" -%}
 <section class="hero">
   <div class="hero-main">
     <h1>{{ site.title }}</h1>
@@ -18,7 +18,7 @@ layout: default
 
 <div class="prose overview">
   <h2>怎么用这个站点</h2>
-  <p>左侧是全书树形目录：<strong>前言《速读与复盘》→ 上卷《格式与解析》→ 中卷《模型与排版》→ 下卷《编辑与产品化》→ 第四卷《AI 原生内核》→ 第五卷《架构与性能硬仗》→ 附录</strong>。
+  <p>左侧是全书树形目录：<strong>前言《速读与复盘》→ 第一卷《格式与解析》→ 第二卷《模型与排版》→ 第三卷《编辑与产品化》→ 第四卷《AI 原生内核》→ 第五卷《架构与性能硬仗》→ 附录</strong>。
   点任意节点即在右侧就地切换章节（客户端路由，不整页刷新）；章节点可展开二级小节；顶部搜索框支持按章节号（如 <code>11.3</code>）或术语关键词直达对应小节，URL 带小节锚点，可直接分享。</p>
 
   <h2>四条阅读路线</h2>

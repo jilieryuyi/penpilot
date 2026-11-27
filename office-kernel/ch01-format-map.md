@@ -1,7 +1,7 @@
 ---
 title: "第二章 格式全景"
 sub: "2"
-vol: "上卷 · 格式与解析"
+vol: "第一卷 · 格式与解析"
 order: 1
 book: true
 date: "2026-11-27"
