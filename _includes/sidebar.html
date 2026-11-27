@@ -1,0 +1,24 @@
+{%- assign books = site.pages | where_exp: "p", "p.book" | sort: "order" -%}
+{%- assign vols = books | group_by: "vol" -%}
+<aside class="sidebar">
+  <nav class="tree">
+    <a class="tree-link{% if page.url == '/' %} active{% endif %}" href="{{ '/' | relative_url }}">总览</a>
+
+    {%- for v in vols %}
+    <details class="tree-group" open>
+      <summary>{{ v.name }}</summary>
+      <ul>
+        {%- for b in v.items %}
+        <li>
+          <a href="{{ b.url | relative_url }}" data-section="{{ b.url }}"
+             class="tree-item{% if page.url == b.url %} active{% endif %}">{{ b.title }}</a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </details>
+    {%- endfor %}
+
+    <a class="tree-link{% if page.url == '/catalog.html' %} active{% endif %}" href="{{ '/catalog.html' | relative_url }}">章节表</a>
+    <a class="tree-link{% if page.url == '/about.html' %} active{% endif %}" href="{{ '/about.html' | relative_url }}">关于</a>
+  </nav>
+</aside>

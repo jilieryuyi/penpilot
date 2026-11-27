@@ -15,7 +15,7 @@ permalink: /about.html
 ## 内容结构
 
 - 正文在 `office-kernel/` 下，一篇一部（`part00-intro.md` … `part13-methodology.md`），外加附录
-- 每篇开头是 front matter（`title` / `sub` / `vol` / `order`），页面右侧为扫码找书卡片，章末自动接上一部 / 下一部
+- 每篇开头是 front matter（`title` / `sub` / `vol` / `order`），页面右侧为「联系作者」二维码卡片，章末自动接上一部 / 下一部
 - 章内交叉引用统一锚在 `#ch-x-y`，改标题不会断链
 
 ## 怎么加新的一章
