@@ -1,7 +1,24 @@
+---
+title: "附录 A–F"
+sub: "附"
+vol: "附录"
+order: 18
+book: true
+date: "2026-11-27"
+desc: "术语表、踩坑总表、检查清单与常用规范索引。"
+tags: ["Office", "文档引擎"]
+nav_prev: "/office-kernel/part17-architecture-perf.html"
+nav_prev_title: "第 17 部 架构演进与性能硬仗"
+nav_next: "/office-kernel/lab.html"
+nav_next_title: "附录 G 动手实验台"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
 # 附录
 
-> **导航**：[总目录](README.md)
-> **上一部**：[第 17 部 架构演进与性能硬仗](part17-architecture-perf.md)
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
+> **上一部**：[第 17 部 架构演进与性能硬仗](part17-architecture-perf.html)
 
 六个速查工具。**不用通读，按需跳。**
 
@@ -144,7 +161,7 @@
 | `w:themeTint` | **不是**"变亮百分比"，是按十六进制混合（公式见 OOXML 规范） |
 | `w:themeShade` | 同上，变暗 |
 
-> ★ 两者公式不同，混用会让深色变浅色。详见 [9.5](part09-model.md#ch-9-5)。
+> ★ 两者公式不同，混用会让深色变浅色。详见 [9.5](part09-model.html#ch-9-5)。
 > 配色一律用 `#RRGGBB` 十六进制；中文颜色名会被工具当场拒绝。
 
 ---
@@ -152,7 +169,7 @@
 <a id="app-c"></a>
 ## 附录 C 嗅探决策树
 
-**顺序即正确性** —— 换顺序就会误判。对应 [1.6](ch01-format-map.md#ch-1-6)。
+**顺序即正确性** —— 换顺序就会误判。对应 [1.6](ch01-format-map.html#ch-1-6)。
 
 ```mermaid
 graph TD
@@ -224,7 +241,7 @@ graph TD
 <a id="app-d"></a>
 ## 附录 D 踩坑总表
 
-按 [13.4 的七类](part13-methodology.md#ch-13-4)归纳。**先看类别，再看个案。**
+按 [13.4 的七类](part13-methodology.html#ch-13-4)归纳。**先看类别，再看个案。**
 
 ### ① 三态（"未设置" ≠ "设为 0/空"）
 
@@ -356,61 +373,61 @@ graph TD
 
 | 目录/文件 | 内容 | 章节 |
 |---|---|---|
-| `office.go` | `document.Office` 接口与实现派发 | [0.3](part00-intro.md#ch-0-3) |
-| `source.go` | 数据源抽象（文件/内存/流） | [2.1](part02-foundation.md#ch-2-1) |
+| `office.go` | `document.Office` 接口与实现派发 | [0.3](part00-intro.html#ch-0-3) |
+| `source.go` | 数据源抽象（文件/内存/流） | [2.1](part02-foundation.html#ch-2-1) |
 | `types.go` | 公共类型 | — |
-| `capability/` | `World` / `Tier` / `Entry` / 门禁 | [12.8](part12-edit-product.md#ch-12-8) |
-| `cmd/` | CLI：`detect.go`（`sniffType`）、`help.go`、命令实现 | [1.6](ch01-format-map.md#ch-1-6) |
-| `open/` | 打开流程、错误归一化 | [0.3](part00-intro.md#ch-0-3) |
+| `capability/` | `World` / `Tier` / `Entry` / 门禁 | [12.8](part12-edit-product.html#ch-12-8) |
+| `cmd/` | CLI：`detect.go`（`sniffType`）、`help.go`、命令实现 | [1.6](ch01-format-map.html#ch-1-6) |
+| `open/` | 打开流程、错误归一化 | [0.3](part00-intro.html#ch-0-3) |
 
 ### 通用地基
 
 | 目录 | 内容 | 章节 |
 |---|---|---|
-| `ooxml/` | OPC 包、关系、`[Content_Types]` | [2.1](part02-foundation.md#ch-2-1) |
-| `ole2/` | CFB 容器、扇区、FAT/MiniFAT、目录树 | [2.2](part02-foundation.md#ch-2-2) |
-| `oleprops/` | OLE 属性流（摘要信息） | [2.2](part02-foundation.md#ch-2-2) |
-| `decrypt/` | 加密判定与解密（Agile 等） | [2.3](part02-foundation.md#ch-2-3) |
-| `pkcs7/` | 签名/PKCS#7 | [5.6](part05-pdf.md#ch-5-6) |
-| `utils/` | 单位换算、字节工具 | [2.6](part02-foundation.md#ch-2-6) |
+| `ooxml/` | OPC 包、关系、`[Content_Types]` | [2.1](part02-foundation.html#ch-2-1) |
+| `ole2/` | CFB 容器、扇区、FAT/MiniFAT、目录树 | [2.2](part02-foundation.html#ch-2-2) |
+| `oleprops/` | OLE 属性流（摘要信息） | [2.2](part02-foundation.html#ch-2-2) |
+| `decrypt/` | 加密判定与解密（Agile 等） | [2.3](part02-foundation.html#ch-2-3) |
+| `pkcs7/` | 签名/PKCS#7 | [5.6](part05-pdf.html#ch-5-6) |
+| `utils/` | 单位换算、字节工具 | [2.6](part02-foundation.html#ch-2-6) |
 
 ### 格式族
 
 | 目录 | 格式 | 章节 |
 |---|---|---|
-| `docx/` | docx（含 `glyphcache/`、`docs/` 需求文档） | [3.2](part03-ooxml.md#ch-3-2)–[3.4](part03-ooxml.md#ch-3-4) |
-| `xlsx/` | xlsx | [3.5](part03-ooxml.md#ch-3-5)–[3.7](part03-ooxml.md#ch-3-7) |
-| `pptx/` | pptx | [3.8](part03-ooxml.md#ch-3-8) |
-| `doc/` | `.doc` 二进制 | [4.1](part04-binary-office.md#ch-4-1)–[4.2](part04-binary-office.md#ch-4-2) |
-| `xls/` | `.xls` 二进制 | [4.3](part04-binary-office.md#ch-4-3) |
-| `ppt/` | `.ppt` 二进制 | [4.4](part04-binary-office.md#ch-4-4) |
-| `pdf/` | PDF（对象、字体、滤镜、表单） | [第 5 部](part05-pdf.md) |
-| `epub/` `odt/` `fb2/` | 电子书 | [6.1](part06-ebook.md#ch-6-1)–[6.2](part06-ebook.md#ch-6-2) |
-| `mobi/` `azw3/` | PalmDB 系（含 `palmdoc.go`、`huff.go`） | [6.3](part06-ebook.md#ch-6-3)–[6.5](part06-ebook.md#ch-6-5) |
-| `lit/` `chm/` | LIT / CHM | [6.6](part06-ebook.md#ch-6-6) |
-| `cbz/` `cbr/` | 漫画 | [7.1](part07-comic-metafile.md#ch-7-1) |
-| `pdg/` | PDG 扫描书 | [7.2](part07-comic-metafile.md#ch-7-2) |
-| `djvu/` | DjVu | [7.3](part07-comic-metafile.md#ch-7-3) |
-| `emf/` `wmf/` | 元文件 | [7.4](part07-comic-metafile.md#ch-7-4)–[7.5](part07-comic-metafile.md#ch-7-5) |
-| `rtf/` `html/` `markdown/` `csv/` `text/` | 轻量文本 | [第 8 部](part08-lightweight-text.md) |
+| `docx/` | docx（含 `glyphcache/`、`docs/` 需求文档） | [3.2](part03-ooxml.html#ch-3-2)–[3.4](part03-ooxml.html#ch-3-4) |
+| `xlsx/` | xlsx | [3.5](part03-ooxml.html#ch-3-5)–[3.7](part03-ooxml.html#ch-3-7) |
+| `pptx/` | pptx | [3.8](part03-ooxml.html#ch-3-8) |
+| `doc/` | `.doc` 二进制 | [4.1](part04-binary-office.html#ch-4-1)–[4.2](part04-binary-office.html#ch-4-2) |
+| `xls/` | `.xls` 二进制 | [4.3](part04-binary-office.html#ch-4-3) |
+| `ppt/` | `.ppt` 二进制 | [4.4](part04-binary-office.html#ch-4-4) |
+| `pdf/` | PDF（对象、字体、滤镜、表单） | [第 5 部](part05-pdf.html) |
+| `epub/` `odt/` `fb2/` | 电子书 | [6.1](part06-ebook.html#ch-6-1)–[6.2](part06-ebook.html#ch-6-2) |
+| `mobi/` `azw3/` | PalmDB 系（含 `palmdoc.go`、`huff.go`） | [6.3](part06-ebook.html#ch-6-3)–[6.5](part06-ebook.html#ch-6-5) |
+| `lit/` `chm/` | LIT / CHM | [6.6](part06-ebook.html#ch-6-6) |
+| `cbz/` `cbr/` | 漫画 | [7.1](part07-comic-metafile.html#ch-7-1) |
+| `pdg/` | PDG 扫描书 | [7.2](part07-comic-metafile.html#ch-7-2) |
+| `djvu/` | DjVu | [7.3](part07-comic-metafile.html#ch-7-3) |
+| `emf/` `wmf/` | 元文件 | [7.4](part07-comic-metafile.html#ch-7-4)–[7.5](part07-comic-metafile.html#ch-7-5) |
+| `rtf/` `html/` `markdown/` `csv/` `text/` | 轻量文本 | [第 8 部](part08-lightweight-text.html) |
 | `comic/` `ebook/` `office/`（根 `office.go`） | 家族聚合层 | — |
 
 ### 模型、排版、渲染
 
 | 目录 | 内容 | 章节 |
 |---|---|---|
-| `ast/` | 文档 AST、编辑、批注、修订、表格 | [9.1](part09-model.md#ch-9-1) |
-| `celement/` | 前后端共享模型（`CeNum` 等） | [9.2](part09-model.md#ch-9-2) |
-| `document/` | `Office` 接口定义 | [0.3](part00-intro.md#ch-0-3) |
-| `display/` | 排版产物、Display list、静默排版 | [10.1](part10-layout.md#ch-10-1)、[11.1](part11-render.md#ch-11-1) |
-| `render/` | 渲染后端（位图/SVG 等） | [第 11 部](part11-render.md) |
-| `fontapi/` `fontreq/` `freetype/` | 字体访问与度量 | [10.2](part10-layout.md#ch-10-2) |
-| `image/` `imageapi/` | 图像解码（含 SVG 重编码） | [11.3](part11-render.md#ch-11-3) |
-| `cssinline/` | CSS 内联（HTML 导出） | [8.2](part08-lightweight-text.md#ch-8-2) |
-| `convert/` | 格式转换（归一路线） | [4.5](part04-binary-office.md#ch-4-5) |
-| `edit/` | 编辑操作与回写 | [12.1](part12-edit-product.md#ch-12-1) |
-| `collab/` | 协作（OT） | [12.7](part12-edit-product.md#ch-12-7) |
-| `resource/` | 资源/主题/语言包 | [9.5](part09-model.md#ch-9-5) |
+| `ast/` | 文档 AST、编辑、批注、修订、表格 | [9.1](part09-model.html#ch-9-1) |
+| `celement/` | 前后端共享模型（`CeNum` 等） | [9.2](part09-model.html#ch-9-2) |
+| `document/` | `Office` 接口定义 | [0.3](part00-intro.html#ch-0-3) |
+| `display/` | 排版产物、Display list、静默排版 | [10.1](part10-layout.html#ch-10-1)、[11.1](part11-render.html#ch-11-1) |
+| `render/` | 渲染后端（位图/SVG 等） | [第 11 部](part11-render.html) |
+| `fontapi/` `fontreq/` `freetype/` | 字体访问与度量 | [10.2](part10-layout.html#ch-10-2) |
+| `image/` `imageapi/` | 图像解码（含 SVG 重编码） | [11.3](part11-render.html#ch-11-3) |
+| `cssinline/` | CSS 内联（HTML 导出） | [8.2](part08-lightweight-text.html#ch-8-2) |
+| `convert/` | 格式转换（归一路线） | [4.5](part04-binary-office.html#ch-4-5) |
+| `edit/` | 编辑操作与回写 | [12.1](part12-edit-product.html#ch-12-1) |
+| `collab/` | 协作（OT） | [12.7](part12-edit-product.html#ch-12-7) |
+| `resource/` | 资源/主题/语言包 | [9.5](part09-model.html#ch-9-5) |
 | `rag/` | 检索增强（文本切分与索引） | — |
 | `tools/` `readerx/` | 辅助工具 | — |
 
@@ -418,13 +435,13 @@ graph TD
 
 | 目录 | 内容 | 章节 |
 |---|---|---|
-| `editor/core/` | 浏览器排版/编辑内核 | [12.3](part12-edit-product.md#ch-12-3) |
-| `editor/js/` | 前端脚本 | [11.7](part11-render.md#ch-11-7) |
-| `ui/` | Vite + Electron 桌面端（`ui/electron/`） | [12.9](part12-edit-product.md#ch-12-9) |
-| `vscode/` | VS Code 扩展（自定义编辑器） | [12.9](part12-edit-product.md#ch-12-9) |
-| `dsh/` | 壳层/宿主适配（插件式） | [12.9](part12-edit-product.md#ch-12-9) |
+| `editor/core/` | 浏览器排版/编辑内核 | [12.3](part12-edit-product.html#ch-12-3) |
+| `editor/js/` | 前端脚本 | [11.7](part11-render.html#ch-11-7) |
+| `ui/` | Vite + Electron 桌面端（`ui/electron/`） | [12.9](part12-edit-product.html#ch-12-9) |
+| `vscode/` | VS Code 扩展（自定义编辑器） | [12.9](part12-edit-product.html#ch-12-9) |
+| `dsh/` | 壳层/宿主适配（插件式） | [12.9](part12-edit-product.html#ch-12-9) |
 | `examples/` | 示例 | — |
-| `openspec/` `capability/` | 能力与需求规格 | [12.8](part12-edit-product.md#ch-12-8) |
+| `openspec/` `capability/` | 能力与需求规格 | [12.8](part12-edit-product.html#ch-12-8) |
 
 ### 构建与报告
 
@@ -445,46 +462,46 @@ graph TD
 
 | 你看到的症状 | 最可能的原因 | 去哪 |
 |---|---|---|
-| 文件打不开，提示"格式不支持" | 嗅探顺序错 / 魔数判据错 | [1.6](ch01-format-map.md#ch-1-6)、[附录 C](#app-c) |
-| docx 打开后中文全是乱码 | `minorEastAsia` 缺失 / 编码判错 | [3.3](part03-ooxml.md#ch-3-3)、[2.5](part02-foundation.md#ch-2-5) |
-| 打开只有第一段或全篇一段 | `<p>` 隐式闭合没实现 | [8.2](part08-lightweight-text.md#ch-8-2) |
-| 排版后行距怎么调都不对 | `docGrid` 网格 / 三套度量混用 | [10.5](part10-layout.md#ch-10-5)、[10.2](part10-layout.md#ch-10-2) |
-| 首行缩进改不掉 | `indent == 0` 被当未设置 | [10.5](part10-layout.md#ch-10-5) |
-| 行首出现逗号 | 禁则未实现 | [10.3](part10-layout.md#ch-10-3) |
-| 表格细线时有时无 | 像素吸附 | [11.3](part11-render.md#ch-11-3) |
-| 表格跨页后合并格断开 | 拆点落在 `vMerge` 中间 | [10.6](part10-layout.md#ch-10-6) |
-| 图片被文字压住/文字被推开 | `behindDoc` 参与绕排 | [10.7](part10-layout.md#ch-10-7) |
-| 图片消失 | `floatOnly` 当空段 | [10.7](part10-layout.md#ch-10-7) |
-| 偶数页没有页眉 | `even` 缺失未回退 `default` | [10.10](part10-layout.md#ch-10-10) |
-| 页码显示 `{ PAGE }` | 域只求一遍 | [10.10](part10-layout.md#ch-10-10) |
-| 输入一个字卡几百毫秒 | 无脏区，全文重排 | [10.11](part10-layout.md#ch-10-11) |
-| 大文档超过某个规模就卡死 | 内存峰值 / 某处 O(n²) | [10.13](part10-layout.md#ch-10-13) |
-| 点击位置与光标差半个字 | hit test 未二分 / 坐标未反算 zoom | [12.4](part12-edit-product.md#ch-12-4)、[9.4](part09-model.md#ch-9-4) |
-| 点行尾跳到下一段 | 行尾空白归属错 | [12.4](part12-edit-product.md#ch-12-4) |
-| 页面自己滚动了一下 | 应用自身 `scroll` / 聚焦 scroll-into-view | [11.7](part11-render.md#ch-11-7)、[13.2](part13-methodology.md#ch-13-2) |
-| 拖到边缘选择时上下震 | 自动滚动回弹 | [12.5](part12-edit-product.md#ch-12-5) |
-| 拖拽填充从相邻格开始 | `A1 ↔ (row,col)` 有两份实现 | [12.5](part12-edit-product.md#ch-12-5) |
-| 保存后 Word 报"文件损坏" | 全量重建 / 关系 ID 重排 | [12.2](part12-edit-product.md#ch-12-2)、[3.9](part03-ooxml.md#ch-3-9) |
-| 保存后格式漂移 | 前端把排版结果当文档 | [12.6](part12-edit-product.md#ch-12-6)、[9.1](part09-model.md#ch-9-1) |
-| 存两次文件越来越大 | 转换不幂等 | [9.3](part09-model.md#ch-9-3) |
-| 导出的 PDF 不能搜索/复制 | 没写 `/ToUnicode` | [11.6](part11-render.md#ch-11-6) |
-| 导出的 PDF 打不开 | xref 偏移错 | [11.6](part11-render.md#ch-11-6)、[5.1](part05-pdf.md#ch-5-1) |
-| 导出 PDF 与屏幕不一致 | 前后端两套排版 | [12.3](part12-edit-product.md#ch-12-3) |
-| 打印与屏幕不一致 | 打印用了简化排版 | [11.8](part11-render.md#ch-11-8) |
-| 整页白屏（无错误提示） | 桥接方法非 Promise / Proxy 没赋上 | [12.9](part12-edit-product.md#ch-12-9)、[13.2](part13-methodology.md#ch-13-2) |
-| canvas 尺寸为 0 | 未设视图边界 | [12.9](part12-edit-product.md#ch-12-9) |
-| 中文输入法候选框飘到角落 | 隐藏 textarea 未跟随光标 | [11.7](part11-render.md#ch-11-7) |
-| 页面冻死但不报错 | 递归 + 全局正则 `lastIndex` | [8.3](part08-lightweight-text.md#ch-8-3) |
-| markdown/html/txt 打不开 | 门禁用 `Integrated()` | [12.8](part12-edit-product.md#ch-12-8) |
-| 以为 xlsx 能编辑图表 | 层级做成线性链 | [12.8](part12-edit-product.md#ch-12-8) |
-| AI 说改好了但屏幕没变 | AI 直接改 OOXML 文件 | [12.9](part12-edit-product.md#ch-12-9) |
-| 拷贝新包到别的机器还是旧的 | 版本号没 bump，同名覆盖 | [12.10](part12-edit-product.md#ch-12-10) |
-| 改了前端界面还是老样子 | 没重新 `go build`（embed） | [12.10](part12-edit-product.md#ch-12-10) |
-| 探针静默挂死、结果文件不出现 | 判据字段不存在 / 页内死循环 | [13.2](part13-methodology.md#ch-13-2) |
-| 探针拿到的文件比磁盘旧 | 终端里残留的旧 exe 路径环境变量 | [13.2](part13-methodology.md#ch-13-2) |
+| 文件打不开，提示"格式不支持" | 嗅探顺序错 / 魔数判据错 | [1.6](ch01-format-map.html#ch-1-6)、[附录 C](#app-c) |
+| docx 打开后中文全是乱码 | `minorEastAsia` 缺失 / 编码判错 | [3.3](part03-ooxml.html#ch-3-3)、[2.5](part02-foundation.html#ch-2-5) |
+| 打开只有第一段或全篇一段 | `<p>` 隐式闭合没实现 | [8.2](part08-lightweight-text.html#ch-8-2) |
+| 排版后行距怎么调都不对 | `docGrid` 网格 / 三套度量混用 | [10.5](part10-layout.html#ch-10-5)、[10.2](part10-layout.html#ch-10-2) |
+| 首行缩进改不掉 | `indent == 0` 被当未设置 | [10.5](part10-layout.html#ch-10-5) |
+| 行首出现逗号 | 禁则未实现 | [10.3](part10-layout.html#ch-10-3) |
+| 表格细线时有时无 | 像素吸附 | [11.3](part11-render.html#ch-11-3) |
+| 表格跨页后合并格断开 | 拆点落在 `vMerge` 中间 | [10.6](part10-layout.html#ch-10-6) |
+| 图片被文字压住/文字被推开 | `behindDoc` 参与绕排 | [10.7](part10-layout.html#ch-10-7) |
+| 图片消失 | `floatOnly` 当空段 | [10.7](part10-layout.html#ch-10-7) |
+| 偶数页没有页眉 | `even` 缺失未回退 `default` | [10.10](part10-layout.html#ch-10-10) |
+| 页码显示 `{ PAGE }` | 域只求一遍 | [10.10](part10-layout.html#ch-10-10) |
+| 输入一个字卡几百毫秒 | 无脏区，全文重排 | [10.11](part10-layout.html#ch-10-11) |
+| 大文档超过某个规模就卡死 | 内存峰值 / 某处 O(n²) | [10.13](part10-layout.html#ch-10-13) |
+| 点击位置与光标差半个字 | hit test 未二分 / 坐标未反算 zoom | [12.4](part12-edit-product.html#ch-12-4)、[9.4](part09-model.html#ch-9-4) |
+| 点行尾跳到下一段 | 行尾空白归属错 | [12.4](part12-edit-product.html#ch-12-4) |
+| 页面自己滚动了一下 | 应用自身 `scroll` / 聚焦 scroll-into-view | [11.7](part11-render.html#ch-11-7)、[13.2](part13-methodology.html#ch-13-2) |
+| 拖到边缘选择时上下震 | 自动滚动回弹 | [12.5](part12-edit-product.html#ch-12-5) |
+| 拖拽填充从相邻格开始 | `A1 ↔ (row,col)` 有两份实现 | [12.5](part12-edit-product.html#ch-12-5) |
+| 保存后 Word 报"文件损坏" | 全量重建 / 关系 ID 重排 | [12.2](part12-edit-product.html#ch-12-2)、[3.9](part03-ooxml.html#ch-3-9) |
+| 保存后格式漂移 | 前端把排版结果当文档 | [12.6](part12-edit-product.html#ch-12-6)、[9.1](part09-model.html#ch-9-1) |
+| 存两次文件越来越大 | 转换不幂等 | [9.3](part09-model.html#ch-9-3) |
+| 导出的 PDF 不能搜索/复制 | 没写 `/ToUnicode` | [11.6](part11-render.html#ch-11-6) |
+| 导出的 PDF 打不开 | xref 偏移错 | [11.6](part11-render.html#ch-11-6)、[5.1](part05-pdf.html#ch-5-1) |
+| 导出 PDF 与屏幕不一致 | 前后端两套排版 | [12.3](part12-edit-product.html#ch-12-3) |
+| 打印与屏幕不一致 | 打印用了简化排版 | [11.8](part11-render.html#ch-11-8) |
+| 整页白屏（无错误提示） | 桥接方法非 Promise / Proxy 没赋上 | [12.9](part12-edit-product.html#ch-12-9)、[13.2](part13-methodology.html#ch-13-2) |
+| canvas 尺寸为 0 | 未设视图边界 | [12.9](part12-edit-product.html#ch-12-9) |
+| 中文输入法候选框飘到角落 | 隐藏 textarea 未跟随光标 | [11.7](part11-render.html#ch-11-7) |
+| 页面冻死但不报错 | 递归 + 全局正则 `lastIndex` | [8.3](part08-lightweight-text.html#ch-8-3) |
+| markdown/html/txt 打不开 | 门禁用 `Integrated()` | [12.8](part12-edit-product.html#ch-12-8) |
+| 以为 xlsx 能编辑图表 | 层级做成线性链 | [12.8](part12-edit-product.html#ch-12-8) |
+| AI 说改好了但屏幕没变 | AI 直接改 OOXML 文件 | [12.9](part12-edit-product.html#ch-12-9) |
+| 拷贝新包到别的机器还是旧的 | 版本号没 bump，同名覆盖 | [12.10](part12-edit-product.html#ch-12-10) |
+| 改了前端界面还是老样子 | 没重新 `go build`（embed） | [12.10](part12-edit-product.html#ch-12-10) |
+| 探针静默挂死、结果文件不出现 | 判据字段不存在 / 页内死循环 | [13.2](part13-methodology.html#ch-13-2) |
+| 探针拿到的文件比磁盘旧 | 终端里残留的旧 exe 路径环境变量 | [13.2](part13-methodology.html#ch-13-2) |
 
 ---
 
 ## 全书完
 
-回到 [总目录](README.md)，或从 [1.1 三种字节形态](ch01-format-map.md#ch-1-1) 重新走一遍。
+回到 [总目录]({{ '/catalog.html' | relative_url }})，或从 [1.1 三种字节形态](ch01-format-map.html#ch-1-1) 重新走一遍。

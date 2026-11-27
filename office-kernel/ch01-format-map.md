@@ -1,3 +1,20 @@
+---
+title: "第 1 部 格式全景"
+sub: 1
+vol: "上卷 · 格式与解析"
+order: 1
+book: true
+date: "2026-11-27"
+desc: "先画地图再动铲子：字节形态、格式身份证与规范参考。"
+tags: ["Office", "文档引擎"]
+nav_prev: "/office-kernel/part00-intro.html"
+nav_prev_title: "第 0 部 导读"
+nav_next: "/office-kernel/part02-foundation.html"
+nav_next_title: "第 2 部 通用地基"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
 # 第 1 章 格式全景：先画地图，再动铲子
 
 > 本章不解析任何格式的语义，只做三件事：
@@ -280,6 +297,10 @@ docx / xlsx / pptx / epub / odt / cbz / pdg 全都是 ZIP，字节层面**看不
 
 下面这段是本仓库真实的嗅探顺序（`cmd/detect.go::sniffType`，节选）：
 **顺序本身就是知识**，每一行都能举出一个"排错就出错"的实例。
+
+![图 1-6](assets/fig-01-6-sniff-order.svg)
+
+*图 1-6　嗅探顺序：顺序本身就是知识。越靠前的判据既越无歧义，也越便宜*
 
 ```go
 if cbr.IsCBR(data) {                 // ①

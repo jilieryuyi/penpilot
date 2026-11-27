@@ -2,9 +2,9 @@
 title: "第 4 部 二进制 Office"
 sub: "4"
 vol: "上卷 · 格式与解析"
-order: 4
+order: "4"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "OLE2 / CFB 复合文档：FIB、片段表、目录流。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part03-ooxml.html"
@@ -14,7 +14,6 @@ nav_next_title: "第 5 部 PDF 解析"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
-
 
 # 第 4 部 二进制 Office 逆向
 
@@ -27,7 +26,7 @@ nav_next_title: "第 5 部 PDF 解析"
 **核心策略**：不在旧格式上做完整编辑，而是**读出来 → 归化成 OOXML → 走同一条引擎**（[4.5](#ch-4-5)）。
 这一步把"支持 3 种格式"降维成"1 套语义 + 3 个 Reader"。
 
-> 🧠 **开篇先建一个直觉**：[模型 1：集装箱码头](mental-models.md#mm-1)。
+> 🧠 **开篇先建一个直觉**：[模型 1：集装箱码头](mental-models.html#mm-1)。
 > 这里的箱子（CFB）没有目录树索引，只有一个**链表**（FAT）；
 > 而"箱子里装的东西"（FIB / 片段表 / 目录流）又是三套完全不同的摆放法。
 > 这一部的难点不在格式多，而在**同一个容器里住了三个互相不认识的租客**。

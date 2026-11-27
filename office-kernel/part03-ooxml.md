@@ -2,9 +2,9 @@
 title: "第 3 部 OOXML 家族"
 sub: "3"
 vol: "上卷 · 格式与解析"
-order: 3
+order: "3"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "从 zip 包到关系网，再到段落 / run 语义。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part02-foundation.html"
@@ -14,7 +14,6 @@ nav_next_title: "第 4 部 二进制 Office"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
-
 
 # 第 3 部 OOXML 家族：从包到语义
 

@@ -1,7 +1,24 @@
+---
+title: "第 17 部 架构演进与性能硬仗"
+sub: 17
+vol: "第五卷 · 架构与性能硬仗"
+order: 17
+book: true
+date: "2026-11-27"
+desc: "复盘卷：运行形态、大文档流水线、增量重算与四场性能战役。"
+tags: ["Office", "文档引擎"]
+nav_prev: "/office-kernel/part16-sandbox-diff.html"
+nav_prev_title: "第 16 部 事务、Diff 与人机回环"
+nav_next: "/office-kernel/appendix.html"
+nav_next_title: "附录 A–F"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
 # 第 17 部 架构演进与性能硬仗
 
-> **导航**：[总目录](README.md)
-> **上一部**：[第 16 部 事务、Diff 与人机回环](part16-sandbox-diff.md)　|　**下一部**：[附录](appendix.md)
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
+> **上一部**：[第 16 部 事务、Diff 与人机回环](part16-sandbox-diff.html)　|　**下一部**：[附录](appendix.html)
 
 ---
 
@@ -27,14 +44,14 @@
 > 第一次把地下室做成仓库（WASM 塞进浏览器），第二次把仓库搬到隔壁厂房（服务端），
 > 第三次才开始给每个房间装独立电闸（增量失效）。
 > 每次改建都不是"因为新技术更好"，而是"**旧的撑不住了，而且撑不住的位置很具体**"。
-> 详见 [模型 2：四种房子](mental-models.md#mm-2)。
+> 详见 [模型 2：四种房子](mental-models.html#mm-2)。
 
 ---
 
 <a id="ch-17-0"></a>
 ## 17.0 演进谱系：能力顺序决定了架构顺序
 
-> **相关**：[17.1 三代运行形态](#ch-17-1) · [17.2 大文档 cliff](#ch-17-2) · [模型 2：四种房子](mental-models.md#mm-2)
+> **相关**：[17.1 三代运行形态](#ch-17-1) · [17.2 大文档 cliff](#ch-17-2) · [模型 2：四种房子](mental-models.html#mm-2)
 
 
 ![图 17-0](assets/fig-17-0-genealogy.svg)
@@ -233,8 +250,8 @@
 <a id="ch-17-1"></a>
 ## 17.1 三代运行形态：WASM → 服务端
 
-> **前置**：[1.2 四种世界](ch01-format-map.md#ch-1-2) · [11.1 Display list](part11-render.md#ch-11-1)
-> **相关**：[13.6 多端宿主隔离](part13-methodology.md#ch-13-6) · [12.3 浏览器端编辑器内核](part12-edit-product.md#ch-12-3)
+> **前置**：[1.2 四种世界](ch01-format-map.html#ch-1-2) · [11.1 Display list](part11-render.html#ch-11-1)
+> **相关**：[13.6 多端宿主隔离](part13-methodology.html#ch-13-6) · [12.3 浏览器端编辑器内核](part12-edit-product.html#ch-12-3)
 
 ### 问题
 
@@ -306,7 +323,7 @@ Go WASM（wasm/editor + docx/）
 把这张表和这三轨读成"**为什么后来搬走了**"的判据，不算过度解读：
 它列的每一条，在一个普通进程里都不存在。
 
-- "三份拷贝" —— 服务端只有一份 `[]byte` / `io.ReaderAt`（[1.6 的 `fileSource`](ch01-format-map.md#ch-1-6)）；
+- "三份拷贝" —— 服务端只有一份 `[]byte` / `io.ReaderAt`（[1.6 的 `fileSource`](ch01-format-map.html#ch-1-6)）；
 - "4 GiB 硬顶" —— 64 位进程没有；
 - "无 sysfont" —— 服务端直接读系统字体目录；
 - "SAB 需 COI" —— 不需要跨源隔离就能共享内存；
@@ -374,8 +391,13 @@ Go 侧导出 HTML 时又内嵌了一份。
 <a id="ch-17-2"></a>
 ## 17.2 大文档的 cliff：从"一次解析完"到"边排边给"
 
-> **前置**：[17.1](#ch-17-1) · [10.13 性能工程](part10-layout.md#ch-10-13)
-> **相关**：[3.2 正文流](part03-ooxml.md#ch-3-2) · [事故 1](postmortems.md#pm-1)
+> **前置**：[17.1](#ch-17-1) · [10.13 性能工程](part10-layout.html#ch-10-13)
+> **相关**：[3.2 正文流](part03-ooxml.html#ch-3-2) · [事故 1](postmortems.html#pm-1)
+
+
+![图 17-2](assets/fig-17-2-three-stage-pipeline.svg)
+
+*图 17-2　三段流水线是回环不是瀑布：每排一窗都要回头问一次 `NeedParts`*
 
 ### 问题
 
@@ -383,7 +405,7 @@ Go 侧导出 HTML 时又内嵌了一份。
 解析成完整 DOM → 转 AST → 全书排版 → 生成全部页的绘制指令，这条链是**串行**的，
 用户在第 3 秒之前看到的是白屏。
 
-真实出现的 cliff 形态比"慢"更糟：**20 万字符以内正常，超过就卡死**（[10.13](part10-layout.md#ch-10-13)）。
+真实出现的 cliff 形态比"慢"更糟：**20 万字符以内正常，超过就卡死**（[10.13](part10-layout.html#ch-10-13)）。
 卡死的原因往往不是算法复杂度，而是某一个环节**必须一次性持有全部数据**。
 
 ### 数据结构：五个目标，五条互不干扰的约束
@@ -408,7 +430,7 @@ Go 侧导出 HTML 时又内嵌了一份。
 字体不挡首屏  → 无嵌入字体文件的打开耗时 ≈ 有字体文件的打开耗时
 ```
 
-⇒ 这一条是 [13.3 基准](part13-methodology.md#ch-13-3) 的前提：
+⇒ 这一条是 [13.3 基准](part13-methodology.html#ch-13-3) 的前提：
 **指标不可独立观测的目标，写法上就会互相打结。**
 
 ### 算法：三段流水线 + 一个不许做的优化
@@ -457,7 +479,7 @@ silentLayout(0..1) → { NeedParts? }
 为什么必须是回环：**只有排到那一页，才知道那一页要哪几张图**。
 试图提前算出来，就得先知道每张图的锚点在哪页 —— 而"锚点在第几页"正是排版的结果。
 
-⇒ 这是 [10.7 浮动对象](part10-layout.md#ch-10-7) "必须多遍"在 I/O 层的镜像：
+⇒ 这是 [10.7 浮动对象](part10-layout.html#ch-10-7) "必须多遍"在 I/O 层的镜像：
 **排版会不断产生新的输入需求**，所以"取输入"不能是前置步骤。
 
 代价是**打开耗时会随滚动增长**（每次滚到新区域可能触发一次 `feedNeedParts`）。
@@ -469,12 +491,12 @@ silentLayout(0..1) → { NeedParts? }
 <a id="ch-17-3"></a>
 ## 17.3 增量重算：失效表长什么样
 
-> **前置**：[10.11 增量排版](part10-layout.md#ch-10-11) · [9.2 `celement.Element`](part09-model.md#ch-9-2)
-> **相关**：[12.1 编辑模型](part12-edit-product.md#ch-12-1) · [事故 9](postmortems.md#pm-9)
+> **前置**：[10.11 增量排版](part10-layout.html#ch-10-11) · [9.2 `celement.Element`](part09-model.html#ch-9-2)
+> **相关**：[12.1 编辑模型](part12-edit-product.html#ch-12-1) · [事故 9](postmortems.html#pm-9)
 
 ### 问题
 
-[10.11](part10-layout.md#ch-10-11) 说了原则："高度未变是递归终止条件"。
+[10.11](part10-layout.html#ch-10-11) 说了原则："高度未变是递归终止条件"。
 但原则落到代码上有一个很硬的问题：**谁来判断"该从哪一块开始重排"？**
 
 答案不是"算出来"，而是"**每个编辑操作自己声明**"。
@@ -602,7 +624,7 @@ case *ReorderBlocks:
 
 **没有任何一环会报错，因为它们全都按各自的契约正确执行了。**
 这就是 Go 里"默认值恰好是个合法值"这类 bug 的共同形态 —— 与
-[事故 2 的 PDF 天书](postmortems.md#pm-2) 同源：**契约在对方代码里，症状隔两层**。
+[事故 2 的 PDF 天书](postmortems.html#pm-2) 同源：**契约在对方代码里，症状隔两层**。
 
 两条防法：
 
@@ -616,8 +638,8 @@ case *ReorderBlocks:
 <a id="ch-17-4"></a>
 ## 17.4 内存战役：505 MB → 261 MB 的归因
 
-> **前置**：[17.2](#ch-17-2) · [13.5 零拷贝与缓存预算](part13-methodology.md#ch-13-5)
-> **相关**：[13.3 基准与回归](part13-methodology.md#ch-13-3) · [3.4 块级对象](part03-ooxml.md#ch-3-4)
+> **前置**：[17.2](#ch-17-2) · [13.5 零拷贝与缓存预算](part13-methodology.html#ch-13-5)
+> **相关**：[13.3 基准与回归](part13-methodology.html#ch-13-3) · [3.4 块级对象](part03-ooxml.html#ch-3-4)
 
 ### 问题
 
@@ -716,8 +738,8 @@ image.NewNRGBA    44.62 MB → 21.55 MB
 <a id="ch-17-5"></a>
 ## 17.5 病态基线：pptx 的 121 倍不是优化出来的
 
-> **前置**：[17.4](#ch-17-4) · [11.1 Display list](part11-render.md#ch-11-1)
-> **相关**：[3.7 绘图与图表](part03-ooxml.md#ch-3-7) · [13.3 基准](part13-methodology.md#ch-13-3)
+> **前置**：[17.4](#ch-17-4) · [11.1 Display list](part11-render.html#ch-11-1)
+> **相关**：[3.7 绘图与图表](part03-ooxml.html#ch-3-7) · [13.3 基准](part13-methodology.html#ch-13-3)
 
 ### 问题
 
@@ -852,8 +874,8 @@ func slideEditorImageRef(ab *display.AssetBuilder, img image.Image) string {
 <a id="ch-17-6"></a>
 ## 17.6 一字之差 8.8 倍：xlsx 公式引擎的对照实验
 
-> **前置**：[3.6 样式与公式](part03-ooxml.md#ch-3-6) · [17.5](#ch-17-5)
-> **相关**：[13.3 基准与回归](part13-methodology.md#ch-13-3)
+> **前置**：[3.6 样式与公式](part03-ooxml.html#ch-3-6) · [17.5](#ch-17-5)
+> **相关**：[13.3 基准与回归](part13-methodology.html#ch-13-3)
 
 ### 问题
 
@@ -958,8 +980,8 @@ wall         1,111.3 / 1,162.7 / 1,177.6 ms   ← 抖动 6%
 <a id="ch-17-7"></a>
 ## 17.7 PDF：三种"自以为在省"的优化
 
-> **前置**：[17.5](#ch-17-5) · [11.2 光栅与矢量后端](part11-render.md#ch-11-2)
-> **相关**：[5.4 JBIG2 / JPX](part05-pdf.md#ch-5-4) · [13.5 缓存预算](part13-methodology.md#ch-13-5)
+> **前置**：[17.5](#ch-17-5) · [11.2 光栅与矢量后端](part11-render.html#ch-11-2)
+> **相关**：[5.4 JBIG2 / JPX](part05-pdf.html#ch-5-4) · [13.5 缓存预算](part13-methodology.html#ch-13-5)
 
 ### 问题
 
@@ -1121,9 +1143,9 @@ pages        恒 178
 <a id="ch-17-8"></a>
 ## 17.8 把内核借出去：dsh、VS Code 与外部 AI 的三笔债
 
-> **相关**：[17.0 演进谱系](#ch-17-0) · [17.1 三代运行形态](#ch-17-1) · [17.3 增量重算](#ch-17-3) · [13.6 多端宿主隔离](part13-methodology.md#ch-13-6)
+> **相关**：[17.0 演进谱系](#ch-17-0) · [17.1 三代运行形态](#ch-17-1) · [17.3 增量重算](#ch-17-3) · [13.6 多端宿主隔离](part13-methodology.html#ch-13-6)
 >
-> [13.6](part13-methodology.md#ch-13-6) 讲的是同一条边界在**键盘与事件总线**上的处理；
+> [13.6](part13-methodology.html#ch-13-6) 讲的是同一条边界在**键盘与事件总线**上的处理；
 > 本节讲的是它在**进程与协议**上的处理 —— 一个管"谁接管按键"，一个管"谁负责刷新"。
 
 ### 问题
@@ -1557,4 +1579,4 @@ VS Code 不需要（它只要一个编辑器）。这就是 [17.0](#ch-17-0) 里
 17. "不要两个文件" ≠ "不要两个进程"：合并 exe 是为**分发成本**，
    保留两层进程是为**崩溃隔离**。同一个产品里，分发单位与故障单位本来就不是一回事。
 
-下一站是[附录](appendix.md)：把书里散落的单位、魔数、决策树、术语集中成可查的表。
+下一站是[附录](appendix.html)：把书里散落的单位、魔数、决策树、术语集中成可查的表。

@@ -2,9 +2,9 @@
 title: "第 8 部 轻量文本格式"
 sub: "8"
 vol: "上卷 · 格式与解析"
-order: 8
+order: "8"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "Markdown、RTF、纯文本与方言差异。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part07-comic-metafile.html"
@@ -14,7 +14,6 @@ nav_next_title: "第 9 部 统一文档模型"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
-
 
 # 第 8 部 轻量文本格式
 

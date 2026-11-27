@@ -10,9 +10,9 @@ permalink: /catalog.html
 
 # 章节表
 
-全部 15 篇，按部次排列；每篇开头有「前置」、结尾有「相关」。
-
 {%- assign books = site.pages | where_exp: "p", "p.book" | sort: "order" %}
+全部 {{ books.size }} 篇，按部次排列；每篇开头有「前置」、结尾有「相关」。
+
 <table>
   <thead>
     <tr><th>部次</th><th>标题</th><th>主题</th><th>卷</th></tr>

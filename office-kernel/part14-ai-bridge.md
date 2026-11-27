@@ -1,7 +1,24 @@
+---
+title: "第 14 部 确定性内核 × 概率性模型"
+sub: 14
+vol: "第四卷 · AI 原生内核"
+order: 14
+book: true
+date: "2026-11-27"
+desc: "把内核包成模型能用的桥：约束、校验与可解释的失败。"
+tags: ["Office", "文档引擎"]
+nav_prev: "/office-kernel/part13-methodology.html"
+nav_prev_title: "第 13 部 方法论"
+nav_next: "/office-kernel/part15-agent-tools.html"
+nav_next_title: "第 15 部 Agent 原子工具设计学"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
 # 第 14 部 确定性内核 × 概率性模型
 
-> **导航**：[总目录](README.md)
-> **上一部**：[第 13 部 工程方法论](part13-methodology.md)　|　**下一部**：[第 15 部 Agent 原子工具设计学](part15-agent-tools.md)
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
+> **上一部**：[第 13 部 工程方法论](part13-methodology.html)　|　**下一部**：[第 15 部 Agent 原子工具设计学](part15-agent-tools.html)
 
 ---
 
@@ -19,7 +36,7 @@
 接得好的标志只有一条：**模型的每一次出错，都被内核变成了"一个有用的报错"，而不是"一份被改坏的文档"。**
 
 > 🧠 **一分钟心智模型**：手术刀 + 实习生 —— 实习生说"切哪、怎么切"，手术刀负责真的切并检查创口。
-> 详见 [模型 7](mental-models.md#mm-7)。
+> 详见 [模型 7](mental-models.html#mm-7)。
 
 ---
 
@@ -125,13 +142,13 @@ XML 的特点是**它对结构错误极其宽容**：标签闭合就行，顺序
 **陷阱 2：以为"参数对 = 结果对"。**
 `color: "#FFFF00"` 完全合法，但如果用户要改的是"这一段的边框颜色"而模型给了文字颜色，
 内核会照做 —— **参数约束只能防格式错，防不了理解错**。所以还要有"回执里说清改了几处"
-和"只给建议稿、不落盘"（[15.3](part15-agent-tools.md#ch-15-3)）。
+和"只给建议稿、不落盘"（[15.3](part15-agent-tools.html#ch-15-3)）。
 
 **验证方式**：给工具数、给 schema。给每个参数写 `enum` 而不是 `string`，
 写 `additionalProperties: false` 让多传的字段**直接报错**而不是被忽略 ——
 被忽略的字段是"模型以为生效了、实际没生效"的温床。
 
-**正文延伸**：门禁与能力矩阵见 [12.8](part12-edit-product.md#ch-12-8)；最小改动回写见 [3.x](part03-ooxml.md)。
+**正文延伸**：门禁与能力矩阵见 [12.8](part12-edit-product.html#ch-12-8)；最小改动回写见 [3.x](part03-ooxml.html)。
 
 ---
 
@@ -164,7 +181,7 @@ XML 的特点是**它对结构错误极其宽容**：标签闭合就行，顺序
 | **几何**（hitmap / 页盒） | "屏幕上**哪个位置**？" | 极低 | 任何重排 |
 
 关键纪律：**这三套必须各有各的查询入口，混用就是 bug**
-（这条在 [9.7](part09-model.md#ch-9-7) 已经讲过一遍，这里是它在 AI 场景的再犯）。
+（这条在 [9.7](part09-model.html#ch-9-7) 已经讲过一遍，这里是它在 AI 场景的再犯）。
 
 ### 会话身份：为什么是内容哈希而不是路径
 
@@ -257,6 +274,11 @@ idx := sel.IndexRange[0] + runeOffset   // 遇到 TextGaps 就少改/多改几�
 
 <a id="ch-14-3"></a>
 ## 14.3 降维与回编：Markdown 桥
+
+
+![图 14-3](assets/fig-14-3-read-write-split.svg)
+
+*图 14-3　降维只用来读，回编只给建议：Markdown 是模型的阅读视图，不是可写回的中间格式*
 
 ### 问题
 

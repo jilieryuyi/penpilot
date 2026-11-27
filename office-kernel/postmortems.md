@@ -1,6 +1,19 @@
+---
+title: "事故解剖室"
+sub: "序"
+vol: "前言 · 速读与复盘"
+order: -1
+book: "true"
+date: "2026-11-27"
+desc: "真实事故按同一套结构解剖，重点在“误判方向”那一节。"
+tags: ["Office", "文档引擎"]
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
 # 事故解剖室
 
-> **导航**：[总目录](README.md)｜[心智模型](mental-models.md)
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})｜[心智模型](mental-models.html)
 > **用法**：这不是"八卦集"。每一例都按同一套结构解剖，**重点在"误判方向"那一节**——
 > 因为真实排查里 80% 的时间花在走错路上。
 
@@ -12,7 +25,7 @@
 
 1. **先量化现象再猜原因**。"有点偏"量成"左移 26pt"，猜疑范围立刻从"整个排版器"缩到"空格宽度"。
 2. **找不成立的旁证**。"有内容的格不消失"这种**反例**比任何正向观察都值钱。
-3. **判据要按机制选，不能按名字像选**（[13.2](part13-methodology.md#ch-13-2)）。
+3. **判据要按机制选，不能按名字像选**（[13.2](part13-methodology.html#ch-13-2)）。
 4. **改完必须有一条会 FAIL 的测试**。没有 FAIL 过的测试等于没写。
 
 ---
@@ -90,7 +103,7 @@ if (hasPrev && prev == ' ') || strings.HasPrefix(rest, " ") {
 **炼出来的规则**：
 > **PDF 里没有"字符串"这个东西，只有"字节 + 一份可能存在的编码说明"。**
 > 凡是 `string(raw)` 的地方都是 bug 候选；一个文件里**至少要有一个统一的解码函数**。
-> 这条纪律后来被直接复用到 OOXML 反序列化的文本节点上（[13.4](part13-methodology.md#ch-13-4)）。
+> 这条纪律后来被直接复用到 OOXML 反序列化的文本节点上（[13.4](part13-methodology.html#ch-13-4)）。
 
 ---
 
@@ -140,7 +153,7 @@ pdf: parsePageTree: ...
 **炼出来的规则**：
 > **容错式读取（跳过非法字节）在"应该结束了"的位置是毒药。**
 > 循环的**第一个动作**必须是"是不是终止标记"的**无消费前瞻**，然后才允许跳过垃圾字节。
-> 同理适用于 OLE2 目录树、PalmDB 记录表、EMF 记录流（[13.4](part13-methodology.md#ch-13-4)）。
+> 同理适用于 OLE2 目录树、PalmDB 记录表、EMF 记录流（[13.4](part13-methodology.html#ch-13-4)）。
 
 ---
 
@@ -179,7 +192,7 @@ pdf: parsePageTree: ...
 > **一个包里有几份清单，就必须有几次同步。**
 > 任何"删除"动作的正确性判据不是"我要删的东西没了"，而是**"没有别的东西还在指着它"**。
 > 这条规则在本书里重复出现于：docx 图片、xlsx 图表、pptx 母版、EPUB manifest、CHM 目录
-> （[12.2](part12-edit-product.md#ch-12-2)）。
+> （[12.2](part12-edit-product.html#ch-12-2)）。
 
 ---
 
@@ -246,7 +259,7 @@ pdf: parsePageTree: ...
 - "某些字符触发了字体渲染卡死" → 换字体无效。
 - "文件太大" → 换个**更小**但含同结构的文件照样冻。
 
-**关键手法：进度文件二分**（[13.2](part13-methodology.md#ch-13-2)）：
+**关键手法：进度文件二分**（[13.2](part13-methodology.html#ch-13-2)）：
 
 1. 脚本每一步都往**文件**写一行进度（不是 `print`，控制台可能被吞）；
 2. 每次注入后紧跟一次 `await page.evaluate('() => 1+1')` —— **主线程一冻，这行永远不返回**；
@@ -358,7 +371,7 @@ const re = new RegExp(RE.source, 'g');
 **炼出来的规则**：
 > **"能靠文件名分辨"是工程可靠性的最低要求，但它经常被省略。**
 > 任何"人手搬运二次分发"的产物，都必须让**文件名自带唯一性**。
-> 更一般地：**别让两次不同内容的构建产出同一个标识**（[12.10](part12-edit-product.md#ch-12-10)）。
+> 更一般地：**别让两次不同内容的构建产出同一个标识**（[12.10](part12-edit-product.html#ch-12-10)）。
 
 ---
 
@@ -402,7 +415,7 @@ func (r *styleResolver) styleChain(styleID string) []*base.Element {
 **炼出来的规则**：
 > **一切"文件驱动的链式/树形结构"，遍历都必须带已访问集合或深度上限。**
 > 候选清单：样式 `basedOn`、编号 `numStyleLink`、内容类型 `Override`、关系链、
-> PDF 页面树、OLE2 目录树、CHM 目录、ZIP 目录（[13.4](part13-methodology.md#ch-13-4)）。
+> PDF 页面树、OLE2 目录树、CHM 目录、ZIP 目录（[13.4](part13-methodology.html#ch-13-4)）。
 > 这类 bug 的共同形状是：**没有异常、没有日志、只有时间在流走**。
 
 ---
@@ -421,4 +434,4 @@ func (r *styleResolver) styleChain(styleID string) []*base.Element {
 | [8](#pm-8) | 新的打开还是旧的 | 产物名必须自带唯一性 | 👍 |
 | [9](#pm-9) | 样式继承成环 | 文件驱动的链必须带 `seen` | ✍️ |
 
-**按症状反查**：见 [附录 F 症状速查](appendix.md#app-f)；**按格式反查**：见 [附录 D 踩坑总表](appendix.md#app-d)。
+**按症状反查**：见 [附录 F 症状速查](appendix.html#app-f)；**按格式反查**：见 [附录 D 踩坑总表](appendix.html#app-d)。

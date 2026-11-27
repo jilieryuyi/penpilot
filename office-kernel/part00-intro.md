@@ -2,9 +2,9 @@
 title: "第 0 部 导读"
 sub: "0"
 vol: "上卷 · 格式与解析"
-order: 0
+order: "0"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "为什么手搓内核、三条主线、全书坐标系统与体例。"
 tags: ["Office", "文档引擎"]
 nav_next: "/office-kernel/ch01-format-map.html"
@@ -12,7 +12,6 @@ nav_next_title: "第 1 部 格式全景"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
-
 
 # 第 0 部 导读
 

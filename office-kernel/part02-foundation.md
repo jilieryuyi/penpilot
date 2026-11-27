@@ -2,9 +2,9 @@
 title: "第 2 部 通用地基"
 sub: "2"
 vol: "上卷 · 格式与解析"
-order: 2
+order: "2"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "容器、压缩、加密、XML、编码、单位换算。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/ch01-format-map.html"
@@ -15,7 +15,6 @@ nav_next_title: "第 3 部 OOXML 家族"
 
 <div class="qr-float">{% include qr.html %}</div>
 
-
 # 第 2 部 通用地基：容器、压缩、加密、XML、单位
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
@@ -25,8 +24,8 @@ nav_next_title: "第 3 部 OOXML 家族"
 核心认知：**七个格式的 L1 建在同一层上** —— docx/xlsx/pptx/epub/odt/cbz/pdg 全是 ZIP。
 所以 ZIP 没搞干净，七个格式一起废。
 
-> 🧠 **开篇先建两个直觉**：[模型 1：集装箱码头](mental-models.md#mm-1)（容器与内容的关系）
-> 与 [模型 3：三层档案](mental-models.md#mm-3)（为什么容器/压缩/XML 是三层而不是一层）。
+> 🧠 **开篇先建两个直觉**：[模型 1：集装箱码头](mental-models.html#mm-1)（容器与内容的关系）
+> 与 [模型 3：三层档案](mental-models.html#mm-3)（为什么容器/压缩/XML 是三层而不是一层）。
 > 这一部讲的全部是"把货从箱子里取出来"，一部三卷都在反复用这套动作。
 
 ---

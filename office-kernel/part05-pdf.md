@@ -2,9 +2,9 @@
 title: "第 5 部 PDF 解析"
 sub: "5"
 vol: "上卷 · 格式与解析"
-order: 5
+order: "5"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "xref、对象流、字体与编码，中文复制乱码的根因。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part04-binary-office.html"
@@ -14,7 +14,6 @@ nav_next_title: "第 6 部 电子书家族"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
-
 
 # 第 5 部 PDF 解析
 

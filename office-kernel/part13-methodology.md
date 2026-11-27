@@ -1,7 +1,24 @@
+---
+title: "第 13 部 方法论"
+sub: 13
+vol: "下卷 · 编辑与产品化"
+order: 13
+book: true
+date: "2026-11-27"
+desc: "保真度测试、探针、基准与踩坑沉淀。"
+tags: ["Office", "文档引擎"]
+nav_prev: "/office-kernel/part12-edit-product.html"
+nav_prev_title: "第 12 部 编辑与产品化"
+nav_next: "/office-kernel/part14-ai-bridge.html"
+nav_next_title: "第 14 部 确定性内核 × 概率性模型"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
 # 第 13 部 方法论
 
-> **导航**：[总目录](README.md)
-> **上一部**：[第 12 部 编辑与产品化](part12-edit-product.md) | **下一部**：[附录](appendix.md)
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
+> **上一部**：[第 12 部 编辑与产品化](part12-edit-product.html) | **下一部**：[附录](appendix.html)
 
 前面十二部讲"怎么实现"，这一部讲"**怎么知道实现对了**"。
 对 Office 内核来说，这一部的重要性不低于任何一部分 ——
@@ -12,7 +29,7 @@
 <a id="ch-13-1"></a>
 ## 13.1 保真度测试
 
-> **前置**：[9.3 三个层级](part09-model.md#ch-9-3) · [10.3 断行](part10-layout.md#ch-10-3)
+> **前置**：[9.3 三个层级](part09-model.html#ch-9-3) · [10.3 断行](part10-layout.html#ch-10-3)
 > **相关**：[13.3 基准](#ch-13-3) · [13.4 踩坑总表](#ch-13-4)
 
 
@@ -77,7 +94,7 @@ abs(got - want) <= 0.01   // pt
 <a id="ch-13-2"></a>
 ## 13.2 探针文化
 
-> **前置**：[11.7 前端交互](part11-render.md#ch-11-7) · [12.4 命中测试](part12-edit-product.md#ch-12-4)
+> **前置**：[11.7 前端交互](part11-render.html#ch-11-7) · [12.4 命中测试](part12-edit-product.html#ch-12-4)
 > **相关**：[13.4 踩坑总表](#ch-13-4)
 
 ### 问题
@@ -176,7 +193,7 @@ function start() {
 <a id="ch-13-3"></a>
 ## 13.3 基准与回归
 
-> **前置**：[10.13 性能](part10-layout.md#ch-10-13)
+> **前置**：[10.13 性能](part10-layout.html#ch-10-13)
 > **相关**：[13.1](#ch-13-1)
 
 ### 问题
@@ -227,7 +244,7 @@ function start() {
 ## 13.4 踩坑总表（索引）
 
 > **前置**：全书各章
-> **相关**：[附录 D 完整总表](appendix.md#app-d) · [附录 F 症状速查](appendix.md#app-f)
+> **相关**：[附录 D 完整总表](appendix.html#app-d) · [附录 F 症状速查](appendix.html#app-f)
 
 ### 问题
 
@@ -240,11 +257,11 @@ function start() {
 |---|---|---|
 | **① 三态** | "未设置" ≠ "设为 0/空" | toggle 的 unset/on/off；`indent=0` 被继承覆盖 |
 | **② 编码切换** | 标志位表示"接下来怎么解"，不是"压了没有" | `fcCompressed`；`\'hh` 的代码页 |
-| **③ 索引空间** | 两套坐标混用 | 语义地址 vs hitmap（[9.7](part09-model.md#ch-9-7)） |
-| **④ 生命周期** | 缓存/对象的存活期不一致 | 排版缓存不同步失效（[10.11](part10-layout.md#ch-10-11)） |
-| **⑤ 异步契约** | 调用方式与真实实现不符 | IPC 桥必须返回 Promise（[12.9](part12-edit-product.md#ch-12-9)） |
-| **⑥ 边界哨兵** | 特殊值表示"不存在" | `0xFFFFFFFF` 表示"无 KF8 段"（[6.5](part06-ebook.md#ch-6-5)） |
-| **⑦ 递归状态** | 共享可变状态被递归复用 | 全局正则 `lastIndex` 被重置（[8.3](part08-lightweight-text.md#ch-8-3)） |
+| **③ 索引空间** | 两套坐标混用 | 语义地址 vs hitmap（[9.7](part09-model.html#ch-9-7)） |
+| **④ 生命周期** | 缓存/对象的存活期不一致 | 排版缓存不同步失效（[10.11](part10-layout.html#ch-10-11)） |
+| **⑤ 异步契约** | 调用方式与真实实现不符 | IPC 桥必须返回 Promise（[12.9](part12-edit-product.html#ch-12-9)） |
+| **⑥ 边界哨兵** | 特殊值表示"不存在" | `0xFFFFFFFF` 表示"无 KF8 段"（[6.5](part06-ebook.html#ch-6-5)） |
+| **⑦ 递归状态** | 共享可变状态被递归复用 | 全局正则 `lastIndex` 被重置（[8.3](part08-lightweight-text.html#ch-8-3)） |
 
 ### 三条通用排查动作
 
@@ -267,8 +284,8 @@ function start() {
 <a id="ch-13-5"></a>
 ## 13.5 工程深水区：零拷贝、对象池与缓存预算
 
-> **前置**：[2.1 ZIP/OPC](part02-foundation.md#ch-2-1) · [10.11 缓存失效](part10-layout.md#ch-10-11) · [11.x 光栅](part11-render.md#ch-11-1)
-> **相关**：[16.2 回滚边界](part16-sandbox-diff.md#ch-16-2)
+> **前置**：[2.1 ZIP/OPC](part02-foundation.html#ch-2-1) · [10.11 缓存失效](part10-layout.html#ch-10-11) · [11.x 光栅](part11-render.html#ch-11-1)
+> **相关**：[16.2 回滚边界](part16-sandbox-diff.html#ch-16-2)
 
 ### 问题
 
@@ -278,7 +295,7 @@ function start() {
 其余 190 MB **一个字节都不变**。如果实现方式错误，它会把 190 MB 解压再压回去：
 
 - 白烧几百毫秒 CPU（每次按键）；
-- **产物字节面目全非** —— 于是 [16.3](part16-sandbox-diff.md#ch-16-3) 的字节账彻底失效；
+- **产物字节面目全非** —— 于是 [16.3](part16-sandbox-diff.html#ch-16-3) 的字节账彻底失效；
 - 压缩器换了实现或版本时，可能压出不同结果，甚至触发下游工具的不一致。
 
 这不是"性能优化"，这是**正确性**。
@@ -372,7 +389,7 @@ image.NewYCbCr   317.69 MB → 10.57 MB   （−96.7%）
 image.NewNRGBA    44.62 MB → 21.55 MB
 ```
 
-⇒ **一个函数只为拿一个字符串，代价是 300 MB。** 详见 [17.5](part17-architecture-perf.md#ch-17-5)。
+⇒ **一个函数只为拿一个字符串，代价是 300 MB。** 详见 [17.5](part17-architecture-perf.html#ch-17-5)。
 
 ### 算法二：对象池 —— 置 nil 不是洁癖
 
@@ -550,8 +567,8 @@ function canShare() {
 <a id="ch-13-6"></a>
 ## 13.6 工程深水区：多端宿主隔离
 
-> **前置**：[12.9 Electron/VSCode 宿主](part12-edit-product.md#ch-12-9) · [12.10 构建分层](part12-edit-product.md#ch-12-10)
-> **相关**：[15.2 工具契约](part15-agent-tools.md#ch-15-2)
+> **前置**：[12.9 Electron/VSCode 宿主](part12-edit-product.html#ch-12-9) · [12.10 构建分层](part12-edit-product.html#ch-12-10)
+> **相关**：[15.2 工具契约](part15-agent-tools.html#ch-15-2)
 
 ### 问题
 
@@ -678,4 +695,4 @@ if (!c || !c.bind) return;              // 只登记不接管
 8. **多端一致性只能靠"唯一出口 + 唯一裁决点"**；快捷键放行之后仍要 `preventDefault + stopPropagation`。
 
 第三卷到此结束。接着进入**第四卷：AI 原生内核与工程深水区** ——
-[第 14 部](part14-ai-bridge.md) 讲确定性内核与概率性模型的桥接。
+[第 14 部](part14-ai-bridge.html) 讲确定性内核与概率性模型的桥接。

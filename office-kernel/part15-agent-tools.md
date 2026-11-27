@@ -1,7 +1,24 @@
+---
+title: "第 15 部 Agent 原子工具设计学"
+sub: 15
+vol: "第四卷 · AI 原生内核"
+order: 15
+book: true
+date: "2026-11-27"
+desc: "工具契约、粒度、幂等与撤销：给模型一把好用的铲子。"
+tags: ["Office", "文档引擎"]
+nav_prev: "/office-kernel/part14-ai-bridge.html"
+nav_prev_title: "第 14 部 确定性内核 × 概率性模型"
+nav_next: "/office-kernel/part16-sandbox-diff.html"
+nav_next_title: "第 16 部 事务、Diff 与人机回环"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
 # 第 15 部 Agent 原子工具设计学
 
-> **导航**：[总目录](README.md)
-> **上一部**：[第 14 部 确定性内核 × 概率性模型](part14-ai-bridge.md)　|　**下一部**：[第 16 部 事务、Diff 与人机回环](part16-sandbox-diff.md)
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
+> **上一部**：[第 14 部 确定性内核 × 概率性模型](part14-ai-bridge.html)　|　**下一部**：[第 16 部 事务、Diff 与人机回环](part16-sandbox-diff.html)
 
 ---
 
@@ -13,7 +30,7 @@
 所以工具设计的第一原则不是"好用"，是**"跑飞了也不会造成损失，而且停得下来，并且停得明白"**。
 
 > 🧠 **一分钟心智模型**：实习生交出方案 → 你审核 → 手术刀执行。
-> 这里的"审核"就是工具层的三道闸。详见 [模型 7](mental-models.md#mm-7)。
+> 这里的"审核"就是工具层的三道闸。详见 [模型 7](mental-models.html#mm-7)。
 
 ---
 
@@ -211,7 +228,7 @@ type aiToolFunc struct {
 （因为它能按 path 读，"旁边那份 xlsx 有几张表"是个合理问题）。
 如果它的描述只写"返回工作表元信息"，模型就会在 docx 里调它；
 补一句"**当前文档不是电子表格时，只有用户真的给了另一份文件的 path 才调**"
-（即 [14.3](part14-ai-bridge.md#ch-14-3) 的 `aiToolCrossWorldNote`），误调立刻消失。
+（即 [14.3](part14-ai-bridge.html#ch-14-3) 的 `aiToolCrossWorldNote`），误调立刻消失。
 
 **注意边界**：这句劝退话**只能**在跨世界保留时追加，不能写进工具自身的描述。
 否则 `get_document_outline` 在 docx 会话（它的主场）里也带着"只有给了路径才调"，
@@ -324,6 +341,11 @@ require.Contains(t, src, "setup.AllowAll || aiToolDangerAuthorized(userText)")
 <a id="ch-15-3"></a>
 ## 15.3 快慢分离：循环不落地，落地不循环
 
+
+![图 15-3](assets/fig-15-3-reason-act-split.svg)
+
+*图 15-3　快慢分离：左边循环只产出数据，右边落地才碰文档，两侧只通过一个入口相连*
+
 ### 四条纪律的第一条与第二条
 
 回顾 [15.1](#ch-15-1) 提到的循环层四条纪律，其中两条是纯架构性的：
@@ -374,7 +396,7 @@ aiTraceToolOutputRunes = 1200  // 单条输出截断长度
 
 ### 历史重放：`doc` 字段必须置空
 
-"建议稿"（[14.3](part14-ai-bridge.md#ch-14-3)）在实时那一轮会把整篇新文本挂在回执的 `doc` 字段上。
+"建议稿"（[14.3](part14-ai-bridge.html#ch-14-3)）在实时那一轮会把整篇新文本挂在回执的 `doc` 字段上。
 但**落库/重放时服务端主动把它置成 `nil`**：
 
 ```go

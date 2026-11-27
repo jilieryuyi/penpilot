@@ -2,9 +2,9 @@
 title: "第 9 部 统一文档模型"
 sub: "9"
 vol: "中卷 · 模型与排版"
-order: 9
+order: "9"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "中间表示、选择器与稳定地址。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part08-lightweight-text.html"
@@ -14,7 +14,6 @@ nav_next_title: "第 10 部 排版引擎"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
-
 
 # 第 9 部 统一文档模型
 

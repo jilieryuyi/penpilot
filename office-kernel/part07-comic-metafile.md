@@ -2,9 +2,9 @@
 title: "第 7 部 漫画与元文件"
 sub: "7"
 vol: "上卷 · 格式与解析"
-order: 7
+order: "7"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "CBZ、扫描书与 sidecar 元文件。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part06-ebook.html"
@@ -14,7 +14,6 @@ nav_next_title: "第 8 部 轻量文本格式"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
-
 
 # 第 7 部 漫画与元文件
 

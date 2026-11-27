@@ -2,9 +2,9 @@
 title: "第 6 部 电子书家族"
 sub: "6"
 vol: "上卷 · 格式与解析"
-order: 6
+order: "6"
 book: true
-date: 2026-11-27
+date: "2026-11-27"
 desc: "EPUB、MOBI / KF8、CHM 与帮助文档。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part05-pdf.html"
@@ -14,7 +14,6 @@ nav_next_title: "第 7 部 漫画与元文件"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
-
 
 # 第 6 部 电子书家族
 

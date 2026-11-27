@@ -1,7 +1,24 @@
+---
+title: "第 16 部 事务、Diff 与人机回环"
+sub: 16
+vol: "第四卷 · AI 原生内核"
+order: 16
+book: true
+date: "2026-11-27"
+desc: "事务、差分、回滚与确认：让改坏的东西能撤回。"
+tags: ["Office", "文档引擎"]
+nav_prev: "/office-kernel/part15-agent-tools.html"
+nav_prev_title: "第 15 部 Agent 原子工具设计学"
+nav_next: "/office-kernel/part17-architecture-perf.html"
+nav_next_title: "第 17 部 架构演进与性能硬仗"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
 # 第 16 部 事务、Diff 与人机回环
 
-> **导航**：[总目录](README.md)
-> **上一部**：[第 15 部 Agent 原子工具设计学](part15-agent-tools.md)　|　**下一部**：[第 17 部 架构演进与性能硬仗](part17-architecture-perf.md)
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
+> **上一部**：[第 15 部 Agent 原子工具设计学](part15-agent-tools.html)　|　**下一部**：[第 17 部 架构演进与性能硬仗](part17-architecture-perf.html)
 
 ---
 
@@ -16,12 +33,17 @@
 
 > 🧠 **一分钟心智模型**：围挡 + 验收单。
 > 围挡画多宽，事故就最多污染多宽；验收单量什么，就只能保证什么。
-> 详见 [模型 8](mental-models.md#mm-8)。
+> 详见 [模型 8](mental-models.html#mm-8)。
 
 ---
 
 <a id="ch-16-1"></a>
 ## 16.1 事务边界：整批原子还不够
+
+
+![图 16-1](assets/fig-16-1-landing-gates.svg)
+
+*图 16-1　落地四关的顺序不能换：能力门 → 独占声明 → 修订号核对 → 应用与整批回滚*
 
 ### 问题：一次"接受修订"为什么必须独占
 
@@ -236,14 +258,14 @@ chartBefore  map[int]*xlsx.ChartInsertSnapshot         // 插图表（带工作�
 
 **陷阱 1：以为"回滚成功"就等于"状态干净"。**
 正文回滚了、部件没回滚，症状是"Word 提示文件损坏"或"批注变孤儿"。
-判据必须是**重新打开一遍包**（见 [13.2](part13-methodology.md#ch-13-2) 的 `editorOoxmlMemCheckPackage` 思路）。
+判据必须是**重新打开一遍包**（见 [13.2](part13-methodology.html#ch-13-2) 的 `editorOoxmlMemCheckPackage` 思路）。
 
 **陷阱 2：撤销之后不推进 `revision`。**
 `undo()` 也走 `settleEditLocked`，前端拿不到新号就永远显示旧内容。
 注释里专门提醒了"失败路径上没有任何一帧会带这个新号"，所以读取要靠 `currentRevision()`。
 
 **陷阱 3：把"能撤销"当成"可以随便改"。**
-撤销栈有长度上限，而且跨会话不存在。授权闸（[15.2](part15-agent-tools.md#ch-15-2)）不能因为"反正能撤"而放松。
+撤销栈有长度上限，而且跨会话不存在。授权闸（[15.2](part15-agent-tools.html#ch-15-2)）不能因为"反正能撤"而放松。
 
 **验证方式**：每一类快照配一个"改完 → 撤销 → **重新解析包** → 逐字段相等"的用例。
 不要只断言"撤销没有报错"。
@@ -268,7 +290,7 @@ chartBefore  map[int]*xlsx.ChartInsertSnapshot         // 插图表（带工作�
 
 1. **ZIP 的时间戳会变。** 同样的内容重新打包，字节永远不同。
    所以"字节相等"从来不是判据，**"哪些条目变了"才是**。
-2. **压缩后的字节不可比。** 这正是 [2.x](part02-foundation.md#ch-2-1) 讲"原始字节透传"的原因：
+2. **压缩后的字节不可比。** 这正是 [2.x](part02-foundation.html#ch-2-1) 讲"原始字节透传"的原因：
    未改动的部件直接 `OpenRaw` + `CreateRaw` 拷过去，连重压缩都不做，
    于是它们的 CRC 与字节完全不变，可以一比一核对。
 3. **`[Content_Types].xml` 的顺序不影响语义但影响字节。** 判断"有没有新增部件"要看**集合**。
@@ -362,7 +384,7 @@ func (d RasterDiff) NeedsRasterFallback() bool {
 
 ### 问题：一个"应用"按钮能有多难
 
-建议稿（[14.3](part14-ai-bridge.md#ch-14-3)）在界面上的形态是：
+建议稿（[14.3](part14-ai-bridge.html#ch-14-3)）在界面上的形态是：
 一段新文本 + 一个"应用"按钮。这个按钮其实有**四种状态**，而只有第一种直观：
 
 | 状态 | 依据 | 界面 |
@@ -376,7 +398,7 @@ func (d RasterDiff) NeedsRasterFallback() bool {
 
 > 历史重放没有 `doc`（服务端 `e.Doc = nil`），所以刷新后这一行没有「应用」按钮 —— 故意的。
 
-理由在 [15.3](part15-agent-tools.md#ch-15-3) 讲过：**可应用的建议是有时效的**。
+理由在 [15.3](part15-agent-tools.html#ch-15-3) 讲过：**可应用的建议是有时效的**。
 跨会话保留的只能是"曾经建议过什么"，不能是"现在还能不能用"。
 
 ### 算法：AI 侧与独占约束的互动
@@ -391,7 +413,7 @@ accept_revision 必须单独一批 …… 请拆成两次请求
 ```
 
 这条错误**对模型是可理解的**（文案里写了"请拆成两次请求"），
-所以它下一轮会正确地拆开。这验证了 [15.1](#ch-15-1) 的结论：
+所以它下一轮会正确地拆开。这验证了 [15.1](part15-agent-tools.html#ch-15-1) 的结论：
 **报错要给事实和可执行的约束，不要给"下一步动作"。**
 
 反过来说，如果错误文案只写"参数不合法"，模型会开始猜参数、重试、乱试 ——
@@ -446,5 +468,5 @@ accept_revision 必须单独一批 …… 请拆成两次请求
 7. **三本账不能互相替代**：字节看范围、结构看内容、像素看相似度。
 8. **建议稿有时效**，过期与重放必须表现不同，重放态宁可不给按钮。
 
-**全书正文到此结束**。下一步是 [附录](appendix.md)（术语 / 单位 / 嗅探决策树 / 踩坑总表 / 症状速查），
-以及 [心智模型集](mental-models.md) 与 [事故解剖室](postmortems.md) 两个贯穿式侧栏。
+**全书正文到此结束**。下一步是 [附录](appendix.html)（术语 / 单位 / 嗅探决策树 / 踩坑总表 / 症状速查），
+以及 [心智模型集](mental-models.html) 与 [事故解剖室](postmortems.html) 两个贯穿式侧栏。
