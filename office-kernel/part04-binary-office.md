@@ -1,0 +1,302 @@
+---
+title: "第 4 部 二进制 Office"
+sub: "4"
+vol: "上卷 · 格式与解析"
+order: 4
+book: true
+date: 2026-11-27
+desc: "OLE2 / CFB 复合文档：FIB、片段表、目录流。"
+tags: ["Office", "文档引擎"]
+nav_prev: "/office-kernel/part03-ooxml.html"
+nav_prev_title: "第 3 部 OOXML 家族"
+nav_next: "/office-kernel/part05-pdf.html"
+nav_next_title: "第 5 部 PDF 解析"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
+
+# 第 4 部 二进制 Office 逆向
+
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
+> **上一部**：[第 3 部 OOXML](part03-ooxml.html) | **下一部**：[第 5 部 PDF](part05-pdf.html)
+
+这一部的三个格式（doc / xls / ppt）共享同一个容器（CFB，[2.2](part02-foundation.html#ch-2-2)），
+但内部结构**互不相同**。共同点是：没有 XML、偏移靠手算、容错全靠自己。
+
+**核心策略**：不在旧格式上做完整编辑，而是**读出来 → 归化成 OOXML → 走同一条引擎**（[4.5](#ch-4-5)）。
+这一步把"支持 3 种格式"降维成"1 套语义 + 3 个 Reader"。
+
+---
+
+<a id="ch-4-1"></a>
+## 4.1 `.doc` 总图
+
+> **前置**：[2.2 OLE2](part02-foundation.html#ch-2-2)
+> **相关**：[4.2 正文](#ch-4-2) · [4.5 归一化](#ch-4-5)
+
+### 问题
+
+`.doc` 的入口只有一个 512 字节的 **FIB**（File Information Block），
+但 FIB 有多个版本（Word 6/95/97/2000/2002/2003），字段位置随版本变化。
+不先读 FIB 就动手，等于闭眼拆弹。
+
+### 三条流
+
+```
+WordDocument   ← FIB 在开头；同时承载正文的"碎片池"
+0Table / 1Table ← 二选一，由 FIB 的 fWhichTblStm 位决定（0 → 0Table，1 → 1Table）
+Data           ← 可选
+```
+
+`fWhichTblStm` 是 FIB base 区的一个 bit。**读错这张表，后面全错**，
+而且症状是"结构对、内容乱"——很容易误判成编码问题。
+
+### FIB 里最该先读的字段
+
+| 字段 | 用途 |
+|---|---|
+| `nFib` | 版本号（0x00C1 = Word 97） |
+| `fWhichTblStm` | 选 0Table 还是 1Table |
+| `fcMin` / `ccpText` | 正文在 `WordDocument` 流的范围 |
+| `fcClx` / `lcbClx` | 表流中 CLX（piece table）的位置 |
+| `fEncrypted` / `fObfuscated` | 是否加密（[2.3](part02-foundation.html#ch-2-3)） |
+
+### 陷阱与验证
+
+| 陷阱 | 症状 | 验证 |
+|---|---|---|
+| 硬编码用 `1Table` | 一半文档内容错乱 | 读 `fWhichTblStm` |
+| FIB 按 Word 2003 结构读 | 老版本字段错位 | 先读 `nFib` 分支 |
+| 忘记 FIB 自身也在 `WordDocument` 里 | 正文偏移整体偏 512+ | 偏移是流内绝对偏移 |
+
+---
+
+<a id="ch-4-2"></a>
+## 4.2 `.doc` 正文
+
+> **前置**：[4.1](#ch-4-1) · [2.5 `fcCompressed`](part02-foundation.html#ch-2-5)
+> **相关**：[3.2 docx 正文](part03-ooxml.html#ch-3-2) · [9.3 双向转换](part09-model.html#ch-9-3)
+
+### 问题
+
+`.doc` 的正文**不是连续存放的**。它被切成若干 piece，每片记录"在流里的位置 + 在逻辑文档中的位置"。
+这套结构叫 **piece table**（物理名 `CLX` → `PlcPcd`）。
+
+### 结构
+
+```
+CLX
+ ├─ Prc[]                     属性修正（可选，跳过）
+ └─ Pcdt
+     ├─ lcb
+     └─ PlcPcd
+         ├─ CPs[]   ← 逻辑字符位置（n+1 个）
+         └─ Pcd[]   ← n 个，每个含 fc（物理偏移）+ fCompressed
+```
+
+关键：**fc 的最低位是标志位**，真正的偏移要 `fc & 0x3FFFFFFF`；
+`fCompressed` 为 1 时该 piece 是 8 位字符、且**字符数 = 字节数/2 里的字节数**（一字一字节），
+为 0 时是 UTF-16LE（一字两字节）。
+
+### 算法
+
+```
+for i in 0..n-1:
+    cpStart, cpEnd = CPs[i], CPs[i+1]
+    charCount = cpEnd - cpStart
+    fc = Pcd[i].fc
+    if fCompressed:
+        bytes = WordDocument[fc/2 : fc/2 + charCount]   ← 注意要除以 2
+        text = cp1252_or_gbk_decode(bytes)
+    else:
+        bytes = WordDocument[fc : fc + charCount*2]
+        text = utf16le_decode(bytes)
+```
+
+`fc/2` 这一步是经典坑：因为 `fc` 以"半字节"为单位记录过偏移，
+8 位 piece 的真实字节偏移是 `fc/2`。漏掉就会读到别处，症状是"每隔一段出现一段不相干的文字"。
+
+### 属性：CHPX / PAPX / STSH
+
+- **CHPX**（字符属性）：`FKP` 页里，按 `fc` 二分查找，拿到 `grpprl`（一串属性操作码）；
+- **PAPX**（段落属性）：同构，多一层 `istd`（样式索引）；
+- **STSH**（样式表）：`std` 数组 + `lpstd`，`basedOn` 形成继承链（同 [3.3](part03-ooxml.html#ch-3-3)）。
+
+属性是**操作码流**（`sprm` + 操作数），不是结构化字段。必须有张操作码表才能解。
+
+### 陷阱与验证
+
+| 陷阱 | 症状 | 验证 |
+|---|---|---|
+| 忘记 `fc & 0x3FFFFFFF` | 偏移巨大，读不到 | 掩码 |
+| 8 位 piece 不除 2 | 文字成段跳错 | `fc/2` |
+| `fCompressed` 当压缩 | 乱码但版式对 | [2.5](part02-foundation.html#ch-2-5) |
+| 按顺序读 piece 而不按 CP | 文字顺序错乱 | 按 CP 升序 |
+
+---
+
+<a id="ch-4-3"></a>
+## 4.3 `.xls`（BIFF8）
+
+> **前置**：[2.2 OLE2](part02-foundation.html#ch-2-2) · [3.6 xlsx 样式](part03-ooxml.html#ch-3-6)
+> **相关**：[4.5 归一化](#ch-4-5) · [12.5 表格交互](part12-edit-product.html#ch-12-5)
+
+### 问题
+
+BIFF8 是**线性记录流**：`Record{id uint16, len uint16, payload}`。
+看起来最简单，实际上有三个"必须先建表再用"的结构。
+
+### 三张表
+
+| 结构 | 作用 | 陷阱 |
+|---|---|---|
+| **SST**（共享字符串表） | 所有字符串集中存，单元格用索引引用 | 有 `CONTINUE` 记录续写，跨记录的字符串**要拼接**，且续写处可能重新写字符宽度标志 |
+| **XF**（扩展格式） | 单元格格式索引 | 索引 0–14 是内置样式，不能覆盖 |
+| **XFExt** | XF 的补充（精确 RGB、渐变等） | 老版本没有，缺了就用调色板 |
+
+### 颜色：调色板 + RGB
+
+```
+BIFF8 颜色 = 调色板索引（0–55）
+  → 默认调色板（56 色）
+  → 可被 PALETTE 记录覆盖
+  → 精确色由 XFExt 里的 RGB 给出（若存在）
+```
+
+**只读索引不读 XFExt，颜色就会"接近但不一致"** —— 用户会说"你导出的红色浅了一点"。
+本仓库对这条有专门处理（`penpilot-xls-xfext-colors`）。
+
+### 公式：缓存值必须留
+
+```go
+type Formula struct {
+    Text   string   // 从 rgce 反编译出的公式
+    Cached Value    // 同记录里的 cached value
+}
+```
+
+和 xlsx 的 `<f>`/`<v>` 同一个道理（[3.6](part03-ooxml.html#ch-3-6)）：
+**不重算时显示缓存值**。反编译公式文本很难，但"保留缓存值 + 原样写回"能保证不破坏文件。
+
+### 绘图：`msoDrawingGroup`
+
+`.xls` 里的图片/形状走 `MS-ODRAW`（OfficeArt），
+被拆成 `MSODRAWINGGROUP` + 若干 `MSODRAWING` 记录，
+每个形状用 `cObj` 里的 `FSPA` 结构定位（单位是 1/65536 pt 之类）。
+
+### 陷阱与验证
+
+| 陷阱 | 症状 | 验证 |
+|---|---|---|
+| SST 的 `CONTINUE` 不拼接 | 长字符串截断 | `xls` 单测 |
+| 只读调色板不读 XFExt | 颜色偏差 | `penpilot-xls-xfext-colors` |
+| 覆盖内置 XF | 整表格式乱 | 索引 0–14 只读 |
+| 公式只写文本不写缓存 | 打开显示 `#VALUE!` | 两者都写 |
+
+---
+
+<a id="ch-4-4"></a>
+## 4.4 `.ppt`
+
+> **前置**：[2.2 OLE2](part02-foundation.html#ch-2-2)
+> **相关**：[3.8 pptx 继承链](part03-ooxml.html#ch-3-8) · [10.12 画布世界](part10-layout.html#ch-10-12)
+
+### 问题
+
+`.ppt` 是**对象图**，不是记录流：持久对象（persist object）之间靠
+`(流内偏移, 实例号)` 互相引用。所以必须先把整个对象表建出来，才能解析任何一个对象。
+
+### 入口链
+
+```
+Current User 流
+ ├─ UserEditAtom（最后编辑位置）
+ │    → lastSlideID、docPersistIdRef …
+ └─ 沿 offsetToPersistDirectory 找到 persist 目录
+      → 每个对象的偏移
+```
+
+`PowerPoint Document` 流里就是这些对象：`Document` → `SlideListWithText` → `Slide` → `Shape`。
+
+### 文本在 atom 里
+
+幻灯片的文字存在 **TextAtom**（`TextCharsAtom` UTF-16 / `TextBytesAtom` 8 位），
+每个文本块前后的 `StyleTextPropAtom` 给出字符/段落属性，按"一段文本 + 一串属性游程"配对。
+
+**配对规则是按字符数累加的**：文本变了但属性游程没变，就会错位。
+所以读的时候要严格按 run 长度切片，不要按段落切。
+
+### 为什么 `.ppt` 的"保存"不实现
+
+- 对象图改写需要重算大量偏移与引用；
+- `Current User` 链有三层，改一处要同步三处；
+- 官方工具对这种文件也常常"另存为"而不是原地改。
+
+本仓库的选择：**只读，另存为 pptx**（`--cmd=export.pptx`），并在文档里说明
+"原文件不会被修改"。这是诚实的工程取舍，不是缺陷。
+
+### 陷阱与验证
+
+| 陷阱 | 症状 | 验证 |
+|---|---|---|
+| 直接顺序解析 | 对象引用全错 | 先建 persist 表 |
+| 文本按段落切 | 样式错位到下一段 | 按 run 长度切 |
+| `TextBytesAtom` 当 UTF-8 | 中文变乱码 | 该 atom 是 CP1252/本地码页 |
+| 承诺"能保存 ppt" | 产物被 PowerPoint 判损坏 | 明确不支持 |
+
+---
+
+<a id="ch-4-5"></a>
+## 4.5 归一化策略
+
+> **前置**：[4.2](#ch-4-2) · [4.3](#ch-4-3) · [4.4](#ch-4-4) · [3.9 写回](part03-ooxml.html#ch-3-9)
+> **相关**：[9.1 语义真源](part09-model.html#ch-9-1) · [0.3 统一抽象](part00-intro.html#ch-0-3)
+
+### 问题
+
+如果为 doc/xls/ppt 各做一套排版引擎，工作量是 3 倍，而且三套引擎会逐渐分叉。
+所以必须**归化**：把旧格式读成 OOXML 模型，然后走同一条路。
+
+### 三条归化路线
+
+| 输入 | 中间形态 | 出口 |
+|---|---|---|
+| `.doc` | docx AST（同 [3.2](part03-ooxml.html#ch-3-2) 的 `Paragraph`/`Run`） | 渲染 / 导出 PDF / 另存 docx |
+| `.xls` | xlsx 模型（工作表 + 稀疏单元格 + 样式索引） | 渲染 / 导出 xlsx |
+| `.ppt` | pptx 模型（slide + spTree + 五层继承） | 渲染 / 导出 pptx |
+
+对应方法就是接口之外的 `ExportDocx` / `ExportXLSX` / `ExportPPTX`
+（它们**故意不在** `document.Office` 上，见 [0.3](part00-intro.html#ch-0-3)）。
+
+### 报损：必须如实
+
+归化一定有损。三条必须**明确告诉用户**：
+
+| 损失 | 例子 |
+|---|---|
+| 结构降级 | `.doc` 的复杂域 → docx 的静态文本 |
+| 公式降级 | `.xls` 公式无法反编译 → 只保留缓存值 |
+| 特性丢失 | `.ppt` 的动画/切换 → pptx 里不写 |
+
+原则：**"我改了 A，但 B 没带过去" 必须写在结果里**，
+而不是静默丢失让用户下次发现。
+
+### 陷阱与验证
+
+| 陷阱 | 症状 | 验证 |
+|---|---|---|
+| 归化时顺手"优化" | 原格式的怪癖被抹平，回写对不上 | 保留原值 |
+| 不报损 | 用户以为 100% 转换 | 输出损失清单 |
+| 三套引擎并行维护 | 修一个 bug 改三处 | 只留一条 |
+
+---
+
+## 本部小结
+
+1. `.doc`：先读 FIB（`nFib` + `fWhichTblStm`），再解 piece table（`fc & mask`、`fc/2`）。
+2. `.xls`：SST（含 `CONTINUE`）、XF/XFExt（调色板 + 精确 RGB）、公式缓存值。
+3. `.ppt`：先建 persist 对象表，文本在 atom 里按 run 切；**不做原地保存，只另存为**。
+4. 归一化是唯一的规模化路径：3 个 Reader → 1 套语义 → N 个出口；损失必须如实报告。
+
+下一部面对最难的单一格式：[第 5 部 PDF](part05-pdf.html)。

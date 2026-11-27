@@ -1,0 +1,201 @@
+---
+title: "第 0 部 导读"
+sub: "0"
+vol: "上卷 · 格式与解析"
+order: 0
+book: true
+date: 2026-11-27
+desc: "为什么手搓内核、三条主线、全书坐标系统与体例。"
+tags: ["Office", "文档引擎"]
+nav_next: "/office-kernel/ch01-format-map.html"
+nav_next_title: "第 1 部 格式全景"
+---
+
+<div class="qr-float">{% include qr.html %}</div>
+
+
+# 第 0 部 导读
+
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})
+> **上一部**：— | **下一部**：[第 1 部 格式全景](ch01-format-map.html)
+
+---
+
+<a id="ch-0-1"></a>
+## 0.1 为什么手搓
+
+> **前置**：无。这是全书的第一句。
+> **相关**：[0.3 统一的文档抽象](#ch-0-3) · [1.4 规范参考地图](ch01-format-map.html#ch-1-4)
+
+### 问题
+
+打开 `/docx` 文件这件事，现成方案一大堆：LibreOffice 无头模式、商业 SDK、Word COM 自动化。
+为什么还要自己写一个内核？
+
+因为那四类方案各自缺一块，而且缺的正好是**产品最需要**的那块：
+
+| 方案 | 缺什么 | 直接后果 |
+|---|---|---|
+| Word COM / Office 互操作 | 必须在装了 Office 的 Windows 上跑 | 服务器、容器、Linux、VS Code 扩展全都用不了 |
+| LibreOffice 无头 | 慢（秒级起进程）、产物与 Word 不一致、无法逐元素读 | 打不开就得等 3 秒；无法做"点一下改一个 run" |
+| 商业 SDK | 贵、黑盒、改不了、依赖运行时 | 遇到一个畸形样本只能等厂商修 |
+| 只看不写（PDF 转图片） | 没有模型 | "能看"永远变不成"能改" |
+
+四个词概括自研的理由：**确定性、可编辑、可裁剪、可回写**。
+
+- **确定性**：同一份文件，任何机器、任何次渲染，坐标必须逐像素一致。否则保真度测试无从谈起（[13.1](part13-methodology.html#ch-13-1)）。
+- **可编辑**：最小编辑单位必须能落在一个 run 上（[12.1](part12-edit-product.html#ch-12-1)）；调一个黑盒库拿不到这个粒度。
+- **可裁剪**：只要 docx 就只编 docx，不要拖着整个排版套件和 300 个字体。
+- **可回写**：读出来的东西必须能写回去，且原厂软件能打开（[12.2](part12-edit-product.html#ch-12-2)）。
+
+### 关键认知："能看"和"能改"是两个量级
+
+这是全书最重要的一句判断：
+
+```
+能看  = L0 认得 + L1 拆开 + L2 读懂 + 排版 + 绘制
+能改  = 能看 + 稳定地址 + 最小编辑单位 + 只改必要 part + 透传未知节点
+```
+
+"能看"的工作量大约占 **60%**，"能改"占另外 **40%**，而且这 40% 里有一半是在处理
+"我凭什么知道该改哪里"（[9.7 选择器与地址](part09-model.html#ch-9-7)）。
+很多人以为把文档渲染出来就接近完工了 —— 其实刚到半山腰。
+
+### 一个反直觉的结论
+
+**读得越"聪明"，写得越难。** 如果读的时候把 `w:sectPr` 归一化成自己的结构、
+把未知的 `w15:*` 节点丢掉，那么这个文档就永远写不回去了。
+所以 [2.4 XML 层](part02-foundation.html#ch-2-4) 的规则是"未知节点原样保留"，
+[9.2 元素模型](part09-model.html#ch-9-2) 的规则是"放不下的东西进 `extension` 旁路"。
+
+---
+
+<a id="ch-0-2"></a>
+## 0.2 三条主线
+
+> **前置**：[0.1 为什么手搓](#ch-0-1)
+> **相关**：[1.1 三种字节形态](ch01-format-map.html#ch-1-1) · [10.1 排版流水线](part10-layout.html#ch-10-1) · [11.1 Display list](part11-render.html#ch-11-1)
+
+### 问题
+
+一个文档引擎看起来无比庞大，其实只有三条数据流：
+
+```
+读：字节 ──L0/L1/L2──▶ 统一中间表示
+排：中间表示 ──排版──▶ 几何（每个盒子的 x/y/w/h、每行的基线）
+写：中间表示 ──L3──▶ 字节     （注意：不是从几何写回！）
+```
+
+第三条最容易搞错。**回写的数据源是中间表示，不是排版结果。**
+排版结果是"这份文档在 96 dpi 下长什么样"，回写要的是"这份文档说了什么"。
+试图从几何反推语义（比如"这个 run 之所以换行所以它有个换行符"）必然出错：
+Word 打开后会重新排一次，你猜的换行就变成了真实的多余段落。
+
+### 三条主线必须共用一套中间表示
+
+否则会出现 N×M 的转换矩阵：N 个读入格式 × M 个输出格式。
+共用一套模型后，矩阵塌缩成：
+
+```
+N 个 Reader  →  [ 统一中间表示 ]  →  M 个 Writer
+                     ↑ ↓
+                  排版引擎
+```
+
+本仓库的实际情况：
+
+| 角色 | 对应 | 说明 |
+|---|---|---|
+| 语义真源 | `docx` 包的 AST（`layout_ast.go`、`ast_bridge.go`） | OOXML 语义最完整，老格式一律向它归化（[4.5](part04-binary-office.html#ch-4-5)） |
+| 前端契约 | `celement`（Canvas Editor JSON） | 浏览器编辑器要的扁平结构；`CeNum` 容忍小数（[9.4](part09-model.html#ch-9-4)） |
+| 绘制中间层 | `display` 的 display list | 与设备无关的绘制指令（[11.1](part11-render.html#ch-11-1)） |
+| 输出设备 | `device_*` / `pdf` writer / SVG / 位图 / HTML | 一个抽象、多个后端（[11.4](part11-render.html#ch-11-4)） |
+
+### 一个具体例子：为什么"导出 PDF"和"导出 HTML"不是两条代码
+
+两者都走 **模型 → 排版 → display list → 设备**。
+差别只在最后一步：PDF 设备把路径写成 PDF 内容流，SVG 设备把路径写成 `<path d="...">`。
+如果哪天你发现自己为某个输出格式单独写了一套排版逻辑，**那是架构在报警**。
+
+---
+
+<a id="ch-0-3"></a>
+## 0.3 统一的文档抽象
+
+> **前置**：[0.2 三条主线](#ch-0-2)
+> **相关**：[1.2 四种世界](ch01-format-map.html#ch-1-2) · [12.8 能力门禁](part12-edit-product.html#ch-12-8) · [1.5 身份证表](ch01-format-map.html#ch-1-5)
+
+### 问题
+
+上层（CLI、Electron、VS Code 扩展）不应该知道"这是 docx 还是 mobi"。
+于是需要一个最小接口，让所有格式都长得一样。
+
+### 数据结构
+
+```go
+type Office interface {
+    GetText(opts ...TextOption) (string, error)
+    GetImages() ([]Image, error)
+    GetFonts() ([]Font, error)
+    GetParagraphs() ([]Paragraph, error)
+    GetExt() string
+    GetMime() string
+    IsEncrypted() bool
+    Render(opts ...RenderOption) error      // WithFormat / WithAllInOne
+    ExportPDF(w io.Writer) error
+    ExportHTML(dir string, opts ...HTMLOption) error // WithHTMLCode / WithHTMLMode
+    GetHandlers() []string
+}
+```
+
+六个能力，三种"轴"：
+
+| 能力组 | 方法 | 谁需要 |
+|---|---|---|
+| 元信息 | `GetExt` `GetMime` `IsEncrypted` `GetHandlers` | 打开前的决策（能否解、用什么引擎） |
+| 文本/结构 | `GetText` `GetParagraphs` `GetImages` `GetFonts` | 搜索、摘要、RAG、字体替换 |
+| 渲染/导出 | `Render` `ExportPDF` `ExportHTML` | 看 |
+
+### 三个"故意不在接口上"的能力
+
+1. **`ExportDocx`**。它是"老格式向 OOXML 归化"的内部动作（[4.5](part04-binary-office.html#ch-4-5)），
+   不是所有格式都该有。放在接口上会诱导实现者用"先转 docx 再渲染"的歪路。
+2. **写回（`Save`）**。写回是**格式专属**的：docx 有 part 级透传（[12.2](part12-edit-product.html#ch-12-2)），
+   PDF 只能增量追加（[5.1](part05-pdf.html#ch-5-1)），ppt 干脆不支持（[4.4](part04-binary-office.html#ch-4-4)）。
+   硬塞进一个签名只会得到一堆 `ErrNotSupported`。
+3. **`RenderPage(n)`**。表面看很自然，实际上"第 n 页"在 flow 世界里是排版的产物，
+   在 fixed 世界里是文件的事实，两者语义不同（[1.2](ch01-format-map.html#ch-1-2)）。
+   用 `Render(WithPages(...))` 比开两个方法诚实。
+
+### 为什么 CBZ / PDG 不在这个接口的"完整实现"里
+
+它们**没有文本层**。`GetText()` 返回空、`GetParagraphs()` 返回空，这不算错误，
+但会让调用方产生"这本书是空的"的错觉。
+
+本仓库的做法是在能力矩阵里如实标注（[1.5](ch01-format-map.html#ch-1-5)），
+并让前端按 `capability.Entry` 决定显示什么按钮 ——
+**而不是**让接口返回假数据。
+
+> ⚠ 这里有个真实的翻车点：判断"能不能打开"必须用 `Openable()` 而不是 `Integrated()`
+> （见 [12.8](part12-edit-product.html#ch-12-8)）。用错会导致 markdown / html / text
+> 这些明明能打开的格式被判成"不支持"，界面上直接不给打开按钮。
+
+### 陷阱与验证
+
+| 陷阱 | 症状 | 验证 |
+|---|---|---|
+| 接口越加越大 | 每加一个格式就改接口，所有实现跟着改 | 检查接口方法数；超过 12 个就该拆（读写分离） |
+| `GetText` 返回 HTML 片段 | 搜索命中一堆 `<span>` | `docx/get_text_numbering_test.go` |
+| 空文本被当成错误 | 图片书报"解析失败" | CBZ/PDG 的 `GetText` 应返回空 + nil |
+| 用 `Integrated()` 判可打开 | markdown 不给打开按钮 | `capability` 的 `Openable()` 单测 |
+
+---
+
+## 本部小结
+
+- 自研的四个理由：确定性、可编辑、可裁剪、可回写。
+- "能看"与"能改"是两个量级；后者一半工作量在"凭什么知道改哪里"。
+- 三条主线（读/排/写）必须共用一套中间表示；**回写不从几何反推**。
+- 统一抽象要小而诚实：宁可在能力矩阵里标注"没有文本层"，也不要返回假数据。
+
+下一部开始画地图：[第 1 部 格式全景](ch01-format-map.html)。

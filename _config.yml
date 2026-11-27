@@ -1,0 +1,52 @@
+# ---------- 基本信息 ----------
+title: 手搓 Office 内核
+tagline: 从字节到像素 · 用 Go 实现一个能打开、能排版、能编辑、能回写的文档引擎
+description: 一本逆向工程 + 引擎构造手记：容器、OOXML、PDF、电子书、排版、渲染与回写，每个结论背后都有代码、测试或一次真实的“打不开”事故。
+author: 黄熙媛
+lang: zh-CN
+timezone: Asia/Shanghai
+
+# ---------- 地址 ----------
+# 仓库：jilieryuyi/penpilot，属于项目站点
+# 访问地址：https://jilieryuyi.github.io/penpilot/
+url: "https://jilieryuyi.github.io"
+baseurl: "/penpilot"
+
+# ---------- 构建设置 ----------
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+encoding: utf-8
+future: true
+
+plugins:
+  - jekyll-sitemap
+  - jekyll-feed
+
+feed:
+  path: feed.xml
+
+# ---------- 页面默认值 ----------
+defaults:
+  - scope:
+      path: "office-kernel"
+    values:
+      layout: chapter
+
+# ---------- 排除不参与构建的内容 ----------
+exclude:
+  - .git
+  - .github
+  - _site
+  - .jekyll-cache
+  - node_modules
+  - vendor
+  - Gemfile
+  - Gemfile.lock
+  - "*.zip"
+
+# ---------- 输出 ----------
+keep_files:
+  - .git
