@@ -57,7 +57,7 @@ graph LR
   S -->|Layout| L[排版层<br/>派生物]
   S -->|Writer| F2[回写产物]
   L -.->|绝不反向| S
-  style L fill:#eee,stroke:#999,stroke-dasharray: 5 5
+  style L fill:#f3f3f3,stroke:#999
 ```
 
 **虚线那一条是整个架构最重要的一条规则**：排版结果**绝不反推语义**。

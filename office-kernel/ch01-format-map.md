@@ -137,38 +137,15 @@ docx = 容器（ZIP）+ XML + 图片二进制
 ## 2.3 家族树与亲缘关系 {#ch-2-3}
 
 ```mermaid
-graph TD
+graph LR
   A[字节] --> B{最外层形态}
-  B -->|ZIP| C[OCF / OPC 包族]
-  B -->|CFB| D[OLE2 族]
-  B -->|PalmDB| E[Kindle 族]
-  B -->|ITSF / ITOLITLS| F[Windows 帮助与 Reader]
-  B -->|IFF FORM| G[DjVu]
-  B -->|记录流| H[BIFF / Escher / EMF / WMF]
-  B -->|文本| I[XML / HTML / MD / CSV / RTF]
-
-  C --> C1[docx / xlsx / pptx]
-  C --> C2[epub]
-  C --> C3[odt / ott]
-  C --> C4[cbz]
-  C --> C5[pdg 的 ZIP 形态]
-
-  D --> D1[doc / dot]
-  D --> D2[xls]
-  D --> D3[ppt]
-  D --> D4[加密的 OOXML]
-
-  E --> E1[mobi / azw / prc]
-  E --> E2[azw3 / KF8]
-
-  F --> F1[chm / chw]
-  F --> F2[lit]
-
-  I --> I1[fb2]
-  I --> I2[html]
-  I --> I3[markdown]
-  I --> I4[csv]
-  I --> I5[text]
+  B -->|ZIP| C["OCF / OPC 包族<br/>docx · xlsx · pptx · epub<br/>odt · ott · cbz · pdg"]
+  B -->|CFB| D["OLE2 族<br/>doc · dot · xls · ppt<br/>加密的 OOXML"]
+  B -->|PalmDB| E["Kindle 族<br/>mobi · azw · prc · azw3 / KF8"]
+  B -->|ITSF / ITOLITLS| F["Windows 帮助与 Reader<br/>chm · chw · lit"]
+  B -->|IFF FORM| G["DjVu"]
+  B -->|记录流| H["BIFF / Escher / EMF / WMF"]
+  B -->|文本| I["XML · HTML · Markdown<br/>CSV · RTF · fb2"]
 ```
 
 ### 三组必须背下来的亲缘关系

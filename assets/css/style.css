@@ -261,3 +261,14 @@ a:hover { text-decoration: underline; }
   .book-head h1 { font-size: 24px; }
   .cards { grid-template-columns: 1fr; }
 }
+
+/* mermaid 图表（由 _includes/mermaid.html 按需渲染） */
+.mermaid-box {
+  margin: 24px 0; padding: 18px 12px; overflow-x: auto; text-align: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.mermaid-box[data-pending] { display: none; }
+.mermaid-box svg { max-width: 100%; height: auto; }
+
+pre.mermaid-fallback { border-style: dashed; }
+.mermaid-tip { font-size: 12px; color: var(--ink-soft); text-align: center; }
