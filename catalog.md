@@ -11,7 +11,7 @@ permalink: /catalog.html
 # 章节表
 
 {%- assign books = site.pages | where_exp: "p", "p.book" | sort: "order" %}
-全部 {{ books.size }} 篇，按章次排列；每篇开头有「前置」、结尾有「相关」。
+共 {{ books.size }} 篇，按章次排列。每章开篇给出「前置」「相关」两条交叉引用——前者是读懂本节的前置依赖，后者是同一条机制在别处的出现位置，用于按依赖跳读而非按页码顺序读。
 
 <table>
   <thead>
@@ -29,7 +29,7 @@ permalink: /catalog.html
   </tbody>
 </table>
 
-## 另外两份文档
+## 另外两份伴读文档
 
 - [怎么读这本书]({{ '/office-kernel/README.html' | relative_url }})：阅读路线、全书链接地图、三根轴
 - [总大纲]({{ '/office-kernel/OUTLINE.html' | relative_url }})：写作顺序与规模

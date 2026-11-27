@@ -20,8 +20,8 @@ nav_next_title: "第十四章 方法论"
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第十二章 渲染后端](part11-render.html) | **下一章**：[第十四章 方法论](part13-methodology.html)
 
-前十一章解决"看"，这一章解决"改"和"交付"。
-这一章的核心命题是：**编辑的最小单位是 run，不是字符；保存的真源是语义，不是画面。**
+前面的章节解决「看」（解析 → 模型 → 排版 → 渲染），本章解决「改」与「交付」。
+两条命题贯穿全章：**编辑的最小单元是 run，不是字符**（格式挂在 run 上，拆 run 才拆得动格式）；**保存的真源是语义，不是画面**（画面是派生结果，回写必须回到语义层）。
 
 > 🧠 **先给个直觉**：光标位置是 [GPS 坐标](mental-models.html#mm-6)，而"第 3 段第 5 个字"是**门牌号**。
 > 重排之后门牌号全变，GPS 坐标却还在。编辑器里绝大多数"点错了"、
@@ -30,7 +30,6 @@ nav_next_title: "第十四章 方法论"
 
 ---
 
-<a id="ch-12-1"></a>
 ## 13.1 编辑模型 {#ch-13-1}
 
 > **前置**：[10.2 Element](part09-model.html#ch-10-2) · [10.7 索引空间](part09-model.html#ch-10-7)
@@ -95,7 +94,6 @@ type Revision struct {
 
 ---
 
-<a id="ch-12-2"></a>
 ## 13.2 回写 OOXML {#ch-13-2}
 
 > **前置**：[4.9 回写](part03-ooxml.html#ch-4-9) · [10.3 幂等](part09-model.html#ch-10-3)
@@ -153,7 +151,6 @@ type Revision struct {
 
 ---
 
-<a id="ch-12-3"></a>
 ## 13.3 浏览器端编辑器内核 {#ch-13-3}
 
 > **前置**：[12.7 Canvas 后端](part11-render.html#ch-12-7) · [9.3 Markdown](part08-lightweight-text.html#ch-9-3)
@@ -205,7 +202,6 @@ IME 组合期间（`compositionstart` 到 `compositionend`）**不要提交编�
 
 ---
 
-<a id="ch-12-4"></a>
 ## 13.4 命中测试与选区 {#ch-13-4}
 
 > **前置**：[10.7 索引空间](part09-model.html#ch-10-7) · [12.7 Canvas](part11-render.html#ch-12-7)
@@ -341,7 +337,6 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 
 ---
 
-<a id="ch-12-5"></a>
 ## 13.5 表格交互 {#ch-13-5}
 
 > **前置**：[11.6 表格布局](part10-layout.html#ch-11-6) · [13.4](#ch-13-4)
@@ -403,7 +398,6 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 
 ---
 
-<a id="ch-12-6"></a>
 ## 13.6 保存链路 {#ch-13-6}
 
 > **前置**：[10.1 真源](part09-model.html#ch-10-1) · [13.2 回写](#ch-13-2)
@@ -455,7 +449,6 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 
 ---
 
-<a id="ch-12-7"></a>
 ## 13.7 协作 {#ch-13-7}
 
 > **前置**：[13.1 编辑模型](#ch-13-1) · [13.6 保存链路](#ch-13-6)
@@ -512,7 +505,6 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 
 ---
 
-<a id="ch-12-8"></a>
 ## 13.8 能力矩阵与门禁 {#ch-13-8}
 
 > **前置**：[1.3 统一抽象](part00-intro.html#ch-1-3) · [2.6 嗅探](ch01-format-map.html#ch-2-6)
@@ -575,7 +567,6 @@ xlsx 能编辑单元格但**不能编辑对象**（图表/形状只能移动或�
 
 ---
 
-<a id="ch-12-9"></a>
 ## 13.9 Electron 与 VS Code 集成 {#ch-13-9}
 
 > **前置**：[12.7 Canvas](part11-render.html#ch-12-7) · [13.6 保存](#ch-13-6)
@@ -623,7 +614,6 @@ xlsx 能编辑单元格但**不能编辑对象**（图表/形状只能移动或�
 
 ---
 
-<a id="ch-12-10"></a>
 ## 13.10 构建与发布 {#ch-13-10}
 
 > **前置**：[13.9](#ch-13-9)

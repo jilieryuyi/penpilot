@@ -20,9 +20,9 @@ nav_next_title: "第四章 OOXML 家族"
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第二章 格式全景](ch01-format-map.html) | **下一章**：[第四章 OOXML](part03-ooxml.html)
 
-这一章不针对任何单一格式，但**后面每一族解析都要用到**。
-核心认知：**七个格式的 L1 建在同一层上** —— docx/xlsx/pptx/epub/odt/cbz/pdg 全是 ZIP。
-所以 ZIP 没搞干净，七个格式一起废。
+本章不针对任何单一格式，但**后面每一族解析都要用到**。
+核心认知：**七个格式的 L1 建在同一层上** —— docx / xlsx / pptx / epub / odt / cbz / pdg 共用 ZIP + OPC 这一层容器。
+容器层没拆干净，这七个格式会一起失效：症状是「打不开」，真因却常常在容器（中央目录、关系表、Content_Types），不在语义。
 
 > 🧠 **开篇先建两个直觉**：[模型 1：集装箱码头](mental-models.html#mm-1)（容器与内容的关系）
 > 与 [模型 3：三层档案](mental-models.html#mm-3)（为什么容器/压缩/XML 是三层而不是一层）。
@@ -30,7 +30,6 @@ nav_next_title: "第四章 OOXML 家族"
 
 ---
 
-<a id="ch-2-1"></a>
 ## 3.1 ZIP 与 OPC 包 {#ch-3-1}
 
 > **前置**：[2.1 三种字节形态](ch01-format-map.html#ch-2-1) · [2.3 家族树](ch01-format-map.html#ch-2-3)
@@ -109,7 +108,6 @@ type Relationship struct{ ID, Type, Target string; External bool }
 
 ---
 
-<a id="ch-2-2"></a>
 ## 3.2 OLE2 / CFB {#ch-3-2}
 
 > **前置**：[3.1 ZIP 与 OPC](#ch-3-1)
@@ -229,7 +227,6 @@ const maxSectorBatch = int64(128)
 
 ---
 
-<a id="ch-2-3"></a>
 ## 3.3 文档加密 {#ch-3-3}
 
 > **前置**：[3.1](#ch-3-1) · [3.2](#ch-3-2)
@@ -276,7 +273,6 @@ PDF 的权限位（`/P`）是 32 位整数，第 3 位管打印、第 4 位管�
 
 ---
 
-<a id="ch-2-4"></a>
 ## 3.4 XML 层为什么不用 `encoding/xml` {#ch-3-4}
 
 > **前置**：[3.1](#ch-3-1)
@@ -347,7 +343,6 @@ type Node struct {
 
 ---
 
-<a id="ch-2-5"></a>
 ## 3.5 压缩与编码算法 {#ch-3-5}
 
 > **前置**：无（可与本节并列阅读）
@@ -398,7 +393,6 @@ PDF 侧还要认：`FlateDecode` `LZWDecode` `ASCII85Decode` `ASCIIHexDecode` `R
 
 ---
 
-<a id="ch-2-6"></a>
 ## 3.6 单位、度量与字体容器 {#ch-3-6}
 
 > **前置**：无

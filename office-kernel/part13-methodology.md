@@ -20,13 +20,11 @@ nav_next_title: "第十五章 确定性内核 × 概率性模型"
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第十三章 编辑与产品化](part12-edit-product.html) | **下一章**：[附录](appendix.html)
 
-前面十二章讲"怎么实现"，这一章讲"**怎么知道实现对了**"。
-对 Office 内核来说，这一章的重要性不低于任何一部分 ——
-因为这里几乎没有"看代码就能判断对错"的时刻。
+前面的章节讲「怎么实现」，本章讲「**怎么证明实现是对的**」。
+对文档内核而言，这一章的分量不低于任何一章：排版与回写这类问题上，几乎没有「读代码就能判定对错」的时刻——只能把主观判断换成可回归的量：断言、探针（probe）、基准（benchmark）。
 
 ---
 
-<a id="ch-13-1"></a>
 ## 14.1 保真度测试 {#ch-14-1}
 
 > **前置**：[10.3 三个层级](part09-model.html#ch-10-3) · [11.3 断行](part10-layout.html#ch-11-3)
@@ -91,7 +89,6 @@ abs(got - want) <= 0.01   // pt
 
 ---
 
-<a id="ch-13-2"></a>
 ## 14.2 探针文化 {#ch-14-2}
 
 > **前置**：[12.7 前端交互](part11-render.html#ch-12-7) · [13.4 命中测试](part12-edit-product.html#ch-13-4)
@@ -190,7 +187,6 @@ function start() {
 
 ---
 
-<a id="ch-13-3"></a>
 ## 14.3 基准与回归 {#ch-14-3}
 
 > **前置**：[11.13 性能](part10-layout.html#ch-11-13)
@@ -240,7 +236,6 @@ function start() {
 
 ---
 
-<a id="ch-13-4"></a>
 ## 14.4 踩坑总表（索引） {#ch-14-4}
 
 > **前置**：全书各章
@@ -281,7 +276,6 @@ function start() {
 
 ---
 
-<a id="ch-13-5"></a>
 ## 14.5 工程深水区：零拷贝、对象池与缓存预算 {#ch-14-5}
 
 > **前置**：[3.1 ZIP/OPC](part02-foundation.html#ch-3-1) · [11.11 缓存失效](part10-layout.html#ch-11-11) · [11.x 光栅](part11-render.html#ch-12-1)
@@ -564,7 +558,6 @@ function canShare() {
 
 ---
 
-<a id="ch-13-6"></a>
 ## 14.6 工程深水区：多端宿主隔离 {#ch-14-6}
 
 > **前置**：[13.9 Electron/VSCode 宿主](part12-edit-product.html#ch-13-9) · [13.10 构建分层](part12-edit-product.html#ch-13-10)

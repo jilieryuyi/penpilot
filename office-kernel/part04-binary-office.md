@@ -23,8 +23,8 @@ nav_next_title: "第六章 PDF 解析"
 这一章的三个格式（doc / xls / ppt）共享同一个容器（CFB，[3.2](part02-foundation.html#ch-3-2)），
 但内部结构**互不相同**。共同点是：没有 XML、偏移靠手算、容错全靠自己。
 
-**核心策略**：不在旧格式上做完整编辑，而是**读出来 → 归化成 OOXML → 走同一条引擎**（[5.5](#ch-5-5)）。
-这一步把"支持 3 种格式"降维成"1 套语义 + 3 个 Reader"。
+**核心策略**：不在旧格式上做原生编辑，而是**读出 → 归一化为 OOXML → 复用同一套引擎**（[5.5](#ch-5-5)，即格式归一化 / format normalization）。
+这一步把「支持 3 种格式」降维成「1 套语义 + 3 个 Reader」——代价是有损，但损失可度量、可如实上报。
 
 > 🧠 **开篇先建一个直觉**：[模型 1：集装箱码头](mental-models.html#mm-1)。
 > 这里的箱子（CFB）没有目录树索引，只有一个**链表**（FAT）；
@@ -33,7 +33,6 @@ nav_next_title: "第六章 PDF 解析"
 
 ---
 
-<a id="ch-4-1"></a>
 ## 5.1 `.doc` 总图 {#ch-5-1}
 
 > **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2)
@@ -76,7 +75,6 @@ Data           ← 可选
 
 ---
 
-<a id="ch-4-2"></a>
 ## 5.2 `.doc` 正文 {#ch-5-2}
 
 > **前置**：[5.1](#ch-5-1) · [3.5 `fcCompressed`](part02-foundation.html#ch-3-5)
@@ -189,7 +187,6 @@ func (ss *docStylesheet) resolvePara(stds []stdRec, istd int, seen map[int]bool)
 
 ---
 
-<a id="ch-4-3"></a>
 ## 5.3 `.xls`（BIFF8） {#ch-5-3}
 
 > **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2) · [4.6 xlsx 样式](part03-ooxml.html#ch-4-6)
@@ -249,7 +246,6 @@ type Formula struct {
 
 ---
 
-<a id="ch-4-4"></a>
 ## 5.4 `.ppt` {#ch-5-4}
 
 > **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2)
@@ -300,7 +296,6 @@ Current User 流
 
 ---
 
-<a id="ch-4-5"></a>
 ## 5.5 归一化策略 {#ch-5-5}
 
 > **前置**：[5.2](#ch-5-2) · [5.3](#ch-5-3) · [5.4](#ch-5-4) · [4.9 写回](part03-ooxml.html#ch-4-9)

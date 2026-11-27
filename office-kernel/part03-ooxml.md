@@ -20,18 +20,16 @@ nav_next_title: "第五章 二进制 Office"
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第三章 通用地基](part02-foundation.html) | **下一章**：[第五章 二进制 Office](part04-binary-office.html)
 
-OOXML 是本书的**语义真源**：老格式一律向它归化（[5.5](part04-binary-office.html#ch-5-5)），
-前端编辑器也以它的模型为基准（[10.1](part09-model.html#ch-10-1)）。
-所以这一章是全书的重量级。
+OOXML 是本书的**语义真源（single source of truth）**：老格式一律向它归一化（[5.5](part04-binary-office.html#ch-5-5)），前端编辑器的模型也以它为基准（[10.1](part09-model.html#ch-10-1)）。
+因此本章是全书重量级的一章——它同时决定「能不能读懂」与「能不能写回」，而这两件事的失败率都集中在这一族。
 
 > 🧠 **先给个直觉**：把 OOXML 包想成[集装箱码头](mental-models.html#mm-1)——
 > 索引牌（`[Content_Types].xml`）写着"哪种货该进哪个仓"，
 > 调度单（`_rels`）写着"这批货要送到哪个仓"。两者是**两份不同的账**，
-> 下文 3.9 与事故 4（[幽灵图片](postmortems.html#pm-4)）说的全部是"两份账忘了对"。
+> 下文 4.9 与事故 4（[幽灵图片](postmortems.html#pm-4)）说的全部是"两份账忘了对"。
 
 ---
 
-<a id="ch-3-1"></a>
 ## 4.1 OOXML 包解析最小闭环 {#ch-4-1}
 
 > **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1)
@@ -138,7 +136,6 @@ relationships、officeDocument、chart、comments、image、spreadsheetml/main�
 
 ---
 
-<a id="ch-3-2"></a>
 ## 4.2 docx：正文流 {#ch-4-2}
 
 > **前置**：[4.1](#ch-4-1) · [3.4 XML 层](part02-foundation.html#ch-3-4)
@@ -248,7 +245,6 @@ const xmlParaChildBatch = 64
 
 ---
 
-<a id="ch-3-3"></a>
 ## 4.3 docx：四张表 {#ch-4-3}
 
 > **前置**：[4.2](#ch-4-2)
@@ -312,7 +308,6 @@ numbering.xml
 
 ---
 
-<a id="ch-3-4"></a>
 ## 4.4 docx：块级对象 {#ch-4-4}
 
 > **前置**：[4.2](#ch-4-2)
@@ -361,7 +356,6 @@ w:drawing
 
 ---
 
-<a id="ch-3-5"></a>
 ## 4.5 xlsx：三张核心 part {#ch-4-5}
 
 > **前置**：[4.1](#ch-4-1)
@@ -409,7 +403,6 @@ w:drawing
 
 ---
 
-<a id="ch-3-6"></a>
 ## 4.6 xlsx：样式与公式 {#ch-4-6}
 
 > **前置**：[4.5](#ch-4-5)
@@ -498,7 +491,6 @@ Excel 会认为这个组不一致，重算时整组报错。
 
 ---
 
-<a id="ch-3-7"></a>
 ## 4.7 xlsx：绘图与图表 part {#ch-4-7}
 
 > **前置**：[4.5](#ch-4-5)
@@ -536,7 +528,6 @@ Excel 里的"图片"有**三套历史机制**并存，同版本文件里可能�
 
 ---
 
-<a id="ch-3-8"></a>
 ## 4.8 pptx：继承链 {#ch-4-8}
 
 > **前置**：[4.1](#ch-4-1)
@@ -589,7 +580,6 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 
 ---
 
-<a id="ch-3-9"></a>
 ## 4.9 OOXML 的关系网与写回 {#ch-4-9}
 
 > **前置**：[4.1](#ch-4-1) · [3.4 XML 层](part02-foundation.html#ch-3-4)
