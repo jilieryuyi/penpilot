@@ -2,14 +2,68 @@
   var pane = document.getElementById('pane');
   if (!pane) return;
 
-  function markActive(path) {
+  var tree = document.getElementById('tree');
+  var searchEl = document.getElementById('treeSearch');
+  var clearEl = document.getElementById('treeSearchClear');
+
+  /* ---------- 目录高亮与二级目录展开 ---------- */
+  function normHash(hash) {
+    if (!hash) return '';
+    try { return decodeURIComponent(hash); } catch (e) { return hash; }
+  }
+
+  function markActive(path, hash) {
+    var h = normHash(hash);
     var isRoot = !path || /\/$/.test(path);
-    [].forEach.call(document.querySelectorAll('.tree a'), function (a) {
+    [].forEach.call(document.querySelectorAll('.tree .tree-item'), function (a) {
       var hit = isRoot ? /\/$/.test(a.pathname) : a.pathname === path;
       a.classList.toggle('active', hit);
+      if (hit) openNode(a.closest('.tree-node'), true);
+    });
+    [].forEach.call(document.querySelectorAll('.tree .tree-subitem'), function (a) {
+      var hit = !!h && a.dataset.section === path + h;
+      a.classList.toggle('active', hit);
+      if (hit) openNode(a.closest('.tree-node'), true);
     });
   }
 
+  function openNode(node, exclusive) {
+    if (!node) return;
+    if (exclusive) {
+      [].forEach.call(tree.querySelectorAll('.tree-node.open'), function (n) {
+        if (n !== node) n.classList.remove('open');
+      });
+    }
+    node.classList.add('open');
+    var caret = node.querySelector('.tree-caret');
+    if (caret) caret.setAttribute('aria-expanded', 'true');
+  }
+
+  [].forEach.call(tree.querySelectorAll('.tree-node'), function (node) {
+    var caret = node.querySelector('.tree-caret');
+    if (!caret) return;
+    caret.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var open = node.classList.toggle('open');
+      caret.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  /* ---------- 页内锚点 ---------- */
+  function scrollToHash(hash) {
+    if (!hash) { window.scrollTo(0, 0); return; }
+    var id = decodeURIComponent(hash.slice(1));
+    var el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ block: 'start' });
+      window.scrollBy(0, -12);
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  /* ---------- 就地换页 ---------- */
   function bindNav() {
     [].forEach.call(pane.querySelectorAll('.chap-nav a'), function (a) {
       if (a.dataset.bound) return;
@@ -23,7 +77,18 @@
   }
 
   function swap(url, push) {
-    return fetch(url, { cache: 'force-cache' })
+    var target = new URL(url, location.href);
+    if (searchEl && searchEl.value) {   /* 点走之后清掉筛选，避免目标节点还带着隐藏状态 */
+      searchEl.value = '';
+      restoreOpenState();
+    }
+    if (target.pathname === location.pathname && target.hash) {
+      scrollToHash(target.hash);
+      markActive(target.pathname, target.hash);
+      if (push) history.pushState({ url: target.href }, '', target.href);
+      return Promise.resolve();
+    }
+    return fetch(target.pathname + target.search, { cache: 'force-cache' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.text();
@@ -34,9 +99,9 @@
         if (!next) throw new Error('pane not found');
         pane.innerHTML = next.innerHTML;
         document.title = doc.title;
-        if (push) history.pushState({ url: url }, '', url);
-        markActive(new URL(url, location.href).pathname);
-        window.scrollTo(0, 0);
+        if (push) history.pushState({ url: target.href }, '', target.href);
+        markActive(target.pathname, target.hash);
+        scrollToHash(target.hash);
         bindNav();
       })
       .catch(function () {
@@ -44,7 +109,7 @@
       });
   }
 
-  [].forEach.call(document.querySelectorAll('.tree a'), function (a) {
+  [].forEach.call(tree.querySelectorAll('a'), function (a) {
     a.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
       e.preventDefault();
@@ -53,9 +118,97 @@
   });
 
   window.addEventListener('popstate', function () {
-    swap(location.pathname + location.search, false);
+    swap(location.pathname + location.search + location.hash, false);
   });
 
+  /* ---------- 目录快捷搜索 ---------- */
+  function restoreOpenState() {
+    [].forEach.call(tree.querySelectorAll('.tree-node'), function (n) {
+      n.classList.remove('hide', 'search-hit');
+      [].forEach.call(n.querySelectorAll('.tree-subitem'), function (s) {
+        s.classList.remove('hide', 'search-hit');
+      });
+    });
+    [].forEach.call(tree.querySelectorAll('.tree-group'), function (g) {
+      g.classList.remove('hide');
+    });
+    [].forEach.call(tree.querySelectorAll('.tree-link'), function (a) {
+      a.classList.remove('hide');
+    });
+    markActive(location.pathname, location.hash);
+  }
+
+  function applyFilter(q) {
+    q = (q || '').trim().toLowerCase();
+    if (!q) { restoreOpenState(); return; }
+    var KEEP = { '总览': 1, '章节表': 1, '关于': 1 };
+
+    [].forEach.call(tree.querySelectorAll('.tree-node'), function (node) {
+      var item = node.querySelector('.tree-item');
+      var chapHit = item.textContent.toLowerCase().indexOf(q) >= 0;
+      var subHit = 0;
+      [].forEach.call(node.querySelectorAll('.tree-subitem'), function (s) {
+        var hit = s.textContent.toLowerCase().indexOf(q) >= 0;
+        s.classList.toggle('hide', !(hit || chapHit));
+        s.classList.toggle('search-hit', hit);
+        if (hit) subHit++;
+      });
+      var visible = chapHit || subHit > 0;
+      node.classList.toggle('hide', !visible);
+      node.classList.toggle('search-hit', chapHit);
+      if (visible) {
+        node.classList.add('open');
+        var caret = node.querySelector('.tree-caret');
+        if (caret) caret.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    [].forEach.call(tree.querySelectorAll('.tree-group'), function (g) {
+      var any = g.querySelector('.tree-node:not(.hide)');
+      g.classList.toggle('hide', !any);
+      if (any) g.setAttribute('open', '');
+    });
+
+    [].forEach.call(tree.querySelectorAll('.tree-link'), function (a) {
+      var t = a.textContent.trim();
+      var hit = KEEP[t] ? false : (t.toLowerCase().indexOf(q) >= 0);
+      a.classList.toggle('hide', !hit);
+    });
+  }
+
+  if (searchEl) {
+    var timer = null;
+    searchEl.addEventListener('input', function () {
+      clearTimeout(timer);
+      var v = searchEl.value;
+      timer = setTimeout(function () { applyFilter(v); }, 60);
+    });
+    searchEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        searchEl.value = '';
+        applyFilter('');
+      }
+      if (e.key === 'Enter') {
+        var first = tree.querySelector('.tree-node.search-hit .tree-item, .tree-subitem.search-hit');
+        if (first) { e.preventDefault(); swap(first.href, true); }
+      }
+    });
+    if (clearEl) {
+      clearEl.addEventListener('click', function () {
+        searchEl.value = '';
+        applyFilter('');
+        searchEl.focus();
+      });
+    }
+  }
+
   bindNav();
-  markActive(location.pathname);
+  markActive(location.pathname, location.hash);
+  if (location.hash) {
+    /* 浏览器自带的锚点定位在长页面里偶尔会落到空白处，这里再按 id 精确对齐一次 */
+    setTimeout(function () {
+      scrollToHash(location.hash);
+      markActive(location.pathname, location.hash);
+    }, 80);
+  }
 })();

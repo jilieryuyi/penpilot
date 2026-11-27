@@ -1,7 +1,11 @@
 {%- assign books = site.pages | where_exp: "p", "p.book" | sort: "order" -%}
 {%- assign vols = books | group_by: "vol" -%}
 <aside class="sidebar">
-  <nav class="tree">
+  <div class="tree-search">
+    <input type="search" id="treeSearch" placeholder="搜索章节 / 小节（如 3.1）" autocomplete="off" spellcheck="false" aria-label="搜索目录">
+    <button type="button" class="tree-search-clear" id="treeSearchClear" aria-label="清空">×</button>
+  </div>
+  <nav class="tree" id="tree">
     <a class="tree-link{% if page.url == '/' %} active{% endif %}" href="{{ '/' | relative_url }}">总览</a>
 
     {%- for v in vols %}
@@ -9,9 +13,23 @@
       <summary>{{ v.name }}</summary>
       <ul>
         {%- for b in v.items %}
-        <li>
-          <a href="{{ b.url | relative_url }}" data-section="{{ b.url }}"
-             class="tree-item{% if page.url == b.url %} active{% endif %}">{{ b.title }}</a>
+        {%- assign tocpage = site.data.toc.pages | where: "url", b.url | first -%}
+        <li class="tree-node{% if page.url == b.url %} open active{% endif %}" data-url="{{ b.url }}">
+          <div class="tree-row">
+            <a href="{{ b.url | relative_url }}" data-section="{{ b.url }}"
+               class="tree-item{% if page.url == b.url %} active{% endif %}">{{ b.title }}</a>
+            {%- if tocpage and tocpage.sections.size > 0 %}
+            <button type="button" class="tree-caret" aria-label="展开小节" aria-expanded="false"></button>
+            {%- endif %}
+          </div>
+          {%- if tocpage and tocpage.sections.size > 0 %}
+          <ul class="tree-sub">
+            {%- for s in tocpage.sections %}
+            <li><a href="{{ b.url | relative_url }}#{{ s.id }}" data-section="{{ b.url }}#{{ s.id }}"
+                   class="tree-subitem">{{ s.title }}</a></li>
+            {%- endfor %}
+          </ul>
+          {%- endif %}
         </li>
         {%- endfor %}
       </ul>

@@ -55,6 +55,13 @@ a:hover { text-decoration: underline; }
 .qr-title { font-size: 15px; letter-spacing: .1em; color: var(--accent); margin: 0 0 10px; }
 .qr img { display: block; width: 132px; height: 132px; margin: 0 auto 8px; border-radius: 6px; }
 .qr-note { font-size: 11px; color: var(--ink-soft); margin: 0; line-height: 1.5; }
+.qr-dl {
+  display: inline-block; margin: 10px 0 0; padding: 6px 12px; font-size: 12px;
+  color: var(--accent); background: var(--accent-soft); border: 1px solid var(--line);
+  border-radius: 6px; text-decoration: none; letter-spacing: .04em; white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.qr-dl:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
 
 /* 文章页底部的扫码条 */
@@ -133,6 +140,52 @@ a:hover { text-decoration: underline; }
   padding-right: 4px;
 }
 .tree { font-size: 14px; }
+.hide { display: none !important; }
+
+/* 目录上方的快捷搜索 */
+.tree-search {
+  position: sticky; top: 0; z-index: 3; margin: 0 0 10px;
+  padding: 2px 0 8px; background: var(--bg);
+}
+.tree-search input {
+  width: 100%; box-sizing: border-box; padding: 7px 26px 7px 10px; font-size: 13px;
+  font-family: inherit; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; outline: none;
+}
+.tree-search input::placeholder { color: #9a8f86; }
+.tree-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(138,59,46,.12); }
+.tree-search-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; line-height: 16px; padding: 0; display: none;
+  font-size: 14px; color: var(--ink-soft); background: none; border: 0; cursor: pointer;
+}
+.tree-search input:not(:placeholder-shown) ~ .tree-search-clear { display: block; }
+
+/* 章节节点：一级标题 + （可折叠的）二级小节 */
+.tree-node { margin: 1px 0; }
+.tree-row { display: flex; align-items: center; gap: 2px; }
+.tree-row .tree-item { flex: 1 1 auto; }
+.tree-caret {
+  flex: 0 0 auto; width: 20px; height: 24px; padding: 0; cursor: pointer;
+  font-size: 10px; line-height: 1; color: var(--ink-soft);
+  background: none; border: 0; transform: rotate(-90deg); transition: transform .15s, color .15s;
+}
+.tree-caret::before { content: "▾"; }
+.tree-node.open .tree-caret { transform: rotate(0); color: var(--accent); }
+.tree-sub {
+  list-style: none; margin: 2px 0 6px; padding: 0 0 0 12px;
+  border-left: 1px solid var(--line); display: none;
+}
+.tree-node.open .tree-sub { display: block; }
+.tree-sub li { margin: 0; }
+.tree-group .tree-sub .tree-subitem {
+  display: block; padding: 4px 8px; border-radius: 5px; font-size: 12.5px;
+  color: #8a7f76; line-height: 1.45;
+}
+.tree-group .tree-sub .tree-subitem:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.tree-group .tree-sub .tree-subitem.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.tree-group .tree-sub .tree-subitem.search-hit { color: var(--accent); }
+.tree-node.search-hit > .tree-row > .tree-item { background: var(--accent-soft); }
 .tree-link {
   display: block; padding: 7px 10px; border-radius: 6px;
   color: var(--ink-soft); font-size: 13px;
