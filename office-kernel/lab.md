@@ -16,7 +16,7 @@ nav_prev_title: "附录 A–F"
 # 附录 G 动手实验台（Lab）
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }}) · [附录 A–F](appendix.html)
-> **相关**：[13.2 探针文化](part13-methodology.html#ch-13-2) · [13.3 基准与回归](part13-methodology.html#ch-13-3) · [15.2 工具契约](part15-agent-tools.html#ch-15-2)
+> **相关**：[14.2 探针文化](part13-methodology.html#ch-14-2) · [14.3 基准与回归](part13-methodology.html#ch-14-3) · [16.2 工具契约](part15-agent-tools.html#ch-16-2)
 
 ---
 
@@ -37,7 +37,7 @@ nav_prev_title: "附录 A–F"
 ---
 
 <a id="lab-1"></a>
-## L1 拆包：把"文件格式"变成"文件"
+## L1 拆包：把"文件格式"变成"文件" {#lab-1}
 
 ### 目标
 
@@ -70,7 +70,7 @@ Get-Content $env:TEMP\lab1\word\document.xml -TotalCount 20
 
 1. `[Content_Types].xml` 里既有 `<Default Extension="xml" .../>`，又有若干
    `<Override PartName="/word/document.xml" .../>` —— **两种声明方式并存**，
-   这是 [2.1](part02-foundation.html#ch-2-1) 讲的第一个坑。
+   这是 [3.1](part02-foundation.html#ch-3-1) 讲的第一个坑。
 2. `document.xml` 第 2–3 行就是一个巨大的 `<w:body>`，里面每一段是 `<w:p>`，
    每一段里的每一"跑"是 `<w:r>`，每跑的文字在 `<w:t>` 里。
 3. 文件名以 `_rels` 结尾的目录**不止一个**（`word/_rels/`、根 `_rels/`）。
@@ -85,12 +85,12 @@ Get-Content $env:TEMP\lab1\word\document.xml -TotalCount 20
 2. **只改 `word/document.xml` 里的一个汉字，其余不动，重新打包。**
    用 `Get-FileHash` 比较每个条目的**内容**（不是整包）：
    除 `document.xml` 外，其它条目应完全一致。
-   → 这是 [13.5](part13-methodology.html#ch-13-5) 那门"原始字节透传"的手工版。
+   → 这是 [14.5](part13-methodology.html#ch-14-5) 那门"原始字节透传"的手工版。
 
 3. **看 `docProps/core.xml`，把四个元素的顺序记下来。**
    `created → creator → lastModifiedBy → modified`。
    然后故意调换两个，看 Word 的反应。
-   → 对应 [15.3](part15-agent-tools.html#ch-15-3) 的固定顺序约束。
+   → 对应 [16.3](part15-agent-tools.html#ch-16-3) 的固定顺序约束。
 
 ### 陷阱
 
@@ -101,7 +101,7 @@ Get-Content $env:TEMP\lab1\word\document.xml -TotalCount 20
 ---
 
 <a id="lab-2"></a>
-## L2 命令行：用一条断言推翻一个猜测
+## L2 命令行：用一条断言推翻一个猜测 {#lab-2}
 
 ### 目标
 
@@ -134,9 +134,9 @@ curl.exe "http://127.0.0.1:<port>/api/editor/pages?from=0&to=1"
 ### 判据
 
 1. `go test` 全绿（如果不是全绿，先确认这是**你**弄红的 —— 见
-   [仓库既有红点](part13-methodology.html#ch-13-3)的做法：先记基线，再动手）。
+   [仓库既有红点](part13-methodology.html#ch-14-3)的做法：先记基线，再动手）。
 2. `/pages` 返回的 JSON 里，每一页有 `w/h`（页盒尺寸）和一堆绘制指令。
-   **这就是 [11.1](part11-render.html#ch-11-1) 的 display list 实物。**
+   **这就是 [12.1](part11-render.html#ch-12-1) 的 display list 实物。**
 
 ### L2 挑战题
 
@@ -153,10 +153,10 @@ curl.exe "http://127.0.0.1:<port>/api/editor/pages?from=0&to=1"
 
 2. **给一个真实断言加容差。** 找一个浮点比较（例如 y 坐标），
    把它从 `require.Equal` 改成 `require.InDelta(..., 0.5)`。
-   → 为什么必须容差，见 [13.1](part13-methodology.html#ch-13-1)。
+   → 为什么必须容差，见 [14.1](part13-methodology.html#ch-14-1)。
 
 3. **跑一次复杂度探测**：同一个解析函数，喂 1 万条与 2 万条，
-   看耗时是不是 ×2（线性）还是 ×4（平方）。→ [13.3](part13-methodology.html#ch-13-3)。
+   看耗时是不是 ×2（线性）还是 ×4（平方）。→ [14.3](part13-methodology.html#ch-14-3)。
 
 ### 陷阱
 
@@ -168,7 +168,7 @@ curl.exe "http://127.0.0.1:<port>/api/editor/pages?from=0&to=1"
 ---
 
 <a id="lab-3"></a>
-## L3 探针：让页面自己报告
+## L3 探针：让页面自己报告 {#lab-3}
 
 ### 目标
 
@@ -251,7 +251,7 @@ if __name__ == "__main__":
 1. **故意造一个冻结**：页面里注入 `while(true){}`。
    你会观察到：脚本"没输出、不报错、进程活着"。
    然后验证**进度文件**能告诉你卡在注入之后的那一步。
-   → 这是 [13.2](part13-methodology.html#ch-13-2) 的"进度文件二分"，亲眼看一次比读十遍有用。
+   → 这是 [14.2](part13-methodology.html#ch-14-2) 的"进度文件二分"，亲眼看一次比读十遍有用。
 
 2. **验证 `addInitScript` 每次导航重跑**：里面写一句 `localStorage.removeItem('x')`，
    然后 `reload()`，看"保存过的 x"是不是被自己抹掉了。
@@ -286,7 +286,7 @@ mimetypes.add_type("text/css", ".css")
 ---
 
 <a id="lab-4"></a>
-## L4 加一个工具：让系统告诉你还漏了什么
+## L4 加一个工具：让系统告诉你还漏了什么 {#lab-4}
 
 ### 目标
 
@@ -295,7 +295,7 @@ mimetypes.add_type("text/css", ".css")
 
 ### 前置
 
-读一遍 [15.2](part15-agent-tools.html#ch-15-2) 的 `aiToolFunc` 全字段 ——
+读一遍 [16.2](part15-agent-tools.html#ch-16-2) 的 `aiToolFunc` 全字段 ——
 尤其 `ReadOnly` 与 `ReadPath` 的区别。
 
 ### 步骤
@@ -350,7 +350,7 @@ go test ./cmd -run TestAIToolRegistryShape -count=1
 
 2. **故意在 `Description` 里写"请用 list_directory 找文件"。**
    然后思考：为什么这属于**设计缺陷**而不只是措辞不好？
-   → 见 [15.1](part15-agent-tools.html#ch-15-1) 的"报错文案铁律"。
+   → 见 [16.1](part15-agent-tools.html#ch-16-1) 的"报错文案铁律"。
 
 3. **写一个会触发空转熔断的假模型**：让它连续 3 轮返回同一个工具调用。
    验证循环在第 3 轮停下，并产生了人能看见的 `Stop`。

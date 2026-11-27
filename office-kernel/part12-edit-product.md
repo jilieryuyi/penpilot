@@ -1,6 +1,6 @@
 ---
-title: "第 12 部 编辑与产品化"
-sub: 12
+title: "第十三章 编辑与产品化"
+sub: "13"
 vol: "下卷 · 编辑与产品化"
 order: 12
 book: true
@@ -8,20 +8,20 @@ date: "2026-11-27"
 desc: "回写、交互、宿主与产品化落地。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part11-render.html"
-nav_prev_title: "第 11 部 渲染后端"
+nav_prev_title: "第十二章 渲染后端"
 nav_next: "/office-kernel/part13-methodology.html"
-nav_next_title: "第 13 部 方法论"
+nav_next_title: "第十四章 方法论"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 12 部 编辑与产品化
+# 第十三章 编辑与产品化
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 11 部 渲染后端](part11-render.html) | **下一部**：[第 13 部 方法论](part13-methodology.html)
+> **上一章**：[第十二章 渲染后端](part11-render.html) | **下一章**：[第十四章 方法论](part13-methodology.html)
 
-前十一部解决"看"，这一部解决"改"和"交付"。
-这一部的核心命题是：**编辑的最小单位是 run，不是字符；保存的真源是语义，不是画面。**
+前十一章解决"看"，这一章解决"改"和"交付"。
+这一章的核心命题是：**编辑的最小单位是 run，不是字符；保存的真源是语义，不是画面。**
 
 > 🧠 **先给个直觉**：光标位置是 [GPS 坐标](mental-models.html#mm-6)，而"第 3 段第 5 个字"是**门牌号**。
 > 重排之后门牌号全变，GPS 坐标却还在。编辑器里绝大多数"点错了"、
@@ -31,10 +31,10 @@ nav_next_title: "第 13 部 方法论"
 ---
 
 <a id="ch-12-1"></a>
-## 12.1 编辑模型
+## 13.1 编辑模型 {#ch-13-1}
 
-> **前置**：[9.2 Element](part09-model.html#ch-9-2) · [9.7 索引空间](part09-model.html#ch-9-7)
-> **相关**：[12.2 回写](#ch-12-2) · [12.6 保存链路](#ch-12-6)
+> **前置**：[10.2 Element](part09-model.html#ch-10-2) · [10.7 索引空间](part09-model.html#ch-10-7)
+> **相关**：[13.2 回写](#ch-13-2) · [13.6 保存链路](#ch-13-6)
 
 ### 问题
 
@@ -82,7 +82,7 @@ type Revision struct {
 ```
 
 编辑时必须**穿透包裹层**改内部，不能把包裹层当普通容器挪来挪去。
-`w:proofErr` 这类"标记"更不能丢（[3.2](part03-ooxml.html#ch-3-2)）。
+`w:proofErr` 这类"标记"更不能丢（[4.2](part03-ooxml.html#ch-4-2)）。
 
 ### 陷阱与验证
 
@@ -96,15 +96,15 @@ type Revision struct {
 ---
 
 <a id="ch-12-2"></a>
-## 12.2 回写 OOXML
+## 13.2 回写 OOXML {#ch-13-2}
 
-> **前置**：[3.9 回写](part03-ooxml.html#ch-3-9) · [9.3 幂等](part09-model.html#ch-9-3)
-> **相关**：[2.1 OPC](part02-foundation.html#ch-2-1) · [4.5 归一化](part04-binary-office.html#ch-4-5)
+> **前置**：[4.9 回写](part03-ooxml.html#ch-4-9) · [10.3 幂等](part09-model.html#ch-10-3)
+> **相关**：[3.1 OPC](part02-foundation.html#ch-3-1) · [5.5 归一化](part04-binary-office.html#ch-5-5)
 
 
-![图 12-2](assets/fig-12-2-save-granularity.svg)
+![图 13-2](assets/fig-13-2-save-granularity.svg)
 
-*图 12-2　三种保存粒度，以及 round-trip 里哪些差异是合法的*
+*图 13-2　三种保存粒度，以及 round-trip 里哪些差异是合法的*
 
 ### 问题
 
@@ -120,7 +120,7 @@ type Revision struct {
 ```
 
 第 ① 条是关键：**语义模型不丢弃原 XML**。
-实现方式是在 `Element.Extra` 里存原始片段或节点引用（[9.2](part09-model.html#ch-9-2)）。
+实现方式是在 `Element.Extra` 里存原始片段或节点引用（[10.2](part09-model.html#ch-10-2)）。
 
 ### 三种保存粒度
 
@@ -140,7 +140,7 @@ type Revision struct {
 4. 空白与换行；
 5. 无关部件的重排序。
 
-用**结构化比较**判定"没变"（[9.3](part09-model.html#ch-9-3)）。
+用**结构化比较**判定"没变"（[10.3](part09-model.html#ch-10-3)）。
 
 ### 陷阱与验证
 
@@ -154,10 +154,10 @@ type Revision struct {
 ---
 
 <a id="ch-12-3"></a>
-## 12.3 浏览器端编辑器内核
+## 13.3 浏览器端编辑器内核 {#ch-13-3}
 
-> **前置**：[11.7 Canvas 后端](part11-render.html#ch-11-7) · [8.3 Markdown](part08-lightweight-text.html#ch-8-3)
-> **相关**：[12.4 命中测试](#ch-12-4) · [12.6 保存链路](#ch-12-6)
+> **前置**：[12.7 Canvas 后端](part11-render.html#ch-12-7) · [9.3 Markdown](part08-lightweight-text.html#ch-9-3)
+> **相关**：[13.4 命中测试](#ch-13-4) · [13.6 保存链路](#ch-13-6)
 
 ### 问题
 
@@ -168,7 +168,7 @@ type Revision struct {
 
 ```
 ① 排版：与后端共用同一套算法（否则前端排版与导出不一致）
-② 坐标：pt ↔ px，且每次 zoom 都要重算（[9.4](part09-model.html#ch-9-4)）
+② 坐标：pt ↔ px，且每次 zoom 都要重算（[10.4](part09-model.html#ch-10-4)）
 ③ 输入：隐藏 textarea 接 IME + 自己实现光标/选区
 ```
 
@@ -206,10 +206,10 @@ IME 组合期间（`compositionstart` 到 `compositionend`）**不要提交编�
 ---
 
 <a id="ch-12-4"></a>
-## 12.4 命中测试与选区
+## 13.4 命中测试与选区 {#ch-13-4}
 
-> **前置**：[9.7 索引空间](part09-model.html#ch-9-7) · [11.7 Canvas](part11-render.html#ch-11-7)
-> **相关**：[12.5 表格交互](#ch-12-5) · [10.11 增量](part10-layout.html#ch-10-11)
+> **前置**：[10.7 索引空间](part09-model.html#ch-10-7) · [12.7 Canvas](part11-render.html#ch-12-7)
+> **相关**：[13.5 表格交互](#ch-13-5) · [11.11 增量](part10-layout.html#ch-11-11)
 
 ### 问题
 
@@ -227,7 +227,7 @@ IME 组合期间（`compositionstart` 到 `compositionend`）**不要提交编�
 
 四步都是**分层定位**。注意这里的措辞：不是“四步都二分”——
 真实实现里页/行/run 三层是**矩形包含判断**（反序线性扫，见下），只有**字符间隙**
-一层用 glyph 表的中点判定（[11.1 `Op`](part11-render.html#ch-11-1)）。
+一层用 glyph 表的中点判定（[12.1 `Op`](part11-render.html#ch-12-1)）。
 长行的字符数是扁平的几十到几百，线性扫一次也可接受，真正不能接受的是“每点一下
 重算一次前缀和”。
 
@@ -244,13 +244,13 @@ IME 组合期间（`compositionstart` 到 `compositionend`）**不要提交编�
 ### 选区绘制
 
 跨行选区 = **每行一个矩形**（不是一个大矩形）。
-跨页选区再按页拆。绘制时用 layer 4（[11.1](part11-render.html#ch-11-1)）。
+跨页选区再按页拆。绘制时用 layer 4（[12.1](part11-render.html#ch-12-1)）。
 
 ### 聚焦与滚动
 
 **hit test 之后不要顺手 `focus()`**。理由：浏览器会因为聚焦元素自动滚动，
 打断用户当前的滚动位置。若必须聚焦，用 `focus({ preventScroll: true })`，
-并且要检查**应用自身的滚动代码**有没有也被触发（[11.7](part11-render.html#ch-11-7)）。
+并且要检查**应用自身的滚动代码**有没有也被触发（[12.7](part11-render.html#ch-12-7)）。
 
 ### 陷阱与验证
 
@@ -342,10 +342,10 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 ---
 
 <a id="ch-12-5"></a>
-## 12.5 表格交互
+## 13.5 表格交互 {#ch-13-5}
 
-> **前置**：[10.6 表格布局](part10-layout.html#ch-10-6) · [12.4](#ch-12-4)
-> **相关**：[3.5 xlsx](part03-ooxml.html#ch-3-5) · [4.3 xls](part04-binary-office.html#ch-4-3)
+> **前置**：[11.6 表格布局](part10-layout.html#ch-11-6) · [13.4](#ch-13-4)
+> **相关**：[4.5 xlsx](part03-ooxml.html#ch-4-5) · [5.3 xls](part04-binary-office.html#ch-5-3)
 
 ### 问题
 
@@ -404,15 +404,15 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 ---
 
 <a id="ch-12-6"></a>
-## 12.6 保存链路
+## 13.6 保存链路 {#ch-13-6}
 
-> **前置**：[9.1 真源](part09-model.html#ch-9-1) · [12.2 回写](#ch-12-2)
-> **相关**：[9.3 幂等](part09-model.html#ch-9-3) · [12.10 构建](#ch-12-10)
+> **前置**：[10.1 真源](part09-model.html#ch-10-1) · [13.2 回写](#ch-13-2)
+> **相关**：[10.3 幂等](part09-model.html#ch-10-3) · [13.10 构建](#ch-13-10)
 
 
-![图 12-6](assets/fig-12-6-save-sequence.svg)
+![图 13-6](assets/fig-13-6-save-sequence.svg)
 
-*图 12-6　保存链路时序：前端只交操作，后端应用到自己的语义模型、重算派生、最小 patch 写盘*
+*图 13-6　保存链路时序：前端只交操作，后端应用到自己的语义模型、重算派生、最小 patch 写盘*
 
 ### 问题
 
@@ -425,7 +425,7 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 ① 前端把"语义编辑操作"（revision 列表）序列化
 ② 后端应用这些操作到**自己的语义模型**（真源在 Go 侧）
 ③ 后端重算派生数据（编号、页码、索引）
-④ 后端按 [12.2](#ch-12-2) 做最小 patch 写盘
+④ 后端按 [13.2](#ch-13-2) 做最小 patch 写盘
 ```
 
 **第 ② 条是关键**：后端不信任前端传来的"最终内容"，
@@ -433,7 +433,7 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 
 - 前端可能版本不一致（用户没刷新）；
 - 前端算出的派生数据（编号、页码）可能过期；
-- 只传操作可以做冲突检测与合并（[12.7](#ch-12-7)）。
+- 只传操作可以做冲突检测与合并（[13.7](#ch-13-7)）。
 
 ### 另存副本 vs 覆盖
 
@@ -441,7 +441,7 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 这是产品层决定（用户明确要求），实现上要注意：
 
 - 副本命名要**可预测**（便于测试断言）；
-- 版本号要参与命名（见 [12.10](#ch-12-10) 的产物同名覆盖问题）；
+- 版本号要参与命名（见 [13.10](#ch-13-10) 的产物同名覆盖问题）；
 - 覆盖原文件是一个**需要显式确认**的操作。
 
 ### 陷阱与验证
@@ -456,10 +456,10 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 ---
 
 <a id="ch-12-7"></a>
-## 12.7 协作
+## 13.7 协作 {#ch-13-7}
 
-> **前置**：[12.1 编辑模型](#ch-12-1) · [12.6 保存链路](#ch-12-6)
-> **相关**：[9.7 稳定 ID](part09-model.html#ch-9-7)
+> **前置**：[13.1 编辑模型](#ch-13-1) · [13.6 保存链路](#ch-13-6)
+> **相关**：[10.7 稳定 ID](part09-model.html#ch-10-7)
 
 ### 问题
 
@@ -486,7 +486,7 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 稳定：  insert after run_id=17, offset=5
 ```
 
-所以 [9.2](part09-model.html#ch-9-2) 的 `Element.ID` 必须是**协作级稳定**：
+所以 [10.2](part09-model.html#ch-10-2) 的 `Element.ID` 必须是**协作级稳定**：
 新建节点时由"创建方 + 本地序号"生成，不能由服务端统一分配（否则要等往返）。
 
 ### 快照与回收
@@ -513,15 +513,15 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 ---
 
 <a id="ch-12-8"></a>
-## 12.8 能力矩阵与门禁
+## 13.8 能力矩阵与门禁 {#ch-13-8}
 
-> **前置**：[0.3 统一抽象](part00-intro.html#ch-0-3) · [1.6 嗅探](ch01-format-map.html#ch-1-6)
-> **相关**：[12.9 Electron/VSCode](#ch-12-9)
+> **前置**：[1.3 统一抽象](part00-intro.html#ch-1-3) · [2.6 嗅探](ch01-format-map.html#ch-2-6)
+> **相关**：[13.9 Electron/VSCode](#ch-13-9)
 
 
-![图 12-8](assets/fig-12-8-capability-tiers.svg)
+![图 13-8](assets/fig-13-8-capability-tiers.svg)
 
-*图 12-8　`Integrated()` 与 `Openable()` 是两道不同的门，能力按四档登记*
+*图 13-8　`Integrated()` 与 `Openable()` 是两道不同的门，能力按四档登记*
 
 ### 问题
 
@@ -576,15 +576,15 @@ xlsx 能编辑单元格但**不能编辑对象**（图表/形状只能移动或�
 ---
 
 <a id="ch-12-9"></a>
-## 12.9 Electron 与 VS Code 集成
+## 13.9 Electron 与 VS Code 集成 {#ch-13-9}
 
-> **前置**：[11.7 Canvas](part11-render.html#ch-11-7) · [12.6 保存](#ch-12-6)
-> **相关**：[12.8 门禁](#ch-12-8) · [12.10 构建](#ch-12-10)
+> **前置**：[12.7 Canvas](part11-render.html#ch-12-7) · [13.6 保存](#ch-13-6)
+> **相关**：[13.8 门禁](#ch-13-8) · [13.10 构建](#ch-13-10)
 
 
-![图 12-9](assets/fig-12-9-hosts.svg)
+![图 13-9](assets/fig-13-9-hosts.svg)
 
-*图 12-9　同一套前端，三种宿主：共用内核，差异只在进程边界与文件系统访问*
+*图 13-9　同一套前端，三种宿主：共用内核，差异只在进程边界与文件系统访问*
 
 ### 问题
 
@@ -624,10 +624,10 @@ xlsx 能编辑单元格但**不能编辑对象**（图表/形状只能移动或�
 ---
 
 <a id="ch-12-10"></a>
-## 12.10 构建与发布
+## 13.10 构建与发布 {#ch-13-10}
 
-> **前置**：[12.9](#ch-12-9)
-> **相关**：[13.3 基准](part13-methodology.html#ch-13-3)
+> **前置**：[13.9](#ch-13-9)
+> **相关**：[14.3 基准](part13-methodology.html#ch-14-3)
 
 ### 问题
 
@@ -683,7 +683,7 @@ ui/package-lock.json   packages[""].version
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. **最小编辑单位是 run**；格式变化要先拆 run。
 2. `dirty`（要不要重排）与 `revision`（改了什么）是两件事。
@@ -696,4 +696,4 @@ ui/package-lock.json   packages[""].version
 9. 门禁必须用 **`Openable()`**；`cellEdit` 与 `objectEdit` 互不包含。
 10. IPC 桥一律返回 Promise；**出包前 bump 版本号**。
 
-下一部讲怎么证明上面这些都对：[第 13 部 方法论](part13-methodology.html)。
+下一章讲怎么证明上面这些都对：[第十四章 方法论](part13-methodology.html)。

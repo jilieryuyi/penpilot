@@ -1,6 +1,6 @@
 ---
-title: "第 6 部 电子书家族"
-sub: "6"
+title: "第七章 电子书家族"
+sub: "7"
 vol: "上卷 · 格式与解析"
 order: "6"
 book: true
@@ -8,29 +8,29 @@ date: "2026-11-27"
 desc: "EPUB、MOBI / KF8、CHM 与帮助文档。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part05-pdf.html"
-nav_prev_title: "第 5 部 PDF 解析"
+nav_prev_title: "第六章 PDF 解析"
 nav_next: "/office-kernel/part07-comic-metafile.html"
-nav_next_title: "第 7 部 漫画与元文件"
+nav_next_title: "第八章 漫画与元文件"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 6 部 电子书家族
+# 第七章 电子书家族
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 5 部 PDF](part05-pdf.html) | **下一部**：[第 7 部 漫画与元文件](part07-comic-metafile.html)
+> **上一章**：[第六章 PDF](part05-pdf.html) | **下一章**：[第八章 漫画与元文件](part07-comic-metafile.html)
 
 电子书这一族在本书里的位置很特别：它是**"重新排版"最纯粹的战场**。
 没有分页、没有固定版面，只有"一串内容 + 一套样式"，页数由读者窗口决定。
-所以这里先出现流式世界的核心问题——**分页要靠数**（[10.8](part10-layout.html#ch-10-8)）。
+所以这里先出现流式世界的核心问题——**分页要靠数**（[11.8](part10-layout.html#ch-11-8)）。
 
 ---
 
 <a id="ch-6-1"></a>
-## 6.1 EPUB
+## 7.1 EPUB {#ch-7-1}
 
-> **前置**：[2.1 ZIP 与 OPC](part02-foundation.html#ch-2-1) · [8.2 HTML](part08-lightweight-text.html#ch-8-2)
-> **相关**：[8.3 Markdown](part08-lightweight-text.html#ch-8-3) · [12.3 编辑器内核](part12-edit-product.html#ch-12-3)
+> **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1) · [9.2 HTML](part08-lightweight-text.html#ch-9-2)
+> **相关**：[9.3 Markdown](part08-lightweight-text.html#ch-9-3) · [13.3 编辑器内核](part12-edit-product.html#ch-13-3)
 
 ### 问题
 
@@ -45,7 +45,7 @@ OEBPS/toc.ncx                 ← EPUB2 目录（可能同时存在）
 OEBPS/*.xhtml                 ← 正文
 ```
 
-**两处硬约束**：`mimetype` 的"第一个 + STORE"（[2.1](part02-foundation.html#ch-2-1)），
+**两处硬约束**：`mimetype` 的"第一个 + STORE"（[3.1](part02-foundation.html#ch-3-1)），
 以及 `container.xml` 是**唯一入口**（OPF 的路径不固定）。
 
 ### OPF 的四个子结构
@@ -73,7 +73,7 @@ EPUB2 用 `toc.ncx`（`navMap` → `navPoint` 嵌套），EPUB3 用 `nav.xhtml`�
 
 EPUB 的正文是 XHTML，所以渲染等价于"HTML → 流式排版"。
 本仓库的做法是**归化成内部的流式文档模型**（不是直接套 WebView），
-这样分页、页码、页眉页脚才能统一（[10.8](part10-layout.html#ch-10-8)）。
+这样分页、页码、页眉页脚才能统一（[11.8](part10-layout.html#ch-11-8)）。
 
 ### 陷阱与验证
 
@@ -88,15 +88,15 @@ EPUB 的正文是 XHTML，所以渲染等价于"HTML → 流式排版"。
 ---
 
 <a id="ch-6-2"></a>
-## 6.2 ODT / OTT
+## 7.2 ODT / OTT {#ch-7-2}
 
-> **前置**：[2.1 ZIP 与 OPC](part02-foundation.html#ch-2-1)
-> **相关**：[3.2 docx 正文](part03-ooxml.html#ch-3-2) · [9.3 双向转换](part09-model.html#ch-9-3)
+> **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1)
+> **相关**：[4.2 docx 正文](part03-ooxml.html#ch-4-2) · [10.3 双向转换](part09-model.html#ch-10-3)
 
 ### 问题
 
 ODT 和 docx **几乎同构**：都是 ZIP + 一个主 `content.xml` + 样式。
-差别在命名空间与几处语义。所以它可以复用 [3.2](part03-ooxml.html#ch-3-2) 的整套正文流代码。
+差别在命名空间与几处语义。所以它可以复用 [4.2](part03-ooxml.html#ch-4-2) 的整套正文流代码。
 
 ### 与 docx 的对应
 
@@ -113,7 +113,7 @@ ODT 和 docx **几乎同构**：都是 ZIP + 一个主 `content.xml` + 样式。
 
 `odt.IsOdtData` 不能只看 ZIP：**必须读第一个成员的原文**（不压缩），
 内容包含 `application/vnd.oasis.opendocument.text`。
-这就是 [1.6](ch01-format-map.html#ch-1-6) 里 `IsZip` 之后要 `IsEpub` → `odt.IsOdtData` 的顺序原因。
+这就是 [2.6](ch01-format-map.html#ch-2-6) 里 `IsZip` 之后要 `IsEpub` → `odt.IsOdtData` 的顺序原因。
 
 ### 大纲级别
 
@@ -138,10 +138,10 @@ ODT 的标题**不一定**带 `text:outline-level`：
 ---
 
 <a id="ch-6-3"></a>
-## 6.3 PalmDB 底座
+## 7.3 PalmDB 底座 {#ch-7-3}
 
-> **前置**：[2.5 压缩](part02-foundation.html#ch-2-5)
-> **相关**：[6.4 MOBI7](#ch-6-4) · [6.5 KF8/AZW3](#ch-6-5)
+> **前置**：[3.5 压缩](part02-foundation.html#ch-3-5)
+> **相关**：[7.4 MOBI7](#ch-7-4) · [7.5 KF8/AZW3](#ch-7-5)
 
 ### 问题
 
@@ -170,7 +170,7 @@ Record[1..]           ← 文本记录（每片通常 ≤4096 字节）
 | `Record[0]` 的 `compression` 字段 | 1 = 无压缩，2 = PalmDOC，17480 = HUFF/CDIC |
 | 偏移 0xF2 附近是 `"TEXtREAd"` | 这是 **PalmDOC**（无 MOBI 头） |
 
-比 [1.6](ch01-format-map.html#ch-1-6) 的顺序表更细：`IsMobi` 判的正是 `BOOK`/`MOBI` 这两处。
+比 [2.6](ch01-format-map.html#ch-2-6) 的顺序表更细：`IsMobi` 判的正是 `BOOK`/`MOBI` 这两处。
 
 ### 陷阱与验证
 
@@ -183,10 +183,10 @@ Record[1..]           ← 文本记录（每片通常 ≤4096 字节）
 ---
 
 <a id="ch-6-4"></a>
-## 6.4 MOBI7
+## 7.4 MOBI7 {#ch-7-4}
 
-> **前置**：[6.3](#ch-6-3) · [2.5 PalmDOC / HUFF](part02-foundation.html#ch-2-5)
-> **相关**：[6.5 KF8/AZW3](#ch-6-5)
+> **前置**：[7.3](#ch-7-3) · [3.5 PalmDOC / HUFF](part02-foundation.html#ch-3-5)
+> **相关**：[7.5 KF8/AZW3](#ch-7-5)
 
 ### 问题
 
@@ -269,7 +269,7 @@ case c >= 0x80 && c <= 0xbf:
 MOBI 有一种常见的尾部裁剪（去掉记录末尾的无用字节）并不总是精确，
 于是解压器会在记录末尾撞到截断的复制指令。**这不是文件损坏，是格式本身允许的模糊地带。**
 
-⇒ 这与 [2.2 CFB 流读取](part02-foundation.html#ch-2-2) 里那条"证明我们读多了"的判据互为镜像：
+⇒ 这与 [3.2 CFB 流读取](part02-foundation.html#ch-3-2) 里那条"证明我们读多了"的判据互为镜像：
 
 | 场景 | 正确反应 |
 |---|---|
@@ -285,15 +285,15 @@ MOBI 有一种常见的尾部裁剪（去掉记录末尾的无用字节）并不
 ---
 
 <a id="ch-6-5"></a>
-## 6.5 KF8 / AZW3
+## 7.5 KF8 / AZW3 {#ch-7-5}
 
-> **前置**：[6.4](#ch-6-4) · [8.2 HTML](part08-lightweight-text.html#ch-8-2)
-> **相关**：[1.4 嗅探顺序](ch01-format-map.html#ch-1-4) · [6.6 LIT/CHM](#ch-6-6)
+> **前置**：[7.4](#ch-7-4) · [9.2 HTML](part08-lightweight-text.html#ch-9-2)
+> **相关**：[2.4 嗅探顺序](ch01-format-map.html#ch-2-4) · [7.6 LIT/CHM](#ch-7-6)
 
 
-![图 6-5](assets/fig-06-1-kf8-combo.svg)
+![图 7-5](assets/fig-07-1-kf8-combo.svg)
 
-*图 6-5　KF8 文件的双段结构与「这就是一本 combo」需要同时成立的三条判据*
+*图 7-5　KF8 文件的双段结构与「这就是一本 combo」需要同时成立的三条判据*
 
 ### 问题
 
@@ -326,7 +326,7 @@ frag 表里每条：insertOffset + fragData → 拼回完整的 XHTML
 ### 与 EPUB 的关系
 
 KF8 的正文本质是 **XHTML + CSS 子集**（`<mbp:pagebreak>` 之类的私有标签要在预处理里转成标准元素）。
-所以渲染可以复用 [8.2](part08-lightweight-text.html#ch-8-2) 的 HTML 路径。
+所以渲染可以复用 [9.2](part08-lightweight-text.html#ch-9-2) 的 HTML 路径。
 
 ### 陷阱与验证
 
@@ -340,10 +340,10 @@ KF8 的正文本质是 **XHTML + CSS 子集**（`<mbp:pagebreak>` 之类的私�
 ---
 
 <a id="ch-6-6"></a>
-## 6.6 LIT 与 CHM
+## 7.6 LIT 与 CHM {#ch-7-6}
 
-> **前置**：[2.5 LZX](part02-foundation.html#ch-2-5)
-> **相关**：[8.2 HTML](part08-lightweight-text.html#ch-8-2) · [7.4 WMF/EMF](part07-comic-metafile.html#ch-7-4)
+> **前置**：[3.5 LZX](part02-foundation.html#ch-3-5)
+> **相关**：[9.2 HTML](part08-lightweight-text.html#ch-9-2) · [8.4 WMF/EMF](part07-comic-metafile.html#ch-8-4)
 
 ### 问题
 
@@ -356,7 +356,7 @@ KF8 的正文本质是 **XHTML + CSS 子集**（`<mbp:pagebreak>` 之类的私�
 ```
 ITOLITLS 头
  └─ 一个 CAB（Microsoft Cabinet）容器
-     ├─ LZX 压缩（[2.5](part02-foundation.html#ch-2-5)）
+     ├─ LZX 压缩（[3.5](part02-foundation.html#ch-3-5)）
      └─ 解出后是"LIT 内部文件系统"：
           /manifest      ← 文件清单
           / piece 表      ← 按 512B 切片的寻址表
@@ -380,7 +380,7 @@ ITSF 头（版本 2 或 3）
 
 流程：`ITSF → ITSP（两处）→ PMGL 目录页 → 找到目标文件偏移 → LZX 解压 → HTML`。
 
-**`ITSF` 必须在 `IsHtml` 之前判**（[1.6](ch01-format-map.html#ch-1-6)）：
+**`ITSF` 必须在 `IsHtml` 之前判**（[2.6](ch01-format-map.html#ch-2-6)）：
 CHM 文件的前几百字节里可能碰巧出现 `<html`，先判 HTML 就会误判。
 
 ### `.chw`
@@ -392,14 +392,14 @@ CHM 文件的前几百字节里可能碰巧出现 `<html`，先判 HTML 就会�
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
-| `ITSF` 判在 `IsHtml` 之后 | 有的 CHM 当成 HTML | 顺序见 [1.6](ch01-format-map.html#ch-1-6) |
+| `ITSF` 判在 `IsHtml` 之后 | 有的 CHM 当成 HTML | 顺序见 [2.6](ch01-format-map.html#ch-2-6) |
 | LZX 窗口大小读错 | 后半本书乱码 | `chm` 单测 |
 | 忽略 ITSP 有两个 | 只能读目录不能读内容 | 两处都走 |
 | `.chw` 报"不支持" | 用户以为文件坏了 | 给出正确提示 |
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. EPUB = OCF（`mimetype` 首成员 STORE）+ OPF（manifest/spine）+ **双目录**。
 2. ODT 与 docx 同构，复用正文流即可；关键坑是 `text:outline-level` 可能来自样式。
@@ -407,4 +407,4 @@ CHM 文件的前几百字节里可能碰巧出现 `<html`，先判 HTML 就会�
 4. KF8 判定要三条判据，尤其 **EXTH 121 的 `0xFFFFFFFF` 哨兵**。
 5. LIT 与 CHM 都是"容器 + 目录 + HTML"，共用"解压后按清单取文件"的套路。
 
-下一部离开文字：[第 7 部 漫画与元文件](part07-comic-metafile.html)。
+下一章离开文字：[第八章 漫画与元文件](part07-comic-metafile.html)。

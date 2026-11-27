@@ -1,6 +1,6 @@
 ---
-title: "第 8 部 轻量文本格式"
-sub: "8"
+title: "第九章 轻量文本格式"
+sub: "9"
 vol: "上卷 · 格式与解析"
 order: "8"
 book: true
@@ -8,29 +8,29 @@ date: "2026-11-27"
 desc: "Markdown、RTF、纯文本与方言差异。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part07-comic-metafile.html"
-nav_prev_title: "第 7 部 漫画与元文件"
+nav_prev_title: "第八章 漫画与元文件"
 nav_next: "/office-kernel/part09-model.html"
-nav_next_title: "第 9 部 统一文档模型"
+nav_next_title: "第十章 统一文档模型"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 8 部 轻量文本格式
+# 第九章 轻量文本格式
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 7 部 漫画与元文件](part07-comic-metafile.html) | **下一部**：[第 9 部 统一文档模型](part09-model.html)
+> **上一章**：[第八章 漫画与元文件](part07-comic-metafile.html) | **下一章**：[第十章 统一文档模型](part09-model.html)
 
-前七部都在"猜字节"，这一部开始"读语法"。
+前七章都在"猜字节"，这一章开始"读语法"。
 轻量格式的共同特点是：**容错重于正确**。规范说不合法的输入，
 在真实世界里天天出现，而且用户期待你能显示出来。
 
 ---
 
 <a id="ch-8-1"></a>
-## 8.1 RTF
+## 9.1 RTF {#ch-9-1}
 
-> **前置**：[2.5 编码](part02-foundation.html#ch-2-5)
-> **相关**：[9.3 双向转换](part09-model.html#ch-9-3) · [10.5 段落布局](part10-layout.html#ch-10-5)
+> **前置**：[3.5 编码](part02-foundation.html#ch-3-5)
+> **相关**：[10.3 双向转换](part09-model.html#ch-10-3) · [11.5 段落布局](part10-layout.html#ch-11-5)
 
 ### 问题
 
@@ -97,10 +97,10 @@ RTF 用纯 ASCII 表达"带格式的富文本"。语法只有四类元素，但�
 ---
 
 <a id="ch-8-2"></a>
-## 8.2 HTML
+## 9.2 HTML {#ch-9-2}
 
-> **前置**：[8.3 Markdown](#ch-8-3)
-> **相关**：[6.1 EPUB](part06-ebook.html#ch-6-1) · [6.6 CHM](part06-ebook.html#ch-6-6) · [11.7 HTML 后端](part11-render.html#ch-11-7)
+> **前置**：[9.3 Markdown](#ch-9-3)
+> **相关**：[7.1 EPUB](part06-ebook.html#ch-7-1) · [7.6 CHM](part06-ebook.html#ch-7-6) · [12.7 HTML 后端](part11-render.html#ch-12-7)
 
 ### 问题
 
@@ -132,8 +132,8 @@ HTML 是 CHM、EPUB、Markdown 渲染、导出六个出口的**共同落点**。
 ```
 ① 解析 HTML → DOM
 ② 收集 CSS 规则，按选择器特指度算出每个元素的"生效属性集合"（只支持排版相关属性）
-③ 把 DOM 映射成内部块/行内模型（同 [9.2](part09-model.html#ch-9-2)）
-④ 交给流式排版（[10.5](part10-layout.html#ch-10-5)）
+③ 把 DOM 映射成内部块/行内模型（同 [10.2](part09-model.html#ch-10-2)）
+④ 交给流式排版（[11.5](part10-layout.html#ch-11-5)）
 ```
 
 **不支持的 CSS 要静默忽略，不报错** —— 这是 Web 的基本契约，也是用户预期。
@@ -141,7 +141,7 @@ HTML 是 CHM、EPUB、Markdown 渲染、导出六个出口的**共同落点**。
 ### 表格的自动布局
 
 HTML 表格默认 `auto`：列宽由内容决定。这和 docx 的 `auto` 是同一个问题
-（[10.6](part10-layout.html#ch-10-6)），可以共用同一套算法。
+（[11.6](part10-layout.html#ch-11-6)），可以共用同一套算法。
 `colspan`/`rowspan` 的处理也与 `gridSpan`/`vMerge` 同构。
 
 ### 陷阱与验证
@@ -149,7 +149,7 @@ HTML 表格默认 `auto`：列宽由内容决定。这和 docx 的 `auto` 是同
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
 | 不实现 `<p>` 隐式闭合 | 全篇一个段落 | 单测 |
-| 不支持 `colspan/rowspan` | 表格错位 | 与 [10.6](part10-layout.html#ch-10-6) 共用 |
+| 不支持 `colspan/rowspan` | 表格错位 | 与 [11.6](part10-layout.html#ch-11-6) 共用 |
 | 遇到不支持的 CSS 报错 | 打开即失败 | 静默忽略 |
 | `<pre>` 不保留空白 | 代码块被折叠 | `white-space: pre` |
 | `<img>` 无尺寸不预留空间 | 排版抖动 | 用 width/height 预留 |
@@ -157,15 +157,15 @@ HTML 表格默认 `auto`：列宽由内容决定。这和 docx 的 `auto` 是同
 ---
 
 <a id="ch-8-3"></a>
-## 8.3 Markdown
+## 9.3 Markdown {#ch-9-3}
 
-> **前置**：[8.2 HTML](#ch-8-2)
-> **相关**：[12.3 前端编辑器内核](part12-edit-product.html#ch-12-3) · [7.5 WMF](part07-comic-metafile.html#ch-7-5)
+> **前置**：[9.2 HTML](#ch-9-2)
+> **相关**：[13.3 前端编辑器内核](part12-edit-product.html#ch-13-3) · [8.5 WMF](part07-comic-metafile.html#ch-8-5)
 
 
-![图 8-3](assets/fig-08-1-md-two-pass.svg)
+![图 9-3](assets/fig-09-1-md-two-pass.svg)
 
-*图 8-3　Markdown 的两段式解析，以及「递归函数里带 `lastIndex` 的全局正则会死循环」这条坑*
+*图 9-3　Markdown 的两段式解析，以及「递归函数里带 `lastIndex` 的全局正则会死循环」这条坑*
 
 ### 问题
 
@@ -215,7 +215,7 @@ function inline(s) {
 **为什么生产构建下特别难查**：它不报错，只是卡死。
 dev 模式下 React 的 "Too many re-renders" 保护帮不上忙，
 因为它不是渲染循环，是**纯计算死循环**。
-诊断方法见 [13.2](part13-methodology.html#ch-13-2)：进度文件二分 + 每步 `1+1` 探活。
+诊断方法见 [14.2](part13-methodology.html#ch-14-2)：进度文件二分 + 每步 `1+1` 探活。
 
 ### CommonMark 的两个易错点
 
@@ -225,7 +225,7 @@ dev 模式下 React 的 "Too many re-renders" 保护帮不上忙，
 | 列表的懒续行 | 列表项后面的无缩进行仍属该项 |
 
 简化实现可以覆盖 95% 的文档，但**必须知道自己在简化什么**，
-并在 [8.2](#ch-8-2) 的 HTML 出口保持兼容。
+并在 [9.2](#ch-9-2) 的 HTML 出口保持兼容。
 
 ### 陷阱与验证
 
@@ -266,7 +266,7 @@ type File struct {
 `Markdown → ContentDoc → 布局/Device`，**跳过了 HTML 这一跳**。
 
 省掉这一跳换来两件事：
-- 不用为"HTML 到排版树"写一套容错解析（[8.2](#ch-8-2) 那四个现实问题全部消失）；
+- 不用为"HTML 到排版树"写一套容错解析（[9.2](#ch-9-2) 那四个现实问题全部消失）；
 - 表格、图片这类结构直接进 `docx.ContentDoc`，与 docx 走同一套布局代码。
 
 代价也有：**HTML 里那些 Markdown 表达不了的东西，这里就没法支持**。这是自觉的取舍。
@@ -274,7 +274,7 @@ type File struct {
 **③ `src string // original markdown source (UTF-8)`**。
 原文**必须留着**。因为 Markdown 是有损中间格式：一旦只留 ContentDoc，
 就没法做"切回源码编辑"、也没法在导出 docx 时保留原文的换行风格。
-这与 [9.3 有损转换的记账](part09-model.html#ch-9-3) 是同一条纪律。
+这与 [10.3 有损转换的记账](part09-model.html#ch-10-3) 是同一条纪律。
 
 > **两条管线必须一套语义**：前端 canvas 渲染与后端 HTML 导出如果对同一个
 > `**a*b**` 给出不同结果，用户就会说"预览和导出的不一样"。
@@ -285,10 +285,10 @@ type File struct {
 ---
 
 <a id="ch-8-4"></a>
-## 8.4 CSV 与纯文本
+## 9.4 CSV 与纯文本 {#ch-9-4}
 
-> **前置**：[2.5 编码](part02-foundation.html#ch-2-5) · [1.6 嗅探](ch01-format-map.html#ch-1-6)
-> **相关**：[3.5 xlsx 稀疏](part03-ooxml.html#ch-3-5) · [12.5 表格交互](part12-edit-product.html#ch-12-5)
+> **前置**：[3.5 编码](part02-foundation.html#ch-3-5) · [2.6 嗅探](ch01-format-map.html#ch-2-6)
+> **相关**：[4.5 xlsx 稀疏](part03-ooxml.html#ch-4-5) · [13.5 表格交互](part12-edit-product.html#ch-13-5)
 
 ### 问题
 
@@ -317,7 +317,7 @@ CSV 只有一条标准（RFC 4180），但真实 CSV 有**四种方言**，
 ④ 纯文本（无分隔符、单列）→ 不判 CSV
 ```
 
-这条判据要**在 `IsMarkdown` 之后、`IsText` 之前**（[1.6](ch01-format-map.html#ch-1-6)）：
+这条判据要**在 `IsMarkdown` 之后、`IsText` 之前**（[2.6](ch01-format-map.html#ch-2-6)）：
 Markdown 表格也含 `|`，先判 CSV 会把 Markdown 吃掉。
 
 ### 编码
@@ -342,13 +342,13 @@ UTF-16LE   → Excel 导出的 "Unicode 文本"
 2. **换行符**（`\r\n` / `\n` / `\r`）；
 3. **是否固定宽度排版**（等宽字体、制表符有意义）。
 
-第 3 条决定渲染方式：用等宽字体 + 保留空格（与 [8.2](#ch-8-2) 的 `<pre>` 同一处理）。
+第 3 条决定渲染方式：用等宽字体 + 保留空格（与 [9.2](#ch-9-2) 的 `<pre>` 同一处理）。
 
 ### 陷阱与验证
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
-| 先判 CSV 再判 Markdown | Markdown 表格变 CSV | 顺序见 [1.6](ch01-format-map.html#ch-1-6) |
+| 先判 CSV 再判 Markdown | Markdown 表格变 CSV | 顺序见 [2.6](ch01-format-map.html#ch-2-6) |
 | 只认 `,` | 欧洲 CSV 成一列 | 四方言嗅探 |
 | GBK 当 UTF-8 | 锟斤拷 | 嗅探 + 回退 + 记录 |
 | 保存时改编码 | 用户脚本读不了 | 按原编码写回 |
@@ -356,11 +356,11 @@ UTF-16LE   → Excel 导出的 "Unicode 文本"
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. RTF：四类元素 + `\uN` 回退（负数加 65536）+ 按代码页累积解 `\'hh`。
 2. HTML：**容错解析**是底线（`<p>` 隐式闭合），CSS 只做排版相关子集，不支持的静默忽略。
 3. Markdown：两段式（块级 → 行内）；**递归行内正则必须每次 `new RegExp`**，否则冻死页面。
 4. CSV：四种方言 + 嗅探判据 + 编码回退并记录；纯文本的三件事是编码、换行、是否等宽。
 
-到这里"读"的部分基本齐了。下一部开始搭**全书的中枢**：[第 9 部 统一文档模型](part09-model.html)。
+到这里"读"的部分基本齐了。下一章开始搭**全书的中枢**：[第十章 统一文档模型](part09-model.html)。

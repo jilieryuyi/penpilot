@@ -1,6 +1,6 @@
 ---
-title: "第 10 部 排版引擎"
-sub: 10
+title: "第十一章 排版引擎"
+sub: "11"
 vol: "中卷 · 模型与排版"
 order: 10
 book: true
@@ -8,41 +8,41 @@ date: "2026-11-27"
 desc: "行盒、断行、分页与浮动：把模型变成几何。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part09-model.html"
-nav_prev_title: "第 9 部 统一文档模型"
+nav_prev_title: "第十章 统一文档模型"
 nav_next: "/office-kernel/part11-render.html"
-nav_next_title: "第 11 部 渲染后端"
+nav_next_title: "第十二章 渲染后端"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 10 部 排版引擎
+# 第十一章 排版引擎
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 9 部 统一文档模型](part09-model.html) | **下一部**：[第 11 部 渲染后端](part11-render.html)
+> **上一章**：[第十章 统一文档模型](part09-model.html) | **下一章**：[第十二章 渲染后端](part11-render.html)
 
 > 🧠 **先给个直觉**：排版就是[玩俄罗斯方块 + 下双人跳棋](mental-models.html#mm-3)——
 > 西文块块形状固定、找地方塞；中文每颗棋子一样宽，但**某些位置不许停**。
-> 本部的血泪主要集中在"棋子宽度量错了"：一个空格差 1.7pt，整行就多掉一个字。
+> 本章的血泪主要集中在"棋子宽度量错了"：一个空格差 1.7pt，整行就多掉一个字。
 > 现场见 [事故 1：半个字宽压住图标](postmortems.html#pm-1)。
 
 排版是全书**代码量最大、最容易被低估**的一部分。
 一个"能把 docx 显示出来"的实现，90% 的代码在这里。
 
-本部按流水线顺序组织：字体 → 断行 → 行内 → 段落 → 表格 → 浮动 → 分页 → 分栏 → 页眉页脚，
+本章按流水线顺序组织：字体 → 断行 → 行内 → 段落 → 表格 → 浮动 → 分页 → 分栏 → 页眉页脚，
 最后三节讲增量、非流式世界的排版、以及性能。
 
 ---
 
 <a id="ch-10-1"></a>
-## 10.1 流水线总览
+## 11.1 流水线总览 {#ch-11-1}
 
-> **前置**：[9.1 真源分层](part09-model.html#ch-9-1) · [9.4 单位](part09-model.html#ch-9-4)
-> **相关**：[11.1 Display list](part11-render.html#ch-11-1) · [10.11 增量](#ch-10-11)
+> **前置**：[10.1 真源分层](part09-model.html#ch-10-1) · [10.4 单位](part09-model.html#ch-10-4)
+> **相关**：[12.1 Display list](part11-render.html#ch-12-1) · [11.11 增量](#ch-11-11)
 
 
-![图 10-1](assets/fig-10-1-five-stages.svg)
+![图 11-1](assets/fig-11-1-five-stages.svg)
 
-*图 10-1　排版五段流水线，以及每一段的可缓存性——越靠前越稳定，越靠后越易碎*
+*图 11-1　排版五段流水线，以及每一段的可缓存性——越靠前越稳定，越靠后越易碎*
 
 ### 问题
 
@@ -81,7 +81,7 @@ type Line struct {
 }
 ```
 
-**每个 `LineRun` 都带语义地址**（[9.7](part09-model.html#ch-9-7)），
+**每个 `LineRun` 都带语义地址**（[10.7](part09-model.html#ch-10-7)），
 这样 hit test 和画选区都不需要再反查。
 
 ### 陷阱与验证
@@ -95,10 +95,10 @@ type Line struct {
 ---
 
 <a id="ch-10-2"></a>
-## 10.2 字体与度量
+## 11.2 字体与度量 {#ch-11-2}
 
-> **前置**：[2.6 字体容器](part02-foundation.html#ch-2-6)
-> **相关**：[10.3 断行](#ch-10-3) · [11.2 字形](part11-render.html#ch-11-2)
+> **前置**：[3.6 字体容器](part02-foundation.html#ch-3-6)
+> **相关**：[11.3 断行](#ch-11-3) · [12.2 字形](part11-render.html#ch-12-2)
 
 ### 问题
 
@@ -211,7 +211,7 @@ balanceSBCSAppliesToSpaceLook(prev rune, hasPrev bool, rest string, across rune,
 ⇒ 三个可直接背下的判断：
 
 1. **`hmtx` 也不是万能的**：当引用实现（WPS/Word）就不按 `hmtx` 走时，
-   要的是"和它一样"，不是"更正确"（[13.1 以引用实现为准](part13-methodology.html#ch-13-1)）。
+   要的是"和它一样"，不是"更正确"（[14.1 以引用实现为准](part13-methodology.html#ch-14-1)）。
 2. **跨 run 的信息必须显式传**：排版器不能"看看下一个 run"就算了，
    因为断行时下一个 run 可能还没被取出来。所以只能做成**调用方喂参数**。
 3. **两个方向都要有测试**：本次事故的教训不是"改错了"，而是"改的时候没跑另一份基线"。
@@ -220,15 +220,15 @@ balanceSBCSAppliesToSpaceLook(prev rune, hasPrev bool, rest string, across rune,
 ---
 
 <a id="ch-10-3"></a>
-## 10.3 断行
+## 11.3 断行 {#ch-11-3}
 
-> **前置**：[10.2](#ch-10-2) · [8.3 Markdown 的教训](part08-lightweight-text.html#ch-8-3)
-> **相关**：[10.5 段落](#ch-10-5) · [13.1 保真度](part13-methodology.html#ch-13-1)
+> **前置**：[11.2](#ch-11-2) · [9.3 Markdown 的教训](part08-lightweight-text.html#ch-9-3)
+> **相关**：[11.5 段落](#ch-11-5) · [14.1 保真度](part13-methodology.html#ch-14-1)
 
 
-![图 10-3](assets/shot-10-3-breaklines.png)
+![图 11-3](assets/shot-11-3-breaklines.png)
 
-*图 10-3　内核真实渲染输出（未经任何二次排版）：中文断行、标点不落行首、中英混排、西文不断词*
+*图 11-3　内核真实渲染输出（未经任何二次排版）：中文断行、标点不落行首、中英混排、西文不断词*
 
 ### 问题
 
@@ -280,10 +280,10 @@ greedy：
 ---
 
 <a id="ch-10-4"></a>
-## 10.4 行内布局
+## 11.4 行内布局 {#ch-11-4}
 
-> **前置**：[10.3](#ch-10-3)
-> **相关**：[11.2 字形](part11-render.html#ch-11-2) · [10.5 段落](#ch-10-5)
+> **前置**：[11.3](#ch-11-3)
+> **相关**：[12.2 字形](part11-render.html#ch-12-2) · [11.5 段落](#ch-11-5)
 
 ### 问题
 
@@ -317,10 +317,10 @@ greedy：
 ---
 
 <a id="ch-10-5"></a>
-## 10.5 段落布局
+## 11.5 段落布局 {#ch-11-5}
 
-> **前置**：[10.3](#ch-10-3) · [10.4](#ch-10-4) · [3.3 样式](part03-ooxml.html#ch-3-3)
-> **相关**：[9.5 样式](part09-model.html#ch-9-5) · [9.6 编号](part09-model.html#ch-9-6)
+> **前置**：[11.3](#ch-11-3) · [11.4](#ch-11-4) · [4.3 样式](part03-ooxml.html#ch-4-3)
+> **相关**：[10.5 样式](part09-model.html#ch-10-5) · [10.6 编号](part09-model.html#ch-10-6)
 
 ### 问题
 
@@ -374,10 +374,10 @@ greedy：
 ---
 
 <a id="ch-10-6"></a>
-## 10.6 表格布局
+## 11.6 表格布局 {#ch-11-6}
 
-> **前置**：[10.5](#ch-10-5) · [3.4 块级对象](part03-ooxml.html#ch-3-4)
-> **相关**：[12.5 表格交互](part12-edit-product.html#ch-12-5) · [8.2 HTML 表格](part08-lightweight-text.html#ch-8-2)
+> **前置**：[11.5](#ch-11-5) · [4.4 块级对象](part03-ooxml.html#ch-4-4)
+> **相关**：[13.5 表格交互](part12-edit-product.html#ch-13-5) · [9.2 HTML 表格](part08-lightweight-text.html#ch-9-2)
 
 ### 问题
 
@@ -433,10 +433,10 @@ greedy：
 ---
 
 <a id="ch-10-7"></a>
-## 10.7 浮动对象与文字绕排
+## 11.7 浮动对象与文字绕排 {#ch-11-7}
 
-> **前置**：[10.6](#ch-10-6) · [3.4 图片](part03-ooxml.html#ch-3-4)
-> **相关**：[11.1 Display list](part11-render.html#ch-11-1)
+> **前置**：[11.6](#ch-11-6) · [4.4 图片](part03-ooxml.html#ch-4-4)
+> **相关**：[12.1 Display list](part11-render.html#ch-12-1)
 
 ### 问题
 
@@ -490,10 +490,10 @@ greedy：
 ---
 
 <a id="ch-10-8"></a>
-## 10.8 分页与分节
+## 11.8 分页与分节 {#ch-11-8}
 
-> **前置**：[10.5](#ch-10-5) · [10.6](#ch-10-6) · [10.7](#ch-10-7)
-> **相关**：[10.9 分栏](#ch-10-9) · [10.10 页眉页脚](#ch-10-10)
+> **前置**：[11.5](#ch-11-5) · [11.6](#ch-11-6) · [11.7](#ch-11-7)
+> **相关**：[11.9 分栏](#ch-11-9) · [11.10 页眉页脚](#ch-11-10)
 
 ### 问题
 
@@ -521,7 +521,7 @@ greedy：
 ### 分节
 
 节（section）决定：纸张大小、方向、页边距、页码格式、页眉页脚。
-**节的属性存在"本节的最后一段"或"body 末尾"**（[3.2](part03-ooxml.html#ch-3-2)）。
+**节的属性存在"本节的最后一段"或"body 末尾"**（[4.2](part03-ooxml.html#ch-4-2)）。
 
 ```
 新节 → 可以强制从新页、新栏、或偶数页开始
@@ -541,10 +541,10 @@ greedy：
 ---
 
 <a id="ch-10-9"></a>
-## 10.9 分栏
+## 11.9 分栏 {#ch-11-9}
 
-> **前置**：[10.8](#ch-10-8)
-> **相关**：[10.5 段落](#ch-10-5)
+> **前置**：[11.8](#ch-11-8)
+> **相关**：[11.5 段落](#ch-11-5)
 
 ### 问题
 
@@ -577,10 +577,10 @@ greedy：
 ---
 
 <a id="ch-10-10"></a>
-## 10.10 页眉页脚与域
+## 11.10 页眉页脚与域 {#ch-11-10}
 
-> **前置**：[10.8](#ch-10-8) · [3.4 域](part03-ooxml.html#ch-3-4)
-> **相关**：[9.6 编号](part09-model.html#ch-9-6)
+> **前置**：[11.8](#ch-11-8) · [4.4 域](part03-ooxml.html#ch-4-4)
+> **相关**：[10.6 编号](part09-model.html#ch-10-6)
 
 ### 问题
 
@@ -623,15 +623,15 @@ even（偶数页，需 evenAndOddHeaders 开关）
 ---
 
 <a id="ch-10-11"></a>
-## 10.11 增量排版与静默排版
+## 11.11 增量排版与静默排版 {#ch-11-11}
 
-> **前置**：[10.9](#ch-10-9) · [9.7 索引空间](part09-model.html#ch-9-7)
-> **相关**：[12.4 命中测试](part12-edit-product.html#ch-12-4) · [13.3 基准](part13-methodology.html#ch-13-3)
+> **前置**：[11.9](#ch-11-9) · [10.7 索引空间](part09-model.html#ch-10-7)
+> **相关**：[13.4 命中测试](part12-edit-product.html#ch-13-4) · [14.3 基准](part13-methodology.html#ch-14-3)
 
 
-![图 10-11](assets/fig-10-11-dirty-propagation.svg)
+![图 11-11](assets/fig-11-11-dirty-propagation.svg)
 
-*图 10-11　失效范围由操作自己声明：查表 → `DirtyImpact` → `DirtyState` → 四级缓存逐级失效*
+*图 11-11　失效范围由操作自己声明：查表 → `DirtyImpact` → `DirtyState` → 四级缓存逐级失效*
 
 ### 问题
 
@@ -716,7 +716,7 @@ case *ReorderBlocks:
 **比‘改了却没重排、用户看到旧墨’安全得多**”。
 
 完整的失效表、以及那个让增量重排静默失效三个月的 `nil` / `-1` 陷阱，
-详见 [17.3 增量重算](part17-architecture-perf.html#ch-17-3)。
+详见 [18.3 增量重算](part17-architecture-perf.html#ch-18-3)。
 
 ### 静默排版
 
@@ -730,7 +730,7 @@ case *ReorderBlocks:
 
 ⚠ 静默排版的两种产物必须分开：**有墨水**（首窗 / 视口补页）才 `applySilentLayout` / `mergeSilentDisplay`；
 **纯追高**（partial 且无 display）只加台面高度，**禁止**再 `ensureSilentFirstPaint`，
-否则第 1 页会反复重绘。详见 [17.2](part17-architecture-perf.html#ch-17-2)。
+否则第 1 页会反复重绘。详见 [18.2](part17-architecture-perf.html#ch-18-2)。
 
 ### 缓存层级
 
@@ -752,16 +752,16 @@ case *ReorderBlocks:
 | 高度判据不用 | 每次全文重排 | 用"高度变"做终止 |
 | 缓存键漏因素 | 改了字体宽度还用旧断行 | 键含全部输入 |
 | 静默结果当真值 | 页码错 | 分离两条路径 |
-| 失效默认值是合法值（`nil` / `-1`） | 静默不重排，日志全绿 | 见 [17.3](part17-architecture-perf.html#ch-17-3) |
+| 失效默认值是合法值（`nil` / `-1`） | 静默不重排，日志全绿 | 见 [18.3](part17-architecture-perf.html#ch-18-3) |
 | 追高时也画墨水 | 第 1 页反复重绘 | 追高路径禁止 `ensureSilentFirstPaint` |
 
 ---
 
 <a id="ch-10-12"></a>
-## 10.12 网格与画布世界
+## 11.12 网格与画布世界 {#ch-11-12}
 
-> **前置**：[10.6 表格](#ch-10-6) · [1.2 四种世界](ch01-format-map.html#ch-1-2)
-> **相关**：[3.5 xlsx](part03-ooxml.html#ch-3-5) · [3.8 pptx](part03-ooxml.html#ch-3-8)
+> **前置**：[11.6 表格](#ch-11-6) · [2.2 四种世界](ch01-format-map.html#ch-2-2)
+> **相关**：[4.5 xlsx](part03-ooxml.html#ch-4-5) · [4.8 pptx](part03-ooxml.html#ch-4-8)
 
 ### 问题
 
@@ -791,7 +791,7 @@ case *ReorderBlocks:
 
 ```
 形状的绝对坐标来自 xfrm（EMU）
-但可能继承自 layout/master（[3.8](part03-ooxml.html#ch-3-8)）
+但可能继承自 layout/master（[4.8](part03-ooxml.html#ch-4-8)）
 z 序 = spTree 数组顺序
 ```
 
@@ -815,10 +815,10 @@ z 序 = spTree 数组顺序
 ---
 
 <a id="ch-10-13"></a>
-## 10.13 性能工程
+## 11.13 性能工程 {#ch-11-13}
 
-> **前置**：[10.11](#ch-10-11) · [10.12](#ch-10-12)
-> **相关**：[13.3 基准](part13-methodology.html#ch-13-3) · [LARGE_DOCX_STREAM_ARCHITECTURE.md](../../LARGE_DOCX_STREAM_ARCHITECTURE.md)
+> **前置**：[11.11](#ch-11-11) · [11.12](#ch-11-12)
+> **相关**：[14.3 基准](part13-methodology.html#ch-14-3) · [LARGE_DOCX_STREAM_ARCHITECTURE.md](../../LARGE_DOCX_STREAM_ARCHITECTURE.md)
 
 ### 问题
 
@@ -829,7 +829,7 @@ z 序 = spTree 数组顺序
 |---|---|---|
 | 每行都重算字符串宽度 | 前缀和重复计算 | 一次算前缀和，二分查宽度 |
 | 每段都从头找样式 | 样式继承链重复遍历 | 样式解析结果缓存 |
-| 每次改动全文重排 | 无脏区 | [10.11](#ch-10-11) |
+| 每次改动全文重排 | 无脏区 | [11.11](#ch-11-11) |
 | 图片尺寸每次重读 | 不解码也知道宽高 | 只读头部 |
 
 ### 大文档的 cliff
@@ -855,7 +855,7 @@ z 序 = spTree 数组顺序
 ### 实测：四场战役的真实数字
 
 只说"要量化"是没用的。下面每一行都能指到报告里的具体表格行。
-（完整剖析见 [第 17 部](part17-architecture-perf.html)：分别对应内存战役、病态基线与一字之差 8.8 倍。）
+（完整剖析见 [第十八章](part17-architecture-perf.html)：分别对应内存战役、病态基线与一字之差 8.8 倍。）
 
 **① 纯解析/渲染（`office_perf_report.md`，Go 1.25.0）**
 
@@ -933,7 +933,7 @@ z 序 = spTree 数组顺序
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. 排版分五阶段，**每阶段的缓存失效条件不同**。
 2. 字体度量要**锁死一套**（hhea vs OS/2 不能混用）。
@@ -947,4 +947,4 @@ z 序 = spTree 数组顺序
 10. 网格世界只排可见区域；三世界共用底层，只换放置规则。
 11. 收益要分三类记（修病态 / 去无谓中转 / 纯架构）；**先测指标抖动，再谈收益**。
 
-下一部把盒子变成像素：[第 11 部 渲染后端](part11-render.html)。
+下一章把盒子变成像素：[第十二章 渲染后端](part11-render.html)。

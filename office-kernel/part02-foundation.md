@@ -1,6 +1,6 @@
 ---
-title: "第 2 部 通用地基"
-sub: "2"
+title: "第三章 通用地基"
+sub: "3"
 vol: "上卷 · 格式与解析"
 order: "2"
 book: true
@@ -8,38 +8,38 @@ date: "2026-11-27"
 desc: "容器、压缩、加密、XML、编码、单位换算。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/ch01-format-map.html"
-nav_prev_title: "第 1 部 格式全景"
+nav_prev_title: "第二章 格式全景"
 nav_next: "/office-kernel/part03-ooxml.html"
-nav_next_title: "第 3 部 OOXML 家族"
+nav_next_title: "第四章 OOXML 家族"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 2 部 通用地基：容器、压缩、加密、XML、单位
+# 第三章 通用地基：容器、压缩、加密、XML、单位
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 1 部 格式全景](ch01-format-map.html) | **下一部**：[第 3 部 OOXML](part03-ooxml.html)
+> **上一章**：[第二章 格式全景](ch01-format-map.html) | **下一章**：[第四章 OOXML](part03-ooxml.html)
 
-这一部不针对任何单一格式，但**后面每一族解析都要用到**。
+这一章不针对任何单一格式，但**后面每一族解析都要用到**。
 核心认知：**七个格式的 L1 建在同一层上** —— docx/xlsx/pptx/epub/odt/cbz/pdg 全是 ZIP。
 所以 ZIP 没搞干净，七个格式一起废。
 
 > 🧠 **开篇先建两个直觉**：[模型 1：集装箱码头](mental-models.html#mm-1)（容器与内容的关系）
 > 与 [模型 3：三层档案](mental-models.html#mm-3)（为什么容器/压缩/XML 是三层而不是一层）。
-> 这一部讲的全部是"把货从箱子里取出来"，一部三卷都在反复用这套动作。
+> 这一章讲的全部是"把货从箱子里取出来"，一部三卷都在反复用这套动作。
 
 ---
 
 <a id="ch-2-1"></a>
-## 2.1 ZIP 与 OPC 包
+## 3.1 ZIP 与 OPC 包 {#ch-3-1}
 
-> **前置**：[1.1 三种字节形态](ch01-format-map.html#ch-1-1) · [1.3 家族树](ch01-format-map.html#ch-1-3)
-> **相关**：[3.1 OOXML 最小闭环](part03-ooxml.html#ch-3-1) · [3.9 关系网与写回](part03-ooxml.html#ch-3-9) · [6.1 EPUB](part06-ebook.html#ch-6-1) · [6.2 ODT](part06-ebook.html#ch-6-2)
+> **前置**：[2.1 三种字节形态](ch01-format-map.html#ch-2-1) · [2.3 家族树](ch01-format-map.html#ch-2-3)
+> **相关**：[4.1 OOXML 最小闭环](part03-ooxml.html#ch-4-1) · [4.9 关系网与写回](part03-ooxml.html#ch-4-9) · [7.1 EPUB](part06-ebook.html#ch-7-1) · [7.2 ODT](part06-ebook.html#ch-7-2)
 
 
-![图 2-1](assets/fig-02-1-opc-package.svg)
+![图 3-1](assets/fig-03-1-opc-package.svg)
 
-*图 2-1　OPC 包的目录形状，以及打开一个包的三步：读 `[Content_Types].xml`、顺着关系走、落到具体 part*
+*图 3-1　OPC 包的目录形状，以及打开一个包的三步：读 `[Content_Types].xml`、顺着关系走、落到具体 part*
 
 ### 问题
 
@@ -92,7 +92,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 
 | 现象 | 处理 |
 |---|---|
-| 中央目录缺失 / 偏移错（流式生成的包常见） | 从局部头线性扫描重建目录（[13.2 探针](part13-methodology.html#ch-13-2) 里同样的"不可信索引"问题） |
+| 中央目录缺失 / 偏移错（流式生成的包常见） | 从局部头线性扫描重建目录（[14.2 探针](part13-methodology.html#ch-14-2) 里同样的"不可信索引"问题） |
 | 有数据描述符（bit 3 置位） | 长度在数据后，中央目录才是权威 |
 | 成员名带 `../` 或绝对路径 | 拒绝（zip slip） |
 | 大小写不一致（`Word/Document.xml`） | 按 OPC 规则**大小写敏感**，别迎合 |
@@ -103,22 +103,22 @@ type Relationship struct{ ID, Type, Target string; External bool }
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
 | 硬编码 `word/document.xml` | 少数文档（改了主 part 名）打不开 | 用 `.rels` 定位，见上 |
-| 忘记 `[Content_Types]` 登记 | 回写后 Word 报"文件已损坏" | [3.9](part03-ooxml.html#ch-3-9) |
-| 把 `mimetype` 压缩了 | `epub`/`odt` 认不出来（`odt.IsOdtData` 读首成员原文） | [6.2](part06-ebook.html#ch-6-2) |
-| 用扩展名判断 ZIP 家族 | `.docx` 里其实是 CBZ | [1.6 判定顺序](ch01-format-map.html#ch-1-6) |
+| 忘记 `[Content_Types]` 登记 | 回写后 Word 报"文件已损坏" | [4.9](part03-ooxml.html#ch-4-9) |
+| 把 `mimetype` 压缩了 | `epub`/`odt` 认不出来（`odt.IsOdtData` 读首成员原文） | [7.2](part06-ebook.html#ch-7-2) |
+| 用扩展名判断 ZIP 家族 | `.docx` 里其实是 CBZ | [2.6 判定顺序](ch01-format-map.html#ch-2-6) |
 
 ---
 
 <a id="ch-2-2"></a>
-## 2.2 OLE2 / CFB
+## 3.2 OLE2 / CFB {#ch-3-2}
 
-> **前置**：[2.1 ZIP 与 OPC](#ch-2-1)
-> **相关**：[4.1 `.doc` 总图](part04-binary-office.html#ch-4-1) · [4.3 `.xls`](part04-binary-office.html#ch-4-3) · [4.4 `.ppt`](part04-binary-office.html#ch-4-4) · [2.3 加密](#ch-2-3)
+> **前置**：[3.1 ZIP 与 OPC](#ch-3-1)
+> **相关**：[5.1 `.doc` 总图](part04-binary-office.html#ch-5-1) · [5.3 `.xls`](part04-binary-office.html#ch-5-3) · [5.4 `.ppt`](part04-binary-office.html#ch-5-4) · [3.3 加密](#ch-3-3)
 
 
-![图 2-2](assets/fig-02-2-cfb-layers.svg)
+![图 3-2](assets/fig-03-2-cfb-layers.svg)
 
-*图 2-2　CFB 的四层寻址：Header → FAT → Directory → MiniFAT/Stream。魔数只说明「这是 OLE2」，不说明「这是什么格式」*
+*图 3-2　CFB 的四层寻址：Header → FAT → Directory → MiniFAT/Stream。魔数只说明「这是 OLE2」，不说明「这是什么格式」*
 
 ### 问题
 
@@ -128,7 +128,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 D0 CF 11 E0 A1 B1 1A E1
 ```
 
-所以嗅探层只能返回 `DocUnknown`（[1.6](ch01-format-map.html#ch-1-6)）。
+所以嗅探层只能返回 `DocUnknown`（[2.6](ch01-format-map.html#ch-2-6)）。
 真正的分流发生在"打开容器看流表"这一步。
 
 ### 数据结构
@@ -149,7 +149,7 @@ Directory     →  红黑树形式的条目：名字(UTF-16LE, 64B) / 类型 / �
 | `.ppt` | `Current User` + `PowerPoint Document` + `Pictures` |
 
 另外：**加密后的 OOXML 也在这里** —— 一个 CFB 里装着
-`EncryptionInfo` + `EncryptedPackage`（[2.3](#ch-2-3)）。
+`EncryptionInfo` + `EncryptedPackage`（[3.3](#ch-3-3)）。
 
 ### 算法
 
@@ -173,7 +173,7 @@ Open(r):
 | 只支持 512B 扇区 | 大文件（4096B）全乱 | `ole2` 的单测覆盖两种 SectorShift |
 | 用 `length` 直接切片 | 截断文件 panic | 仓库 `penpilot-ole2-stream-eof.md` 记录的就是这条 |
 | 把 `Book` 当成未知 | 老 xls 打不开 | 两个名字都要认 |
-| 在 CFB 里做全量解压 | 内存翻倍 | 大文件用流式读（[1.6](ch01-format-map.html#ch-1-6) 的 `openInput`） |
+| 在 CFB 里做全量解压 | 内存翻倍 | 大文件用流式读（[2.6](ch01-format-map.html#ch-2-6) 的 `openInput`） |
 
 ### 实践切片：填充字节为什么不能被当成数据
 
@@ -230,10 +230,10 @@ const maxSectorBatch = int64(128)
 ---
 
 <a id="ch-2-3"></a>
-## 2.3 文档加密
+## 3.3 文档加密 {#ch-3-3}
 
-> **前置**：[2.1](#ch-2-1) · [2.2](#ch-2-2)
-> **相关**：[5.6 表单与签名](part05-pdf.html#ch-5-6) · [6.4 MOBI](part06-ebook.html#ch-6-4) · [12.9 IPC 桥](part12-edit-product.html#ch-12-9)
+> **前置**：[3.1](#ch-3-1) · [3.2](#ch-3-2)
+> **相关**：[6.6 表单与签名](part05-pdf.html#ch-6-6) · [7.4 MOBI](part06-ebook.html#ch-7-4) · [13.9 IPC 桥](part12-edit-product.html#ch-13-9)
 
 ### 问题
 
@@ -277,15 +277,15 @@ PDF 的权限位（`/P`）是 32 位整数，第 3 位管打印、第 4 位管�
 ---
 
 <a id="ch-2-4"></a>
-## 2.4 XML 层为什么不用 `encoding/xml`
+## 3.4 XML 层为什么不用 `encoding/xml` {#ch-3-4}
 
-> **前置**：[2.1](#ch-2-1)
-> **相关**：[3.2 docx 正文](part03-ooxml.html#ch-3-2) · [3.9 写回](part03-ooxml.html#ch-3-9) · [12.2 回写 OOXML](part12-edit-product.html#ch-12-2)
+> **前置**：[3.1](#ch-3-1)
+> **相关**：[4.2 docx 正文](part03-ooxml.html#ch-4-2) · [4.9 写回](part03-ooxml.html#ch-4-9) · [13.2 回写 OOXML](part12-edit-product.html#ch-13-2)
 
 
-![图 2-4](assets/fig-02-3-dom-vs-encodingxml.svg)
+![图 3-4](assets/fig-03-3-dom-vs-encodingxml.svg)
 
-*图 2-4　DOM 路与 `encoding/xml` 路的分岔，以及选后者必须自己承担的几条硬约束*
+*图 3-4　DOM 路与 `encoding/xml` 路的分岔，以及选后者必须自己承担的几条硬约束*
 
 ### 问题
 
@@ -320,7 +320,7 @@ type Node struct {
 
 - **有序属性**：`[]Attr` 而不是 `map`，写回时顺序不变；
 - **原样区段**：修改过的节点重建，未改动的节点**直接透传原始字节**，
-  这在 [3.9](part03-ooxml.html#ch-3-9) 的 round-trip 等价里是决定性的。
+  这在 [4.9](part03-ooxml.html#ch-4-9) 的 round-trip 等价里是决定性的。
 
 ### 算法：最小编辑
 
@@ -348,10 +348,10 @@ type Node struct {
 ---
 
 <a id="ch-2-5"></a>
-## 2.5 压缩与编码算法
+## 3.5 压缩与编码算法 {#ch-3-5}
 
 > **前置**：无（可与本节并列阅读）
-> **相关**：[5.4 PDF 滤镜](part05-pdf.html#ch-5-4) · [6.4 MOBI](part06-ebook.html#ch-6-4) · [6.6 LIT/CHM](part06-ebook.html#ch-6-6) · [7.3 DjVu](part07-comic-metafile.html#ch-7-3)
+> **相关**：[6.4 PDF 滤镜](part05-pdf.html#ch-6-4) · [7.4 MOBI](part06-ebook.html#ch-7-4) · [7.6 LIT/CHM](part06-ebook.html#ch-7-6) · [8.3 DjVu](part07-comic-metafile.html#ch-8-3)
 
 ### 问题
 
@@ -391,7 +391,7 @@ PDF 侧还要认：`FlateDecode` `LZWDecode` `ASCII85Decode` `ASCIIHexDecode` `R
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
-| 把 `fcCompressed` 当压缩算法 | 文字乱码但版式正确 | [4.2](part04-binary-office.html#ch-4-2) |
+| 把 `fcCompressed` 当压缩算法 | 文字乱码但版式正确 | [5.2](part04-binary-office.html#ch-5-2) |
 | GBK 当 UTF-8 硬解 | 半个汉字、`锟斤拷` | 嗅探 + 失败回退 |
 | LZX 块类型 3 未实现 | CHM 只有部分页正常 | `chm` 单测覆盖三种块 |
 | ASCII85 的 `z` 简写漏掉 | 图像花屏 | `pdf/filter_ASCII85Decoder.go` |
@@ -399,10 +399,10 @@ PDF 侧还要认：`FlateDecode` `LZWDecode` `ASCII85Decode` `ASCIIHexDecode` `R
 ---
 
 <a id="ch-2-6"></a>
-## 2.6 单位、度量与字体容器
+## 3.6 单位、度量与字体容器 {#ch-3-6}
 
 > **前置**：无
-> **相关**：[10.2 字体与度量](part10-layout.html#ch-10-2) · [9.4 单位与坐标](part09-model.html#ch-9-4) · [附录 B](appendix.html#app-b)
+> **相关**：[11.2 字体与度量](part10-layout.html#ch-11-2) · [10.4 单位与坐标](part09-model.html#ch-10-4) · [附录 B](appendix.html#app-b)
 
 ### 问题
 
@@ -420,7 +420,7 @@ Office 生态里至少有 **7 种长度单位**，来源不同、基准不同：
 | 1/8 pt | — | 同上，注意与 eighth-point 同值不同名 |
 
 **单位错一位，全篇错位**，而且错得很均匀 —— 看上去像"排版算法错了"，
-实际上只是换算。所以 [13.1](part13-methodology.html#ch-13-1) 的保真度测试第一条永远是：先对齐单位。
+实际上只是换算。所以 [14.1](part13-methodology.html#ch-14-1) 的保真度测试第一条永远是：先对齐单位。
 
 ### 字体容器
 
@@ -440,7 +440,7 @@ Office 生态里至少有 **7 种长度单位**，来源不同、基准不同：
 ```
 
 **中文字体的陷阱**：很多中文字体的 `OS/2` 与 `hhea` 给出的 ascent/descent 不一致，
-用哪个会直接改变行高（[10.2](part10-layout.html#ch-10-2)）。
+用哪个会直接改变行高（[11.2](part10-layout.html#ch-11-2)）。
 本仓库因此把"字体度量"独立成缓存层（`docx/glyphcache/`），避免同名字体被混用。
 
 ### 陷阱与验证
@@ -493,12 +493,12 @@ good: px → pt → 一直用 pt → 最后一步才回 px
 
 **④ 为什么换算函数接受 `float64` 而不是 `int64`。**
 因为输入本来就是浮点（`w:sz` 可能写成 `21.5` 表示 10.75pt 字号），
-而且上游 [9.4 `CeNum`](part09-model.html#ch-9-4) 已经把"前端传来的小数"这一层挡掉了。
+而且上游 [10.4 `CeNum`](part09-model.html#ch-10-4) 已经把"前端传来的小数"这一层挡掉了。
 ⇒ 分工是：**入口宽容（`CeNum` 取整），中段精确（这里不做取整），出口决定精度**。
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. ZIP 有三层（局部头/中央目录/EOCD），OPC 有三件套（类型/关系/part）；
    **主文档靠 `.rels` 定位，不要硬编码路径**。
@@ -508,4 +508,4 @@ good: px → pt → 一直用 pt → 最后一步才回 px
 5. `fcCompressed` 是编码切换不是压缩；GBK 与 UTF-8 不能硬解。
 6. 七种单位、五种字体容器；**先对齐单位，再谈排版**。
 
-下一部进入第一个真正的语义层：[第 3 部 OOXML 家族](part03-ooxml.html)。
+下一章进入第一个真正的语义层：[第四章 OOXML 家族](part03-ooxml.html)。

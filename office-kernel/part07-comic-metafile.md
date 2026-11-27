@@ -1,6 +1,6 @@
 ---
-title: "第 7 部 漫画与元文件"
-sub: "7"
+title: "第八章 漫画与元文件"
+sub: "8"
 vol: "上卷 · 格式与解析"
 order: "7"
 book: true
@@ -8,29 +8,29 @@ date: "2026-11-27"
 desc: "CBZ、扫描书与 sidecar 元文件。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part06-ebook.html"
-nav_prev_title: "第 6 部 电子书家族"
+nav_prev_title: "第七章 电子书家族"
 nav_next: "/office-kernel/part08-lightweight-text.html"
-nav_next_title: "第 8 部 轻量文本格式"
+nav_next_title: "第九章 轻量文本格式"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 7 部 漫画与元文件
+# 第八章 漫画与元文件
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 6 部 电子书](part06-ebook.html) | **下一部**：[第 8 部 轻量文本](part08-lightweight-text.html)
+> **上一章**：[第七章 电子书](part06-ebook.html) | **下一章**：[第九章 轻量文本](part08-lightweight-text.html)
 
-这一部是"**图像世界**"和"**矢量元文件**"两块内容的合并。
+这一章是"**图像世界**"和"**矢量元文件**"两块内容的合并。
 它们在本书里的共同点是：**语义极少，实现难点全在格式怪癖上**。
 没有段落、没有样式、没有分页 —— 但也正因如此，这里的每一个坑都很具体。
 
 ---
 
 <a id="ch-7-1"></a>
-## 7.1 CBZ 与 CBR
+## 8.1 CBZ 与 CBR {#ch-8-1}
 
-> **前置**：[2.1 ZIP](part02-foundation.html#ch-2-1) · [1.6 嗅探](ch01-format-map.html#ch-1-6)
-> **相关**：[7.2 PDG](#ch-7-2) · [11.3 光栅化](part11-render.html#ch-11-3)
+> **前置**：[3.1 ZIP](part02-foundation.html#ch-3-1) · [2.6 嗅探](ch01-format-map.html#ch-2-6)
+> **相关**：[8.2 PDG](#ch-8-2) · [12.3 光栅化](part11-render.html#ch-12-3)
 
 ### 问题
 
@@ -65,7 +65,7 @@ p1.jpg  p2.jpg  p10.jpg  p11.jpg
 
 ### 嗅探注意
 
-`IsCBR` 在 `sniffType` 的**最前面**（[1.6](ch01-format-map.html#ch-1-6)），
+`IsCBR` 在 `sniffType` 的**最前面**（[2.6](ch01-format-map.html#ch-2-6)），
 因为它要处理"看起来像 ZIP 的 CBR"（RAR 的 ZIP 伪装）与 PDG 的分流。
 
 ### 陷阱与验证
@@ -80,10 +80,10 @@ p1.jpg  p2.jpg  p10.jpg  p11.jpg
 ---
 
 <a id="ch-7-2"></a>
-## 7.2 PDG
+## 8.2 PDG {#ch-8-2}
 
-> **前置**：[2.1 ZIP](part02-foundation.html#ch-2-1) · [7.1 CBZ](#ch-7-1)
-> **相关**：[6.6 CHM](part06-ebook.html#ch-6-6)
+> **前置**：[3.1 ZIP](part02-foundation.html#ch-3-1) · [8.1 CBZ](#ch-8-1)
+> **相关**：[7.6 CHM](part06-ebook.html#ch-7-6)
 
 ### 问题
 
@@ -143,15 +143,15 @@ bac  → 封底
 ---
 
 <a id="ch-7-3"></a>
-## 7.3 DjVu
+## 8.3 DjVu {#ch-8-3}
 
-> **前置**：[2.5 BZZ / IW44](part02-foundation.html#ch-2-5)
-> **相关**：[5.4 图像滤镜](part05-pdf.html#ch-5-4) · [11.3 光栅化](part11-render.html#ch-11-3)
+> **前置**：[3.5 BZZ / IW44](part02-foundation.html#ch-3-5)
+> **相关**：[6.4 图像滤镜](part05-pdf.html#ch-6-4) · [12.3 光栅化](part11-render.html#ch-12-3)
 
 
-![图 7-3](assets/fig-07-1-djvu-layers.svg)
+![图 8-3](assets/fig-08-1-djvu-layers.svg)
 
-*图 7-3　DjVu 的块树与三层合成：背景层、前景层、隐藏文本层*
+*图 8-3　DjVu 的块树与三层合成：背景层、前景层、隐藏文本层*
 
 ### 问题
 
@@ -198,7 +198,7 @@ JB2 不是"每页一张位图"，而是"**一张共享符号字典 + 每页的�
 
 小波编码，逐块细化（同一页可能有多个 `BG44`，每个都让图像更清晰）。
 实现上可以用"解完所有 BG44 再显示"，也可以"先显示低清再细化"。
-后者对体验更好，但要求渲染管线支持"局部更新"（[10.11 增量排版](part10-layout.html#ch-10-11)）。
+后者对体验更好，但要求渲染管线支持"局部更新"（[11.11 增量排版](part10-layout.html#ch-11-11)）。
 
 ### 陷阱与验证
 
@@ -212,10 +212,10 @@ JB2 不是"每页一张位图"，而是"**一张共享符号字典 + 每页的�
 ---
 
 <a id="ch-7-4"></a>
-## 7.4 EMF
+## 8.4 EMF {#ch-8-4}
 
-> **前置**：[2.6 单位](part02-foundation.html#ch-2-6) · [11.1 Display list](part11-render.html#ch-11-1)
-> **相关**：[7.5 WMF](#ch-7-5) · [3.4 docx 图片](part03-ooxml.html#ch-3-4)
+> **前置**：[3.6 单位](part02-foundation.html#ch-3-6) · [12.1 Display list](part11-render.html#ch-12-1)
+> **相关**：[8.5 WMF](#ch-8-5) · [4.4 docx 图片](part03-ooxml.html#ch-4-4)
 
 ### 问题
 
@@ -230,7 +230,7 @@ EMR_*                   ← 绘图记录
 EMR_EOF
 ```
 
-判据：`data[40:44] == " EMF"`（注意**前导空格**），这也是 [1.6](ch01-format-map.html#ch-1-6) 的判据。
+判据：`data[40:44] == " EMF"`（注意**前导空格**），这也是 [2.6](ch01-format-map.html#ch-2-6) 的判据。
 
 ### 必须正确处理的几类记录
 
@@ -269,10 +269,10 @@ EMF 里的位图**常常比目标区域小**，需要缩放。缩放算法直接
 ---
 
 <a id="ch-7-5"></a>
-## 7.5 WMF
+## 8.5 WMF {#ch-8-5}
 
-> **前置**：[7.4 EMF](#ch-7-4) · [2.6 单位](part02-foundation.html#ch-2-6)
-> **相关**：[1.7 魔数](ch01-format-map.html#ch-1-7)
+> **前置**：[8.4 EMF](#ch-8-4) · [3.6 单位](part02-foundation.html#ch-3-6)
+> **相关**：[2.7 魔数](ch01-format-map.html#ch-2-7)
 
 ### 问题
 
@@ -288,7 +288,7 @@ WMF 是 EMF 的前身，更老、更粗糙，而且有**两种头**。
 | **Aldus placeable** | `D7 CD C6 9A`（`0x9AC6CDD7`） | 22 字节头，含 `left/top/right/bottom` 与 `inch` |
 
 placeable 头给出的是**真实边界**，标准头没有 —— 所以 placeable 更好渲染。
-`sniffType` 里 `D7 CD C6 9A` 是最后一条判据（[1.7](ch01-format-map.html#ch-1-7)），
+`sniffType` 里 `D7 CD C6 9A` 是最后一条判据（[2.7](ch01-format-map.html#ch-2-7)），
 因为它是"只在没有别的匹配时才看"的兜底。
 
 ### 与 EMF 的差异
@@ -312,7 +312,7 @@ placeable 头给出的是**真实边界**，标准头没有 —— 所以 placea
 ③ 如果包围盒退化为 0（全部在原点），退到"用图片在文档里的显示尺寸"
 ```
 
-这是**必须在 [3.4](part03-ooxml.html#ch-3-4) 的图片路径里配合**的：
+这是**必须在 [4.4](part03-ooxml.html#ch-4-4) 的图片路径里配合**的：
 docx 里有 `wp:extent`（EMU），那就是"作者期望的显示尺寸"，是最后的保险。
 
 ### 陷阱与验证
@@ -383,11 +383,11 @@ RECTANGLE 133,1650,-133,-1650     ; brush = BS_NULL，pen = 1px 黑
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. CBZ 排序要**自然序**；CBR 的固实压缩决定了它**不能随机访问**。
 2. PDG 有三形态 + 前缀优先级表（`cov→bok→leg→fow→dir→正文→att→bac`）+ 坏页占位。
 3. DjVu 是**三层合成**（背景 IW44 + 前景 JB2 + 文本），JB2 依赖共享字典。
 4. EMF/WMF 的坑高度具体：`BS_NULL` 不是黑、map mode 决定缩放、WMF 记录长度是 WORD。
 
-下一部回到文字，但是最轻的那种：[第 8 部](part08-lightweight-text.html)。
+下一章回到文字，但是最轻的那种：[第九章](part08-lightweight-text.html)。

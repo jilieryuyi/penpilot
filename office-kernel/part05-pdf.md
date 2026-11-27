@@ -1,6 +1,6 @@
 ---
-title: "第 5 部 PDF 解析"
-sub: "5"
+title: "第六章 PDF 解析"
+sub: "6"
 vol: "上卷 · 格式与解析"
 order: "5"
 book: true
@@ -8,17 +8,17 @@ date: "2026-11-27"
 desc: "xref、对象流、字体与编码，中文复制乱码的根因。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part04-binary-office.html"
-nav_prev_title: "第 4 部 二进制 Office"
+nav_prev_title: "第五章 二进制 Office"
 nav_next: "/office-kernel/part06-ebook.html"
-nav_next_title: "第 6 部 电子书家族"
+nav_next_title: "第七章 电子书家族"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 5 部 PDF 解析
+# 第六章 PDF 解析
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 4 部 二进制 Office](part04-binary-office.html) | **下一部**：[第 6 部 电子书](part06-ebook.html)
+> **上一章**：[第五章 二进制 Office](part04-binary-office.html) | **下一章**：[第七章 电子书](part06-ebook.html)
 
 PDF 是全书**最难**的单一格式，原因不是语法复杂，而是：
 它的"正确行为"依赖大量可选特性，而且**文件本身经常是坏的**。
@@ -27,10 +27,10 @@ PDF 是全书**最难**的单一格式，原因不是语法复杂，而是：
 ---
 
 <a id="ch-5-1"></a>
-## 5.1 对象模型与 xref
+## 6.1 对象模型与 xref {#ch-6-1}
 
-> **前置**：[1.1 形态叠加](ch01-format-map.html#ch-1-1) · [2.5 滤镜](part02-foundation.html#ch-2-5)
-> **相关**：[5.2 内容流](#ch-5-2) · [11.6 PDF 写出](part11-render.html#ch-11-6)
+> **前置**：[2.1 形态叠加](ch01-format-map.html#ch-2-1) · [3.5 滤镜](part02-foundation.html#ch-3-5)
+> **相关**：[6.2 内容流](#ch-6-2) · [12.6 PDF 写出](part11-render.html#ch-12-6)
 
 ### 问题
 
@@ -142,10 +142,10 @@ func (pdf *Pdf) rebuildXref() {
 ---
 
 <a id="ch-5-2"></a>
-## 5.2 内容流解释器
+## 6.2 内容流解释器 {#ch-6-2}
 
-> **前置**：[5.1](#ch-5-1) · [11.1 Display list](part11-render.html#ch-11-1)
-> **相关**：[11.3 光栅化](part11-render.html#ch-11-3) · [5.3 字体](#ch-5-3)
+> **前置**：[6.1](#ch-6-1) · [12.1 Display list](part11-render.html#ch-12-1)
+> **相关**：[12.3 光栅化](part11-render.html#ch-12-3) · [6.3 字体](#ch-6-3)
 
 ### 问题
 
@@ -213,15 +213,15 @@ type GState struct {
 ---
 
 <a id="ch-5-3"></a>
-## 5.3 PDF 字体
+## 6.3 PDF 字体 {#ch-6-3}
 
-> **前置**：[5.2](#ch-5-2) · [2.6 字体容器](part02-foundation.html#ch-2-6)
-> **相关**：[2.5 编码](part02-foundation.html#ch-2-5) · [11.2 字形](part11-render.html#ch-11-2)
+> **前置**：[6.2](#ch-6-2) · [3.6 字体容器](part02-foundation.html#ch-3-6)
+> **相关**：[3.5 编码](part02-foundation.html#ch-3-5) · [12.2 字形](part11-render.html#ch-12-2)
 
 
-![图 5-3](assets/fig-05-1-font-cid.svg)
+![图 6-3](assets/fig-06-1-font-cid.svg)
 
-*图 5-3　PDF 文字的取字链：字节 → CMap 映射为 CID → CIDToGIDMap 映射为 GID → 字形；`ToUnicode` 是另一条通往「能复制」的支路*
+*图 6-3　PDF 文字的取字链：字节 → CMap 映射为 CID → CIDToGIDMap 映射为 GID → 字形；`ToUnicode` 是另一条通往「能复制」的支路*
 
 ### 问题
 
@@ -274,10 +274,10 @@ type GState struct {
 ---
 
 <a id="ch-5-4"></a>
-## 5.4 PDF 图像与滤镜
+## 6.4 PDF 图像与滤镜 {#ch-6-4}
 
-> **前置**：[2.5 压缩算法](part02-foundation.html#ch-2-5)
-> **相关**：[11.3 光栅化](part11-render.html#ch-11-3) · [7.3 DjVu](part07-comic-metafile.html#ch-7-3)
+> **前置**：[3.5 压缩算法](part02-foundation.html#ch-3-5)
+> **相关**：[12.3 光栅化](part11-render.html#ch-12-3) · [8.3 DjVu](part07-comic-metafile.html#ch-8-3)
 
 ### 问题
 
@@ -332,14 +332,14 @@ Flate/LZW 解码后往往还要跑一次预测器还原（TIFF Predictor 2 或 P
 ---
 
 <a id="ch-5-5"></a>
-## 5.5 结构、批注与可访问性
+## 6.5 结构、批注与可访问性 {#ch-6-5}
 
-> **前置**：[5.1](#ch-5-1)
-> **相关**：[12.1 编辑模型](part12-edit-product.html#ch-12-1) · [5.6 表单](#ch-5-6)
+> **前置**：[6.1](#ch-6-1)
+> **相关**：[13.1 编辑模型](part12-edit-product.html#ch-13-1) · [6.6 表单](#ch-6-6)
 
 ### 问题
 
-PDF 是 **fixed 世界**（[1.2](ch01-format-map.html#ch-1-2)）：页面上的一切都是画出来的，
+PDF 是 **fixed 世界**（[2.2](ch01-format-map.html#ch-2-2)）：页面上的一切都是画出来的，
 "这段文字是什么标题"并不存在于内容流里。这个信息在**结构树**里。
 
 ### 四个可选层
@@ -378,10 +378,10 @@ PDF 是 **fixed 世界**（[1.2](ch01-format-map.html#ch-1-2)）：页面上的�
 ---
 
 <a id="ch-5-6"></a>
-## 5.6 表单与签名
+## 6.6 表单与签名 {#ch-6-6}
 
-> **前置**：[5.5](#ch-5-5) · [2.3 加密](part02-foundation.html#ch-2-3)
-> **相关**：[12.2 回写](part12-edit-product.html#ch-12-2)
+> **前置**：[6.5](#ch-6-5) · [3.3 加密](part02-foundation.html#ch-3-3)
+> **相关**：[13.2 回写](part12-edit-product.html#ch-13-2)
 
 ### 问题
 
@@ -419,13 +419,13 @@ AcroForm 是 PDF 里唯一"结构化程度高到可以填"的部分，但它的�
 | **LTV** | 长期验证：把证书链与 CRL/OCSP 一起存进 `/DSS` |
 
 校验签名是**纯字节操作**：按 `/ByteRange` 取两段拼接，用 `/Contents` 里的证书验签。
-这和 [2.3](part02-foundation.html#ch-2-3) 的解密是两条独立通路。
+这和 [3.3](part02-foundation.html#ch-3-3) 的解密是两条独立通路。
 
 ### 为什么 PDF"只能增量修改"
 
 固定页世界的"文档"就是那些字节。你可以**追加**一个新版本的对象与 xref，
 让"最新对象"生效；但一旦重排或压缩原字节，所有签名与外部引用都会失效。
-这就是 [1.2](ch01-format-map.html#ch-1-2) 里"fixed 世界最多到只读+批注"的技术原因。
+这就是 [2.2](ch01-format-map.html#ch-2-2) 里"fixed 世界最多到只读+批注"的技术原因。
 
 ### 陷阱与验证
 
@@ -438,7 +438,7 @@ AcroForm 是 PDF 里唯一"结构化程度高到可以填"的部分，但它的�
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. xref 表不可信是常态，**必须能重建**；页面树必须防环。
 2. 内容流的本质是**状态栈 + 变换矩阵**；clip 不可逆，必须与栈同存。
@@ -447,4 +447,4 @@ AcroForm 是 PDF 里唯一"结构化程度高到可以填"的部分，但它的�
 5. 结构树/`/ActualText`/`/QuadPoints`/`/OC` 是四个"少一个就出怪事"的可选层。
 6. fixed 世界的根本限制：**只能增量追加**，这也是签名的前提。
 
-下一部进入电子书：[第 6 部](part06-ebook.html)。
+下一章进入电子书：[第七章](part06-ebook.html)。

@@ -1,6 +1,6 @@
 ---
-title: "第 4 部 二进制 Office"
-sub: "4"
+title: "第五章 二进制 Office"
+sub: "5"
 vol: "上卷 · 格式与解析"
 order: "4"
 book: true
@@ -8,36 +8,36 @@ date: "2026-11-27"
 desc: "OLE2 / CFB 复合文档：FIB、片段表、目录流。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part03-ooxml.html"
-nav_prev_title: "第 3 部 OOXML 家族"
+nav_prev_title: "第四章 OOXML 家族"
 nav_next: "/office-kernel/part05-pdf.html"
-nav_next_title: "第 5 部 PDF 解析"
+nav_next_title: "第六章 PDF 解析"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 4 部 二进制 Office 逆向
+# 第五章 二进制 Office 逆向
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 3 部 OOXML](part03-ooxml.html) | **下一部**：[第 5 部 PDF](part05-pdf.html)
+> **上一章**：[第四章 OOXML](part03-ooxml.html) | **下一章**：[第六章 PDF](part05-pdf.html)
 
-这一部的三个格式（doc / xls / ppt）共享同一个容器（CFB，[2.2](part02-foundation.html#ch-2-2)），
+这一章的三个格式（doc / xls / ppt）共享同一个容器（CFB，[3.2](part02-foundation.html#ch-3-2)），
 但内部结构**互不相同**。共同点是：没有 XML、偏移靠手算、容错全靠自己。
 
-**核心策略**：不在旧格式上做完整编辑，而是**读出来 → 归化成 OOXML → 走同一条引擎**（[4.5](#ch-4-5)）。
+**核心策略**：不在旧格式上做完整编辑，而是**读出来 → 归化成 OOXML → 走同一条引擎**（[5.5](#ch-5-5)）。
 这一步把"支持 3 种格式"降维成"1 套语义 + 3 个 Reader"。
 
 > 🧠 **开篇先建一个直觉**：[模型 1：集装箱码头](mental-models.html#mm-1)。
 > 这里的箱子（CFB）没有目录树索引，只有一个**链表**（FAT）；
 > 而"箱子里装的东西"（FIB / 片段表 / 目录流）又是三套完全不同的摆放法。
-> 这一部的难点不在格式多，而在**同一个容器里住了三个互相不认识的租客**。
+> 这一章的难点不在格式多，而在**同一个容器里住了三个互相不认识的租客**。
 
 ---
 
 <a id="ch-4-1"></a>
-## 4.1 `.doc` 总图
+## 5.1 `.doc` 总图 {#ch-5-1}
 
-> **前置**：[2.2 OLE2](part02-foundation.html#ch-2-2)
-> **相关**：[4.2 正文](#ch-4-2) · [4.5 归一化](#ch-4-5)
+> **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2)
+> **相关**：[5.2 正文](#ch-5-2) · [5.5 归一化](#ch-5-5)
 
 ### 问题
 
@@ -64,7 +64,7 @@ Data           ← 可选
 | `fWhichTblStm` | 选 0Table 还是 1Table |
 | `fcMin` / `ccpText` | 正文在 `WordDocument` 流的范围 |
 | `fcClx` / `lcbClx` | 表流中 CLX（piece table）的位置 |
-| `fEncrypted` / `fObfuscated` | 是否加密（[2.3](part02-foundation.html#ch-2-3)） |
+| `fEncrypted` / `fObfuscated` | 是否加密（[3.3](part02-foundation.html#ch-3-3)） |
 
 ### 陷阱与验证
 
@@ -77,10 +77,10 @@ Data           ← 可选
 ---
 
 <a id="ch-4-2"></a>
-## 4.2 `.doc` 正文
+## 5.2 `.doc` 正文 {#ch-5-2}
 
-> **前置**：[4.1](#ch-4-1) · [2.5 `fcCompressed`](part02-foundation.html#ch-2-5)
-> **相关**：[3.2 docx 正文](part03-ooxml.html#ch-3-2) · [9.3 双向转换](part09-model.html#ch-9-3)
+> **前置**：[5.1](#ch-5-1) · [3.5 `fcCompressed`](part02-foundation.html#ch-3-5)
+> **相关**：[4.2 docx 正文](part03-ooxml.html#ch-4-2) · [10.3 双向转换](part09-model.html#ch-10-3)
 
 ### 问题
 
@@ -125,7 +125,7 @@ for i in 0..n-1:
 
 - **CHPX**（字符属性）：`FKP` 页里，按 `fc` 二分查找，拿到 `grpprl`（一串属性操作码）；
 - **PAPX**（段落属性）：同构，多一层 `istd`（样式索引）；
-- **STSH**（样式表）：`std` 数组 + `lpstd`，`basedOn` 形成继承链（同 [3.3](part03-ooxml.html#ch-3-3)）。
+- **STSH**（样式表）：`std` 数组 + `lpstd`，`basedOn` 形成继承链（同 [4.3](part03-ooxml.html#ch-4-3)）。
 
 属性是**操作码流**（`sprm` + 操作数），不是结构化字段。必须有张操作码表才能解。
 
@@ -135,7 +135,7 @@ for i in 0..n-1:
 |---|---|---|
 | 忘记 `fc & 0x3FFFFFFF` | 偏移巨大，读不到 | 掩码 |
 | 8 位 piece 不除 2 | 文字成段跳错 | `fc/2` |
-| `fCompressed` 当压缩 | 乱码但版式对 | [2.5](part02-foundation.html#ch-2-5) |
+| `fCompressed` 当压缩 | 乱码但版式对 | [3.5](part02-foundation.html#ch-3-5) |
 | 按顺序读 piece 而不按 CP | 文字顺序错乱 | 按 CP 升序 |
 
 ### 实践切片：样式继承链必须自带"访问集"
@@ -185,15 +185,15 @@ func (ss *docStylesheet) resolvePara(stds []stdRec, istd int, seen map[int]bool)
 而是“行距 0、缩进 0、对齐未设”这种**非法状态**。
 
 > 这与 [事故 9 样式成环](postmortems.html#pm-9) 是同一个现场；
-> docx 侧的 `basedOn`（[3.3 四张表](part03-ooxml.html#ch-3-3)）是同一个问题的另一份实现。
+> docx 侧的 `basedOn`（[4.3 四张表](part03-ooxml.html#ch-4-3)）是同一个问题的另一份实现。
 
 ---
 
 <a id="ch-4-3"></a>
-## 4.3 `.xls`（BIFF8）
+## 5.3 `.xls`（BIFF8） {#ch-5-3}
 
-> **前置**：[2.2 OLE2](part02-foundation.html#ch-2-2) · [3.6 xlsx 样式](part03-ooxml.html#ch-3-6)
-> **相关**：[4.5 归一化](#ch-4-5) · [12.5 表格交互](part12-edit-product.html#ch-12-5)
+> **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2) · [4.6 xlsx 样式](part03-ooxml.html#ch-4-6)
+> **相关**：[5.5 归一化](#ch-5-5) · [13.5 表格交互](part12-edit-product.html#ch-13-5)
 
 ### 问题
 
@@ -229,7 +229,7 @@ type Formula struct {
 }
 ```
 
-和 xlsx 的 `<f>`/`<v>` 同一个道理（[3.6](part03-ooxml.html#ch-3-6)）：
+和 xlsx 的 `<f>`/`<v>` 同一个道理（[4.6](part03-ooxml.html#ch-4-6)）：
 **不重算时显示缓存值**。反编译公式文本很难，但"保留缓存值 + 原样写回"能保证不破坏文件。
 
 ### 绘图：`msoDrawingGroup`
@@ -250,10 +250,10 @@ type Formula struct {
 ---
 
 <a id="ch-4-4"></a>
-## 4.4 `.ppt`
+## 5.4 `.ppt` {#ch-5-4}
 
-> **前置**：[2.2 OLE2](part02-foundation.html#ch-2-2)
-> **相关**：[3.8 pptx 继承链](part03-ooxml.html#ch-3-8) · [10.12 画布世界](part10-layout.html#ch-10-12)
+> **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2)
+> **相关**：[4.8 pptx 继承链](part03-ooxml.html#ch-4-8) · [11.12 画布世界](part10-layout.html#ch-11-12)
 
 ### 问题
 
@@ -301,15 +301,15 @@ Current User 流
 ---
 
 <a id="ch-4-5"></a>
-## 4.5 归一化策略
+## 5.5 归一化策略 {#ch-5-5}
 
-> **前置**：[4.2](#ch-4-2) · [4.3](#ch-4-3) · [4.4](#ch-4-4) · [3.9 写回](part03-ooxml.html#ch-3-9)
-> **相关**：[9.1 语义真源](part09-model.html#ch-9-1) · [0.3 统一抽象](part00-intro.html#ch-0-3)
+> **前置**：[5.2](#ch-5-2) · [5.3](#ch-5-3) · [5.4](#ch-5-4) · [4.9 写回](part03-ooxml.html#ch-4-9)
+> **相关**：[10.1 语义真源](part09-model.html#ch-10-1) · [1.3 统一抽象](part00-intro.html#ch-1-3)
 
 
-![图 4-5](assets/fig-04-1-normalize.svg)
+![图 5-5](assets/fig-05-1-normalize.svg)
 
-*图 4-5　三条二进制 Reader（`.doc` / `.xls` / `.ppt`）各自解析，最终汇入同一套语义模型，再交给渲染与导出*
+*图 5-5　三条二进制 Reader（`.doc` / `.xls` / `.ppt`）各自解析，最终汇入同一套语义模型，再交给渲染与导出*
 
 ### 问题
 
@@ -320,12 +320,12 @@ Current User 流
 
 | 输入 | 中间形态 | 出口 |
 |---|---|---|
-| `.doc` | docx AST（同 [3.2](part03-ooxml.html#ch-3-2) 的 `Paragraph`/`Run`） | 渲染 / 导出 PDF / 另存 docx |
+| `.doc` | docx AST（同 [4.2](part03-ooxml.html#ch-4-2) 的 `Paragraph`/`Run`） | 渲染 / 导出 PDF / 另存 docx |
 | `.xls` | xlsx 模型（工作表 + 稀疏单元格 + 样式索引） | 渲染 / 导出 xlsx |
 | `.ppt` | pptx 模型（slide + spTree + 五层继承） | 渲染 / 导出 pptx |
 
 对应方法就是接口之外的 `ExportDocx` / `ExportXLSX` / `ExportPPTX`
-（它们**故意不在** `document.Office` 上，见 [0.3](part00-intro.html#ch-0-3)）。
+（它们**故意不在** `document.Office` 上，见 [1.3](part00-intro.html#ch-1-3)）。
 
 ### 报损：必须如实
 
@@ -350,11 +350,11 @@ Current User 流
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. `.doc`：先读 FIB（`nFib` + `fWhichTblStm`），再解 piece table（`fc & mask`、`fc/2`）。
 2. `.xls`：SST（含 `CONTINUE`）、XF/XFExt（调色板 + 精确 RGB）、公式缓存值。
 3. `.ppt`：先建 persist 对象表，文本在 atom 里按 run 切；**不做原地保存，只另存为**。
 4. 归一化是唯一的规模化路径：3 个 Reader → 1 套语义 → N 个出口；损失必须如实报告。
 
-下一部面对最难的单一格式：[第 5 部 PDF](part05-pdf.html)。
+下一章面对最难的单一格式：[第六章 PDF](part05-pdf.html)。

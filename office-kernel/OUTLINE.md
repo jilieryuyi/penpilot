@@ -14,16 +14,16 @@ tags: ["Office", "文档引擎"]
 > **v1 → v2 的改动**
 >
 > 1. v1 按「格式优先」组织（先格式地图，再逐族拆解析）—— 这条**保持不变**，它是全书地基。
-> 2. 新增**第四卷《AI 原生内核与工程深水区》**（第 14–16 部）：确定性内核对上概率性模型之后，
+> 2. 新增**第四卷《AI 原生内核与工程深水区》**（第 15–17 章）：确定性内核对上概率性模型之后，
 >    多出来的一整类问题（不可变寻址、原子工具、熔断、事务边界、三本 diff 账）。
-> 3. 新增两个**贯穿式侧栏**（不是部，可以任一处跳读）：[心智模型集](mental-models.html) 与
+> 3. 新增两个**贯穿式侧栏**（不是章，可以任一处跳读）：[心智模型集](mental-models.html) 与
 >    [事故解剖室](postmortems.html)。
 > 4. 新增 **附录 G 动手实验台**（L1–L4 四级），让「读完」变成「能做」。
-> 5. 第 13 部从 4 章扩到 **6 章**：补 13.5 零拷贝与缓存预算、13.6 多端宿主隔离。
+> 5. 第十四章从 4 节扩到 **6 节**：补 14.5 零拷贝与缓存预算、14.6 多端宿主隔离。
 >
 > **v2 → v3 的改动**
 >
-> 6. 新增**第五卷《架构与性能硬仗》**（第 17 部）：这一卷是**复盘卷**，不引入新概念，
+> 6. 新增**第五卷《架构与性能硬仗》**（第十八章）：这一卷是**复盘卷**，不引入新概念，
 >    只回答「前面那些机制是怎么变成现在这样的」。素材全部来自仓库里的原始档案：
 >    `LARGE_DOCX_STREAM_ARCHITECTURE.md`（WASM 时代架构）、`editor/README.md`（服务端时代宣告）、
 >    四份 `*_perf_report.md`（docx / office / xlsx 公式 / pdf 实测 A/B）、
@@ -36,29 +36,29 @@ tags: ["Office", "文档引擎"]
 
 ## 全书结构：五卷
 
-| 卷 | 部 | 主题 | 一句话 |
+| 卷 | 章 | 主题 | 一句话 |
 |---|---|---|---|
-| **上卷《格式与解析》** | 0–8 | 格式地图 → 通用地基 → 逐族解析 | 把任意字节变成统一的中间表示 |
-| **中卷《模型与排版》** | 9–11 | 中间表示 → 排版 → 绘制输出 | 把模型变成几何与像素 |
-| **下卷《编辑与产品化》** | 12–13 | 回写、交互、工程方法、性能与宿主 | 把像素变回可编辑、可保存的产品 |
-| **第四卷《AI 原生内核》** | 14–16 | 桥接 → 原子工具 → 事务与 Diff | 让模型能安全地改文档，且改坏了能撤回 |
-| **第五卷《架构与性能硬仗》** | 17 | 运行形态演进 → 大文档流水线 → 增量重算 → 四场性能战役 | **复盘卷**：这些机制为什么长成这样 |
+| **上卷《格式与解析》** | 1–9 | 格式地图 → 通用地基 → 逐族解析 | 把任意字节变成统一的中间表示 |
+| **中卷《模型与排版》** | 10–12 | 中间表示 → 排版 → 绘制输出 | 把模型变成几何与像素 |
+| **下卷《编辑与产品化》** | 13–14 | 回写、交互、工程方法、性能与宿主 | 把像素变回可编辑、可保存的产品 |
+| **第四卷《AI 原生内核》** | 15–17 | 桥接 → 原子工具 → 事务与 Diff | 让模型能安全地改文档，且改坏了能撤回 |
+| **第五卷《架构与性能硬仗》** | 18 | 运行形态演进 → 大文档流水线 → 增量重算 → 四场性能战役 | **复盘卷**：这些机制为什么长成这样 |
 
 全书骨架对齐本仓库真实分层：
 
 ```
-字节 → [第1部 格式地图] → [第2部 容器/加密/XML 地基]
-     → [第3–8部 各家族解析] → [第9部 统一中间表示]
-     → [第10部 排版] → [第11部 绘制/输出] → [第12部 回写/编辑/产品]
-     → [第13部 工程方法/性能/宿主] → [第14–16部 AI 桥接/工具/事务]
-     → [第17部 架构演进与性能战役（复盘）] → 字节
+字节 → [第二章 格式地图] → [第三章 容器/加密/XML 地基]
+     → [第4–9章 各家族解析] → [第十章 统一中间表示]
+     → [第十一章 排版] → [第十二章 绘制/输出] → [第十三章 回写/编辑/产品]
+     → [第十四章 工程方法/性能/宿主] → [第15–17章 AI 桥接/工具/事务]
+     → [第十八章 架构演进与性能战役（复盘）] → 字节
 ```
 
-### 贯穿式侧栏（不占部号，任意处可跳读）
+### 贯穿式侧栏（不占章号，任意处可跳读）
 
 | 侧栏 | 定位 | 什么时候看 |
 |---|---|---|
-| [心智模型集](mental-models.html) | 8 个类比（集装箱码头 / 四种房子 / 三层档案 / 灯光单 / 门牌号 vs GPS / 手术刀+实习生 / 围挡+验收单 …） | **第一次读某部之前**，先建立直觉 |
+| [心智模型集](mental-models.html) | 8 个类比（集装箱码头 / 四种房子 / 三层档案 / 灯光单 / 门牌号 vs GPS / 手术刀+实习生 / 围挡+验收单 …） | **第一次读某章之前**，先建立直觉 |
 | [事故解剖室](postmortems.html) | 9 例真实事故，按「症状 → 误判 → 真因 → 判据」写 | **读完之后**，看自己会不会误判 |
 
 ---
@@ -90,172 +90,172 @@ tags: ["Office", "文档引擎"]
 
 # 上卷《格式与解析》
 
-## 第 0 部 导读（3 章）
+## 第一章 导读（3 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 0.1 | 为什么手搓 | 不用 COM / LibreOffice / 商业 SDK 的四个理由：确定性、可编辑、可裁剪、可回写；"能看"与"能改"是两个量级 |
-| 0.2 | 三条主线 | 读（字节→模型）、排（模型→几何）、写（模型→字节）；为什么三条线必须共用一套中间表示 |
-| 0.3 | 统一的文档抽象 | `document.Office` 六个方法就是最小闭环；哪些能力**故意**不在接口上（`ExportDocx` 等）；为什么 CBZ/PDG 不在其中 |
+| 1.1 | 为什么手搓 | 不用 COM / LibreOffice / 商业 SDK 的四个理由：确定性、可编辑、可裁剪、可回写；"能看"与"能改"是两个量级 |
+| 1.2 | 三条主线 | 读（字节→模型）、排（模型→几何）、写（模型→字节）；为什么三条线必须共用一套中间表示 |
+| 1.3 | 统一的文档抽象 | `document.Office` 六个方法就是最小闭环；哪些能力**故意**不在接口上（`ExportDocx` 等）；为什么 CBZ/PDG 不在其中 |
 
-## 第 1 部 格式全景与规范参考（7 章）★ 当前起点
+## 第二章 格式全景与规范参考（7 节）★ 当前起点
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 1.1 | 三种字节形态 | **容器型**（ZIP/CFB/PDB）、**记录型**（BIFF/Escher/EMF）、**文本型**（XML/RTF/CSV）；一个文件可以同时是三者（PDF 既是文本语法又嵌二进制流） |
-| 1.2 | 四种文档世界 | `World = flow / grid / canvas / fixed`：决定"页"如何产生、哪些编辑在语义上成立；**世界 ≠ 格式家族**（docx 与 pdf 都能存文字，但一个是流式一个是固定页） |
-| 1.3 | 家族树与亲缘关系 | 谁是谁的容器（docx 是 ZIP；doc 是 CFB；epub/odt/docx/cbz 同为 ZIP 但四族）、谁是谁的变体（MOBI vs KF8、ODT vs OTT、CHM vs CHW）、改名后的归属 |
-| 1.4 | 规范参考地图 | 一张表说清：哪份规范管哪一段、规范里最该先读哪几节、哪些格式**没有**公开规范（MOBI/KF8/LIT/CHM 只有逆向文档） |
-| 1.5 | 格式身份证表 | 全格式一览：魔数 / 扩展名 / MIME / 容器 / 压缩 / 加密 / 有否文本层 / 世界 / 难度星级 / L3 能否写回 |
-| 1.6 | 判定顺序为什么不能随便排 | `sniffType` 的真实次序与四条硬约束：RAR 必须最先、FB2 必须在 `IsText` 之前、LIT/CHM 必须在 `IsHtml` 之前、OLE2 三兄弟魔数分不开只能看流表 |
-| 1.7 | 先看一眼的三条命令 | hexdump 前 64 字节 / `unzip -l` 看成员 / 本仓库 `--cmd=meta` 与 `--cmd=info`；为什么调试从"看图"开始而不是从读代码开始 |
+| 2.1 | 三种字节形态 | **容器型**（ZIP/CFB/PDB）、**记录型**（BIFF/Escher/EMF）、**文本型**（XML/RTF/CSV）；一个文件可以同时是三者（PDF 既是文本语法又嵌二进制流） |
+| 2.2 | 四种文档世界 | `World = flow / grid / canvas / fixed`：决定"页"如何产生、哪些编辑在语义上成立；**世界 ≠ 格式家族**（docx 与 pdf 都能存文字，但一个是流式一个是固定页） |
+| 2.3 | 家族树与亲缘关系 | 谁是谁的容器（docx 是 ZIP；doc 是 CFB；epub/odt/docx/cbz 同为 ZIP 但四族）、谁是谁的变体（MOBI vs KF8、ODT vs OTT、CHM vs CHW）、改名后的归属 |
+| 2.4 | 规范参考地图 | 一张表说清：哪份规范管哪一段、规范里最该先读哪几节、哪些格式**没有**公开规范（MOBI/KF8/LIT/CHM 只有逆向文档） |
+| 2.5 | 格式身份证表 | 全格式一览：魔数 / 扩展名 / MIME / 容器 / 压缩 / 加密 / 有否文本层 / 世界 / 难度星级 / L3 能否写回 |
+| 2.6 | 判定顺序为什么不能随便排 | `sniffType` 的真实次序与四条硬约束：RAR 必须最先、FB2 必须在 `IsText` 之前、LIT/CHM 必须在 `IsHtml` 之前、OLE2 三兄弟魔数分不开只能看流表 |
+| 2.7 | 先看一眼的三条命令 | hexdump 前 64 字节 / `unzip -l` 看成员 / 本仓库 `--cmd=meta` 与 `--cmd=info`；为什么调试从"看图"开始而不是从读代码开始 |
 
-## 第 2 部 通用地基：容器、压缩、加密、XML、单位（6 章）
+## 第三章 通用地基：容器、压缩、加密、XML、单位（6 节）
 
-这一部不针对任何单一格式，但**每个格式都要用到**；顺序即依赖顺序。
+这一章不针对任何单一格式，但**每个格式都要用到**；顺序即依赖顺序。
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 2.1 | ZIP 与 OPC 包 | 中央目录 / 局部头 / 数据描述符；`[Content_Types].xml`、`_rels/.rels`、part 命名与关系类型；为什么不能硬编码 `word/document.xml` |
-| 2.2 | OLE2 / CFB | 头（SectorShift 512/4096）、MSAT/FAT/MiniFAT、目录树、流边界、零长度流与截断容错；`IsDoc/IsXls/IsPpt` 的探针方式 |
-| 2.3 | 文档加密 | Standard handler R2–R4、Agile（AES+HMAC）、RC4/AES 流内 `Filter`、CFB 的 Extensible encryption 为何不支持；`WithPassword` 的失败语义 |
-| 2.4 | XML 层为什么不用 `encoding/xml` | 命名空间前缀爆炸、属性顺序有意义、未知节点必须原样保留、`xml:space`；自研轻量 DOM 的取舍与序列化幂等 |
-| 2.5 | 压缩与编码算法 | DEFLATE / LZX / PalmDOC / HUFF-CDIC / BZZ / IW44 / JB2 的定位（谁解谁）；字符编码：GBK/GB18030、UTF-16、`fcCompressed` |
-| 2.6 | 单位、度量与字体容器 | twip/EMU/pt/px/half-point/1-100mm/1-8pt；sfnt（ttf/otf/ttc/woff）表目录；为什么单位错一位会全线错位 |
+| 3.1 | ZIP 与 OPC 包 | 中央目录 / 局部头 / 数据描述符；`[Content_Types].xml`、`_rels/.rels`、part 命名与关系类型；为什么不能硬编码 `word/document.xml` |
+| 3.2 | OLE2 / CFB | 头（SectorShift 512/4096）、MSAT/FAT/MiniFAT、目录树、流边界、零长度流与截断容错；`IsDoc/IsXls/IsPpt` 的探针方式 |
+| 3.3 | 文档加密 | Standard handler R2–R4、Agile（AES+HMAC）、RC4/AES 流内 `Filter`、CFB 的 Extensible encryption 为何不支持；`WithPassword` 的失败语义 |
+| 3.4 | XML 层为什么不用 `encoding/xml` | 命名空间前缀爆炸、属性顺序有意义、未知节点必须原样保留、`xml:space`；自研轻量 DOM 的取舍与序列化幂等 |
+| 3.5 | 压缩与编码算法 | DEFLATE / LZX / PalmDOC / HUFF-CDIC / BZZ / IW44 / JB2 的定位（谁解谁）；字符编码：GBK/GB18030、UTF-16、`fcCompressed` |
+| 3.6 | 单位、度量与字体容器 | twip/EMU/pt/px/half-point/1-100mm/1-8pt；sfnt（ttf/otf/ttc/woff）表目录；为什么单位错一位会全线错位 |
 
-## 第 3 部 OOXML 家族：从包到语义（9 章）
+## 第四章 OOXML 家族：从包到语义（9 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 3.1 | OOXML 包解析最小闭环 | 读 `[Content_Types].xml` → 读 `_rels` → 定位主 part；`docx/xlsx/pptx` 三个入口共用这一层（`opc`/`opc_parse.go`） |
-| 3.2 | docx：正文流 | `document.xml` → `w:p` / `w:r` / `w:t`；段落与 run 的边界、`w:proofErr` 等噪声节点、`w:sdt` 包裹 |
-| 3.3 | docx：四张表 | `styles.xml`（继承链 + toggle 语义）、`numbering.xml`（编号空间）、`theme1.xml`（字体与颜色）、`settings.xml`（兼容开关） |
-| 3.4 | docx：块级对象 | 表格（`tblGrid`/`vMerge`/嵌套）、图片（`a:blip` + `rId` 递归）、页眉页脚、域（`fldSimple`/`instrText`）、批注与修订 |
-| 3.5 | xlsx：三张核心 part | `workbook.xml` / `worksheet.xml` / `sharedStrings.xml`；稀疏 `r`/`c` 引用、`t="s"` 与内联字符串、合并区 |
-| 3.6 | xlsx：样式与公式 | `styles.xml` 的 `cellXfs` 索引语义；`<f>` 公式文本 + `<v>` 缓存值为什么必须成对保留；共享公式与数组公式 |
-| 3.7 | xlsx：绘图与图表 part | `drawing*.xml` 锚点、`chart*.xml`、`DISPIMG`/`richValue`/`cellImages` 三套历史机制 |
-| 3.8 | pptx：继承链 | `presentation.xml` → `slide` → `slideLayout` → `slideMaster` → `theme`；占位符、`spTree` 顺序即 z 序 |
-| 3.9 | OOXML 的关系网与写回 | `rId` 重排、`[Content_Types]` 同步、未知节点透传；round-trip 的"等价"判据（自闭合 / 属性序 / 空白） |
+| 4.1 | OOXML 包解析最小闭环 | 读 `[Content_Types].xml` → 读 `_rels` → 定位主 part；`docx/xlsx/pptx` 三个入口共用这一层（`opc`/`opc_parse.go`） |
+| 4.2 | docx：正文流 | `document.xml` → `w:p` / `w:r` / `w:t`；段落与 run 的边界、`w:proofErr` 等噪声节点、`w:sdt` 包裹 |
+| 4.3 | docx：四张表 | `styles.xml`（继承链 + toggle 语义）、`numbering.xml`（编号空间）、`theme1.xml`（字体与颜色）、`settings.xml`（兼容开关） |
+| 4.4 | docx：块级对象 | 表格（`tblGrid`/`vMerge`/嵌套）、图片（`a:blip` + `rId` 递归）、页眉页脚、域（`fldSimple`/`instrText`）、批注与修订 |
+| 4.5 | xlsx：三张核心 part | `workbook.xml` / `worksheet.xml` / `sharedStrings.xml`；稀疏 `r`/`c` 引用、`t="s"` 与内联字符串、合并区 |
+| 4.6 | xlsx：样式与公式 | `styles.xml` 的 `cellXfs` 索引语义；`<f>` 公式文本 + `<v>` 缓存值为什么必须成对保留；共享公式与数组公式 |
+| 4.7 | xlsx：绘图与图表 part | `drawing*.xml` 锚点、`chart*.xml`、`DISPIMG`/`richValue`/`cellImages` 三套历史机制 |
+| 4.8 | pptx：继承链 | `presentation.xml` → `slide` → `slideLayout` → `slideMaster` → `theme`；占位符、`spTree` 顺序即 z 序 |
+| 4.9 | OOXML 的关系网与写回 | `rId` 重排、`[Content_Types]` 同步、未知节点透传；round-trip 的"等价"判据（自闭合 / 属性序 / 空白） |
 
-## 第 4 部 二进制 Office 逆向（5 章）
+## 第五章 二进制 Office 逆向（5 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 4.1 | `.doc` 总图 | FIB 字段地图、`WordDocument`/`0Table`/`1Table` 三条流、`fWhichTblStm`；只读 FIB 就能走一半 |
-| 4.2 | `.doc` 正文 | piece table（CLX/PlcPcd）、`fcCompressed`、CHPX/PAPX 属性块、样式表（STSH） |
-| 4.3 | `.xls`（BIFF8） | 记录流骨架、`SST`、`XF`/`XFExt`（56 色调色板 + 精确 RGB）、`FORMULA` 的缓存值、`msoDrawingGroup` |
-| 4.4 | `.ppt` | `Current User` 链、`PowerPoint Document` 的 persist 对象、Escher 容器、文本 atom、`SlideListWithText` |
-| 4.5 | 归一化策略 | 老格式统一走 `ExportDocx`/`ExportXLSX`/`ExportPPTX`，把"支持 N 种格式"降维成"3 种引擎 + N 个转换器"；哪一侧有损、如何如实报损 |
+| 5.1 | `.doc` 总图 | FIB 字段地图、`WordDocument`/`0Table`/`1Table` 三条流、`fWhichTblStm`；只读 FIB 就能走一半 |
+| 5.2 | `.doc` 正文 | piece table（CLX/PlcPcd）、`fcCompressed`、CHPX/PAPX 属性块、样式表（STSH） |
+| 5.3 | `.xls`（BIFF8） | 记录流骨架、`SST`、`XF`/`XFExt`（56 色调色板 + 精确 RGB）、`FORMULA` 的缓存值、`msoDrawingGroup` |
+| 5.4 | `.ppt` | `Current User` 链、`PowerPoint Document` 的 persist 对象、Escher 容器、文本 atom、`SlideListWithText` |
+| 5.5 | 归一化策略 | 老格式统一走 `ExportDocx`/`ExportXLSX`/`ExportPPTX`，把"支持 N 种格式"降维成"3 种引擎 + N 个转换器"；哪一侧有损、如何如实报损 |
 
-## 第 5 部 PDF 解析（6 章）
+## 第六章 PDF 解析（6 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 5.1 | 对象模型与 xref | 8 种对象类型、`trailer`/`/Encrypt`、xref 表 / xref 流 / 对象流、页面树环检测、退化 xref 修复、线性化读 |
-| 5.2 | 内容流解释器 | 图形状态栈、CTM、路径构造与填充、文本矩阵 `Tm/Td/TJ`、Form XObject、内联图像、未知算子容错 |
-| 5.3 | PDF 字体 | Type1 / TrueType / Type3 / Type0-CID；`ToUnicode`/CMap/编码表；中文 CMap 与字体替换 |
-| 5.4 | PDF 图像与滤镜 | Flate/LZW/ASCII85/ASCIIHex/RunLength；DCT/JPX/JBIG2/CCITT；SMask、预测器、翻转变换 |
-| 5.5 | 结构、批注与可访问性 | 标签树、`StructTreeRoot`、标注外观流、`/OC` 可选内容、`OutputIntent` |
-| 5.6 | 表单与签名 | AcroForm 字段继承、FDF/`/NeedAppearances`、PKCS#7、增量修订与 MDP |
+| 6.1 | 对象模型与 xref | 8 种对象类型、`trailer`/`/Encrypt`、xref 表 / xref 流 / 对象流、页面树环检测、退化 xref 修复、线性化读 |
+| 6.2 | 内容流解释器 | 图形状态栈、CTM、路径构造与填充、文本矩阵 `Tm/Td/TJ`、Form XObject、内联图像、未知算子容错 |
+| 6.3 | PDF 字体 | Type1 / TrueType / Type3 / Type0-CID；`ToUnicode`/CMap/编码表；中文 CMap 与字体替换 |
+| 6.4 | PDF 图像与滤镜 | Flate/LZW/ASCII85/ASCIIHex/RunLength；DCT/JPX/JBIG2/CCITT；SMask、预测器、翻转变换 |
+| 6.5 | 结构、批注与可访问性 | 标签树、`StructTreeRoot`、标注外观流、`/OC` 可选内容、`OutputIntent` |
+| 6.6 | 表单与签名 | AcroForm 字段继承、FDF/`/NeedAppearances`、PKCS#7、增量修订与 MDP |
 
-## 第 6 部 电子书与帮助文档解析（6 章）
+## 第七章 电子书与帮助文档解析（6 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 6.1 | EPUB | OCF 容器 + `container.xml`、OPF（spine/manifest/metadata）、NAV 与 NCX 双目录、作者 CSS 的保留与内联 |
-| 6.2 | ODT / OTT | ODF XML 与 docx 的语义对照（`text:h` ↔ `w:pStyle`、`text:outline-level` 继承链）、样式自动名的处理 |
-| 6.3 | PalmDB 底座 | PDB 头、记录表、`BOOK`/`MOBI` 标识；同一底座上跑三种电子书，先把底座拆干净 |
-| 6.4 | MOBI7 | PalmDOC 压缩、EXTH、`INDX` 索引、图像与 `FDST`/`FLIS` 分片、HTML 片段拼装 |
-| 6.5 | KF8 / AZW3 | 双段（MOBI7+KF8）结构、`BOUNDARY`、`FileVersion=8`、`EXTH 121` 的**值**语义（0xFFFFFFFF 哨兵）、Frag/索引表 |
-| 6.6 | LIT 与 CHM | LIT：`ITOLITLS` → LZX → 二进制标记流 → XHTML；CHM：ITSF/ITSP → 目录区 → LZX 内容区 → 主题页与 `.hhc` 目录；`.chw` 为何只有索引 |
+| 7.1 | EPUB | OCF 容器 + `container.xml`、OPF（spine/manifest/metadata）、NAV 与 NCX 双目录、作者 CSS 的保留与内联 |
+| 7.2 | ODT / OTT | ODF XML 与 docx 的语义对照（`text:h` ↔ `w:pStyle`、`text:outline-level` 继承链）、样式自动名的处理 |
+| 7.3 | PalmDB 底座 | PDB 头、记录表、`BOOK`/`MOBI` 标识；同一底座上跑三种电子书，先把底座拆干净 |
+| 7.4 | MOBI7 | PalmDOC 压缩、EXTH、`INDX` 索引、图像与 `FDST`/`FLIS` 分片、HTML 片段拼装 |
+| 7.5 | KF8 / AZW3 | 双段（MOBI7+KF8）结构、`BOUNDARY`、`FileVersion=8`、`EXTH 121` 的**值**语义（0xFFFFFFFF 哨兵）、Frag/索引表 |
+| 7.6 | LIT 与 CHM | LIT：`ITOLITLS` → LZX → 二进制标记流 → XHTML；CHM：ITSF/ITSP → 目录区 → LZX 内容区 → 主题页与 `.hhc` 目录；`.chw` 为何只有索引 |
 
-## 第 7 部 漫画、扫描书与元文件（5 章）
+## 第八章 漫画、扫描书与元文件（5 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 7.1 | CBZ / CBR | 自然序排页、图片成员判定、页盒折算；RAR 的三条硬边界（固实 / 固实页盒 / `-hp` 加密头） |
-| 7.2 | PDG（超星） | 三种页字节形态（清晰版 / 00H-02H / 文本层版）、**阅读顺序**排页表、坏页必须保留、ZIP 与 RAR 两种容器 |
-| 7.3 | DjVu | `AT&T FORM` / `DIRM` 目录、BZZ 文本层、IW44 小波、JB2 位图、分块合成与页盒 |
-| 7.4 | EMF | `EMR_*` 记录回放、设备上下文、`BS_NULL` 与光栅拟合、文本提取为何"覆盖度视文件而定" |
-| 7.5 | WMF | 标准头 vs Aldus placeable 头、16 位记录、与 EMF 的映射关系 |
+| 8.1 | CBZ / CBR | 自然序排页、图片成员判定、页盒折算；RAR 的三条硬边界（固实 / 固实页盒 / `-hp` 加密头） |
+| 8.2 | PDG（超星） | 三种页字节形态（清晰版 / 00H-02H / 文本层版）、**阅读顺序**排页表、坏页必须保留、ZIP 与 RAR 两种容器 |
+| 8.3 | DjVu | `AT&T FORM` / `DIRM` 目录、BZZ 文本层、IW44 小波、JB2 位图、分块合成与页盒 |
+| 8.4 | EMF | `EMR_*` 记录回放、设备上下文、`BS_NULL` 与光栅拟合、文本提取为何"覆盖度视文件而定" |
+| 8.5 | WMF | 标准头 vs Aldus placeable 头、16 位记录、与 EMF 的映射关系 |
 
-## 第 8 部 轻量文本格式（4 章）
+## 第九章 轻量文本格式（4 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 8.1 | RTF | 控制字 / 组 / 目标（`\*`）、字符集与 `\uN` 回退、样式表与列表表、图片 `\pict`；为什么 RTF 值得自研排版轨 |
-| 8.2 | HTML | 容错解析、`<style>` 与内联样式、表格布局、图片与 `data:` URI；为什么 CHM/EPUB 都最终落到这一层 |
-| 8.3 | Markdown | CommonMark 块级/行内两段式、GFM 表格与任务列表、递归内联的正确写法（模块级全局正则会导致死循环） |
-| 8.4 | CSV 与纯文本 | RFC 4180、引号/换行/编码、分隔符嗅探；纯文本的分页与"无结构即最难的排版" |
+| 9.1 | RTF | 控制字 / 组 / 目标（`\*`）、字符集与 `\uN` 回退、样式表与列表表、图片 `\pict`；为什么 RTF 值得自研排版轨 |
+| 9.2 | HTML | 容错解析、`<style>` 与内联样式、表格布局、图片与 `data:` URI；为什么 CHM/EPUB 都最终落到这一层 |
+| 9.3 | Markdown | CommonMark 块级/行内两段式、GFM 表格与任务列表、递归内联的正确写法（模块级全局正则会导致死循环） |
+| 9.4 | CSV 与纯文本 | RFC 4180、引号/换行/编码、分隔符嗅探；纯文本的分页与"无结构即最难的排版" |
 
-## 第 9 部 统一中间表示（7 章）
+## 第十章 统一中间表示（7 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 9.1 | 语义真源分层 | `docx` 是 ECMA-376 语义真源，`ast` 是编辑层，`celement` 是前端契约；为什么不能只留一份模型 |
-| 9.2 | 内容元素模型 | `celement.Element` 的字段取舍：哪些属性必须落到前端，哪些只留 `extension` 旁路（图片 `drawingXml`） |
-| 9.3 | 双向转换与幂等 | `docx ⇄ CE JSON` round-trip 的等价判据；单元测试怎么写"等价"而不是"相等" |
-| 9.4 | 单位与坐标 | twip/EMU/pt/px 的换算表、`CeNum` 为何必须容忍小数（前端回传 `0.7407…`） |
-| 9.5 | 样式、主题、颜色 | `docDefaults` → `basedOn` → 直接格式；`srgbClr`/`sysClr`/`lumMod`/`prstClr` 三套表达 |
-| 9.6 | 编号空间与列表 | `abstractNum`/`num`/`ilvl`/`lvlText`；编号空间合并与中文模板；列表错位十有八九在这里 |
-| 9.7 | 选择器与地址 | 稳定地址（第 3 段第 2 个 run）、`hitmap` 与选择器索引空间为何必须分开 |
+| 10.1 | 语义真源分层 | `docx` 是 ECMA-376 语义真源，`ast` 是编辑层，`celement` 是前端契约；为什么不能只留一份模型 |
+| 10.2 | 内容元素模型 | `celement.Element` 的字段取舍：哪些属性必须落到前端，哪些只留 `extension` 旁路（图片 `drawingXml`） |
+| 10.3 | 双向转换与幂等 | `docx ⇄ CE JSON` round-trip 的等价判据；单元测试怎么写"等价"而不是"相等" |
+| 10.4 | 单位与坐标 | twip/EMU/pt/px 的换算表、`CeNum` 为何必须容忍小数（前端回传 `0.7407…`） |
+| 10.5 | 样式、主题、颜色 | `docDefaults` → `basedOn` → 直接格式；`srgbClr`/`sysClr`/`lumMod`/`prstClr` 三套表达 |
+| 10.6 | 编号空间与列表 | `abstractNum`/`num`/`ilvl`/`lvlText`；编号空间合并与中文模板；列表错位十有八九在这里 |
+| 10.7 | 选择器与地址 | 稳定地址（第 3 段第 2 个 run）、`hitmap` 与选择器索引空间为何必须分开 |
 
-## 第 10 部 排版引擎（13 章）
+## 第十一章 排版引擎（13 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 10.1 | 流水线总览 | pull 流 → 块盒 → 行盒 → 页 → display list；每级不变量；为什么"两遍"不可避免 |
-| 10.2 | 字体与度量 | hmtx / OS-2 / ascent-descent、CJK 等宽与比例、字号取整、`glyphcache` |
-| 10.3 | 断行算法 | UAX#14 简化、CJK 禁则与标点悬挂、西文连字符、无空格长串硬断、`fitprefix` 二分 |
-| 10.4 | 行内布局 | run 拆分、字距/字符缩放/上下标、`ruby`、`bidi`、行内图片与基线 |
-| 10.5 | 段落布局 | 缩进三型、行距三型（multiple/exact/atLeast）、`docGrid`；`indent==0` 的覆盖语义 |
-| 10.6 | 表格布局 | auto/fixed 列宽、单元格边距、`vMerge` + `rowspan`、跨页拆行、嵌套表 |
-| 10.7 | 浮动与绕排 | inline/floating/`floatOnly`、锚点基准、六种 wrap、`distT/B/L/R`；绕排为何必须两遍 |
-| 10.8 | 分页与分节 | widow/orphan、`keepNext`/`keepLines`、分节符、偶奇页页眉、空白页补齐 |
-| 10.9 | 分栏 | 多栏流、栏平衡、跨栏对象、栏内表格 |
-| 10.10 | 页眉页脚与域 | 首/偶/奇页眉、`PAGE`/`NUMPAGES` 两遍求值、页码域与物理页码对应 |
-| 10.11 | 增量与静默排版 | dirty rect 合并、只重排一段、`silent_layout` 只算几何不出图、前后端几何一致 |
-| 10.12 | 网格与画布世界的排版 | 行高列宽/autofit/冻结；形状绝对定位与 z 序；两种世界为何不能共用流式分页 |
-| 10.13 | 性能工程 | 预算模型、四级缓存（字体/字形/布局/图片）、并发边界、大文档 cliff 与 pprof |
+| 11.1 | 流水线总览 | pull 流 → 块盒 → 行盒 → 页 → display list；每级不变量；为什么"两遍"不可避免 |
+| 11.2 | 字体与度量 | hmtx / OS-2 / ascent-descent、CJK 等宽与比例、字号取整、`glyphcache` |
+| 11.3 | 断行算法 | UAX#14 简化、CJK 禁则与标点悬挂、西文连字符、无空格长串硬断、`fitprefix` 二分 |
+| 11.4 | 行内布局 | run 拆分、字距/字符缩放/上下标、`ruby`、`bidi`、行内图片与基线 |
+| 11.5 | 段落布局 | 缩进三型、行距三型（multiple/exact/atLeast）、`docGrid`；`indent==0` 的覆盖语义 |
+| 11.6 | 表格布局 | auto/fixed 列宽、单元格边距、`vMerge` + `rowspan`、跨页拆行、嵌套表 |
+| 11.7 | 浮动与绕排 | inline/floating/`floatOnly`、锚点基准、六种 wrap、`distT/B/L/R`；绕排为何必须两遍 |
+| 11.8 | 分页与分节 | widow/orphan、`keepNext`/`keepLines`、分节符、偶奇页页眉、空白页补齐 |
+| 11.9 | 分栏 | 多栏流、栏平衡、跨栏对象、栏内表格 |
+| 11.10 | 页眉页脚与域 | 首/偶/奇页眉、`PAGE`/`NUMPAGES` 两遍求值、页码域与物理页码对应 |
+| 11.11 | 增量与静默排版 | dirty rect 合并、只重排一段、`silent_layout` 只算几何不出图、前后端几何一致 |
+| 11.12 | 网格与画布世界的排版 | 行高列宽/autofit/冻结；形状绝对定位与 z 序；两种世界为何不能共用流式分页 |
+| 11.13 | 性能工程 | 预算模型、四级缓存（字体/字形/布局/图片）、并发边界、大文档 cliff 与 pprof |
 
-## 第 11 部 绘制与输出后端（8 章）
+## 第十二章 绘制与输出后端（8 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 11.1 | Display list | 记录器/重放器、变换栈、clip、gstate、稳定绘制顺序 |
-| 11.2 | 字形与路径 | 轮廓提取、转曲时机、fake bold / faux italic、下划线去重 |
-| 11.3 | 光栅化 | 抗锯齿、像素吸附（CJK snap）、halftone、图片缩放与 `jpeg444` |
-| 11.4 | SVG 后端 | 一个 device 的最小实现、文本 vs 路径、字体回退、pt→viewBox |
-| 11.5 | 位图后端 | RGBA 画布、长图（`AllInOne`）、内存上限与分块 |
-| 11.6 | PDF 写出 | 对象图与 xref、字体子集（Type0/CID）、图片直通、全量与增量写 |
-| 11.7 | HTML / Canvas 后端 | 浏览器内重放与 Go 渲染一致性；前端为何要独立 hit test 与光标绘制 |
-| 11.8 | 打印 | 打印范围、缩放、页边距外扩、打印分页与屏幕分页的差异 |
+| 12.1 | Display list | 记录器/重放器、变换栈、clip、gstate、稳定绘制顺序 |
+| 12.2 | 字形与路径 | 轮廓提取、转曲时机、fake bold / faux italic、下划线去重 |
+| 12.3 | 光栅化 | 抗锯齿、像素吸附（CJK snap）、halftone、图片缩放与 `jpeg444` |
+| 12.4 | SVG 后端 | 一个 device 的最小实现、文本 vs 路径、字体回退、pt→viewBox |
+| 12.5 | 位图后端 | RGBA 画布、长图（`AllInOne`）、内存上限与分块 |
+| 12.6 | PDF 写出 | 对象图与 xref、字体子集（Type0/CID）、图片直通、全量与增量写 |
+| 12.7 | HTML / Canvas 后端 | 浏览器内重放与 Go 渲染一致性；前端为何要独立 hit test 与光标绘制 |
+| 12.8 | 打印 | 打印范围、缩放、页边距外扩、打印分页与屏幕分页的差异 |
 
-## 第 12 部 编辑、回写与产品化（10 章）
+## 第十三章 编辑、回写与产品化（10 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 12.1 | 编辑模型 | dirty 标记、修订（revision）、批注、SDT；最小编辑单位为何是 run 而不是字符 |
-| 12.2 | 回写 OOXML | 只改必要 part、未知节点透传、rels 与 `[Content_Types]` 同步、保存阶段 |
-| 12.3 | 浏览器端编辑器内核 | `editor/core`：渲染循环、页容器、虚拟滚动、命令总线 |
-| 12.4 | 命中测试与选区 | hitmap、单元格命中、跨容器选区、光标绘制与 `preventScroll`、IME 合成 |
-| 12.5 | 表格交互 | 单元格选择/拖拽填充/合并、A1 ↔ 行列、边缘自动滚动回弹 |
-| 12.6 | 保存链路 | CE JSON 回传 → Go 重算 → 写盘；"说改好了但屏幕没变"通常是绕过了桥 |
-| 12.7 | 协作 | OT 变换、并发编辑的快照与回收、`collab` 与 `capability` 的边界 |
-| 12.8 | 能力矩阵与门禁 | `capability` 的 World/Tier/Op：为什么判据必须唯一，漏判的后果是"不该改的文档被改写" |
-| 12.9 | Electron 外壳与 VS Code 扩展 | 进程模型、IPC 桥（必须返回 Promise）、自定义编辑器、AI 改文档必须走文档工具 |
-| 12.10 | 构建与发布 | `go:embed` 前端产物、交叉编译、产物命名与版本号（同名覆盖事故） |
+| 13.1 | 编辑模型 | dirty 标记、修订（revision）、批注、SDT；最小编辑单位为何是 run 而不是字符 |
+| 13.2 | 回写 OOXML | 只改必要 part、未知节点透传、rels 与 `[Content_Types]` 同步、保存阶段 |
+| 13.3 | 浏览器端编辑器内核 | `editor/core`：渲染循环、页容器、虚拟滚动、命令总线 |
+| 13.4 | 命中测试与选区 | hitmap、单元格命中、跨容器选区、光标绘制与 `preventScroll`、IME 合成 |
+| 13.5 | 表格交互 | 单元格选择/拖拽填充/合并、A1 ↔ 行列、边缘自动滚动回弹 |
+| 13.6 | 保存链路 | CE JSON 回传 → Go 重算 → 写盘；"说改好了但屏幕没变"通常是绕过了桥 |
+| 13.7 | 协作 | OT 变换、并发编辑的快照与回收、`collab` 与 `capability` 的边界 |
+| 13.8 | 能力矩阵与门禁 | `capability` 的 World/Tier/Op：为什么判据必须唯一，漏判的后果是"不该改的文档被改写" |
+| 13.9 | Electron 外壳与 VS Code 扩展 | 进程模型、IPC 桥（必须返回 Promise）、自定义编辑器、AI 改文档必须走文档工具 |
+| 13.10 | 构建与发布 | `go:embed` 前端产物、交叉编译、产物命名与版本号（同名覆盖事故） |
 
-## 第 13 部 工程方法论、性能与宿主（6 章）
+## 第十四章 工程方法论、性能与宿主（6 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 13.1 | 保真度测试 | 基准文档集 + 几何/像素断言；为什么断言 y 坐标比断言截图稳 |
-| 13.2 | 探针文化 | Playwright 页内自检脚本、进度文件二分、冻结页面里怎么取状态 |
-| 13.3 | 基准与回归 | 每格式性能基线、pprof 清单、"优化前先量化" |
-| 13.4 | 踩坑总表 | 全书 100+ 条陷阱的分类索引（容器/单位/继承/排版/前端/探针） |
-| 13.5 | 零拷贝、对象池与缓存预算 | `CreateRaw`/`OpenRaw` 原始字节透传（不改的部件字节级不变）；`sync.Pool` 三池与"置 nil 与否看元素有无引用"；三层缓存闸（时间 250ms / 条数 8 FIFO / 字节 96MiB 逐出到 75%）；逐出 ≠ 失效（`encodedTo`）；字体 SAB 共享的三层边界 |
-| 13.6 | 多端宿主隔离 | 命令总线「唯一派发出口 + 唯一裁决点」（本模块一行都不读 `allowedOps`）；放行后仍要 `preventDefault+stopPropagation`；`bind:false` 登记不接管；键位冲突判据是"内核这个键做什么" |
+| 14.1 | 保真度测试 | 基准文档集 + 几何/像素断言；为什么断言 y 坐标比断言截图稳 |
+| 14.2 | 探针文化 | Playwright 页内自检脚本、进度文件二分、冻结页面里怎么取状态 |
+| 14.3 | 基准与回归 | 每格式性能基线、pprof 清单、"优化前先量化" |
+| 14.4 | 踩坑总表 | 全书 100+ 条陷阱的分类索引（容器/单位/继承/排版/前端/探针） |
+| 14.5 | 零拷贝、对象池与缓存预算 | `CreateRaw`/`OpenRaw` 原始字节透传（不改的部件字节级不变）；`sync.Pool` 三池与"置 nil 与否看元素有无引用"；三层缓存闸（时间 250ms / 条数 8 FIFO / 字节 96MiB 逐出到 75%）；逐出 ≠ 失效（`encodedTo`）；字体 SAB 共享的三层边界 |
+| 14.6 | 多端宿主隔离 | 命令总线「唯一派发出口 + 唯一裁决点」（本模块一行都不读 `allowedOps`）；放行后仍要 `preventDefault+stopPropagation`；`bind:false` 登记不接管；键位冲突判据是"内核这个键做什么" |
 
 ---
 
@@ -265,30 +265,30 @@ tags: ["Office", "文档引擎"]
 > 第四卷的世界里多了一个**概率性的调用者** —— 它可能选错工具、可能打转、可能自信地胡说。
 > 这一卷讲的不是"怎么让 AI 更聪明"，而是**怎么让一个不保证正确的调用者，安全地操作一份精确的文档**。
 
-## 第 14 部 确定性内核 × 概率性模型（3 章）
+## 第十五章 确定性内核 × 概率性模型（3 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 14.1 | 为什么"把 XML 喂给 AI"是错的路 | 三层理由（体积 / 合法但错误 / 不可验证）+ schema 替代方案；为什么"语法正确"不等于"语义正确" |
-| 14.2 | 不可变寻址 | 三套地址（块号 / 字符下标 / 稳定选择器）；内容哈希 vs 路径哈希；`DocHash` 三态；为什么必须用 `IndexAt(runeOffset)` 而**不能**手算 `IndexRange[0]+offset` |
-| 14.3 | 降维与回编 | Markdown 降维的四个条件 + 有损清单；建议稿三个"不"；世界路由四规则；跨世界只读的 8 项白名单 + `aiToolCrossWorldNote` 的双向纪律 |
+| 15.1 | 为什么"把 XML 喂给 AI"是错的路 | 三层理由（体积 / 合法但错误 / 不可验证）+ schema 替代方案；为什么"语法正确"不等于"语义正确" |
+| 15.2 | 不可变寻址 | 三套地址（块号 / 字符下标 / 稳定选择器）；内容哈希 vs 路径哈希；`DocHash` 三态；为什么必须用 `IndexAt(runeOffset)` 而**不能**手算 `IndexRange[0]+offset` |
+| 15.3 | 降维与回编 | Markdown 降维的四个条件 + 有损清单；建议稿三个"不"；世界路由四规则；跨世界只读的 8 项白名单 + `aiToolCrossWorldNote` 的双向纪律 |
 
-## 第 15 部 Agent 原子工具设计学（3 章）
+## 第十六章 Agent 原子工具设计学（3 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 15.1 | 死循环解剖：三道闸 | 真实报障（8 笔工具没拿到字体名）；为什么数量上限拦不住"小量无效"；空转熔断（两条判据都数到 3）；单步 op 上限 20000 的"跳过而非截断"；报错要给事实不要给下一步动作 |
-| 15.2 | 工具的解剖：五个字段 | `aiToolFunc` 逐字段（`Name` 发布即冻结 / `Description` 是提示词 / `ReadOnly` / `ReadPath` 为什么不能靠"有没有 path 参数"判 / `Run`）；危险工具默认不发 + 授权判据；未知入参硬错；流式 `arguments` 分片累加 |
-| 15.3 | 快慢分离与保存之后 | 四条纪律的②④；轨迹预算（240 条 / 留头 24 / 1MiB / 单条 1200 rune）；历史重放 `doc=nil`；保存后的元数据（`core.xml` 固定顺序、双向映射、`lastModifiedBy` 该写谁） |
+| 16.1 | 死循环解剖：三道闸 | 真实报障（8 笔工具没拿到字体名）；为什么数量上限拦不住"小量无效"；空转熔断（两条判据都数到 3）；单步 op 上限 20000 的"跳过而非截断"；报错要给事实不要给下一步动作 |
+| 16.2 | 工具的解剖：五个字段 | `aiToolFunc` 逐字段（`Name` 发布即冻结 / `Description` 是提示词 / `ReadOnly` / `ReadPath` 为什么不能靠"有没有 path 参数"判 / `Run`）；危险工具默认不发 + 授权判据；未知入参硬错；流式 `arguments` 分片累加 |
+| 16.3 | 快慢分离与保存之后 | 四条纪律的②④；轨迹预算（240 条 / 留头 24 / 1MiB / 单条 1200 rune）；历史重放 `doc=nil`；保存后的元数据（`core.xml` 固定顺序、双向映射、`lastModifiedBy` 该写谁） |
 
-## 第 16 部 事务、Diff 与人机回环（4 章）
+## 第十七章 事务、Diff 与人机回环（4 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 16.1 | 事务边界：整批原子还不够 | 为什么"接受修订"必须独占一批；独占理由只有三类（改了地址基准 / 写了回滚覆盖不到的部件 / 顺序不同结果不同）；快照粒度阶梯（逐格 → 组 → 整表） |
-| 16.2 | 回滚的诚实边界 | `RollbackBatch` 覆盖正文块树+字符流，不覆盖页眉页脚 / Content_Types / rels / comments；五类 xlsx 快照 + `PictureSnapshot`；`commitDocumentLocked` 的"少一步就界面上还是旧文档且不报错"；落盘前先拷贝基线 |
-| 16.3 | 三本不同的账 | 字节（看范围，ZIP 时间戳让"相等"永不成立）/ 结构（看内容）/ 像素（看相似度）；`FidelityPixelTolerance=8`、`MaxBadRatio=0.005`、`MaxMeanDelta=2.0` 各自兜什么病 |
-| 16.4 | 人机回环：建议稿的三态 | 可用 / 过期 / 不可用（重放 `doc=nil`）/ 已驳回；独占约束在 AI 侧的表现（一次只能发一条）；人审的落点是清单不是每一笔工具 |
+| 17.1 | 事务边界：整批原子还不够 | 为什么"接受修订"必须独占一批；独占理由只有三类（改了地址基准 / 写了回滚覆盖不到的部件 / 顺序不同结果不同）；快照粒度阶梯（逐格 → 组 → 整表） |
+| 17.2 | 回滚的诚实边界 | `RollbackBatch` 覆盖正文块树+字符流，不覆盖页眉页脚 / Content_Types / rels / comments；五类 xlsx 快照 + `PictureSnapshot`；`commitDocumentLocked` 的"少一步就界面上还是旧文档且不报错"；落盘前先拷贝基线 |
+| 17.3 | 三本不同的账 | 字节（看范围，ZIP 时间戳让"相等"永不成立）/ 结构（看内容）/ 像素（看相似度）；`FidelityPixelTolerance=8`、`MaxBadRatio=0.005`、`MaxMeanDelta=2.0` 各自兜什么病 |
+| 17.4 | 人机回环：建议稿的三态 | 可用 / 过期 / 不可用（重放 `doc=nil`）/ 已驳回；独占约束在 AI 侧的表现（一次只能发一条）；人审的落点是清单不是每一笔工具 |
 
 ---
 
@@ -300,19 +300,19 @@ tags: ["Office", "文档引擎"]
 > 但不会说「增量重排的失效默认值恰好是一个合法值，于是它静默失效了三个月」。
 > 这一卷的每一节都从一个**具体的失败或一个具体的倍数**出发。
 
-## 第 17 部 架构演进与性能硬仗（9 章）
+## 第十八章 架构演进与性能硬仗（9 节）
 
-| 章 | 标题 | 内容要点 |
+| 节 | 标题 | 内容要点 |
 |---|---|---|
-| 17.0 | 演进谱系：能力顺序决定了架构顺序 | 十五段谱系表（**每行都要写出「结束它的判据」**：写不出判据的改版只是一次重写）；前十二段是两条轴（能力轴：docx → pdf → xlsx → xls 家族 → 写 → 编辑 → AI；运行形态轴：服务端 HTML → 纯前端 → WASM → 服务端 Go + 回放），**最后三段（dsh / VS Code / 外部 AI）换了问法：不再是「我的进程怎么算」，而是「别人的进程怎么起我、怎么问我、怎么知道我改过了」**；**第 4 段（老格式）是第一次「架构复用」而非「写新引擎」**（.doc/.xls/.ppt 都走「先升 OOXML」）；两次「往前端搬」的失败**原因不同**：纯前端死于「两份实现」、WASM 死于「位置重复 + 4 GiB 墙」；第三次换切口（算/交互分家 ⇒ 一致性从代码对齐问题变成协议问题）；代价是 LDL2 **四份解码器**；`capability/` 是化石层；`cmd/debug.go` 把「看起来对」变成可回归；`cmd/open.go` 未被淘汰反而沉淀成兜底；被删掉的一代只能用「缺席」证明；规模对比 501 / 66 / 38 ⇒ **前端负责手感、后端负责真相** |
-| 17.1 | 三代运行形态：WASM → 服务端 | 三层角色图（主线程 / WASM Worker / Go WASM）与两条线协议（LDC1 / LDL2）；「主线程只 ingest + 绘制」；「峰值风险」表（三份拷贝 / 4 GiB 硬顶 / 无 sysfont / SAB 需 COI / **同协议两份实现**）如何变成搬家的理由清单；**搬家搬的是「谁算」不是「算什么」**——LDL2 保留使前端回放一行未改；LDL2 解码器有四份同源实现且第四份是「跳过未知 op」的不同语义 |
-| 17.2 | 大文档的 cliff：边排边给 | 五个可分别观测的目标（首屏 / 内存 / 台面真高 / 媒体按需 / 字体不挡首屏）与各自指标；三段流水线；**禁止密度估计的幽灵页**（滚动条变长可接受，滚到空白页不可接受）；`NeedParts` 是**回环不是请求**（只有排到那页才知道要哪张图） |
-| 17.3 | 增量重算：失效表长什么样 | `NodeID` / `DirtyKind`（None < Paragraph < Table < Body）/ `DirtyState{Rev, Kind, BlockPath}`；`PrepareEdit` 的 Layer3↔Layer4 分工；`InsertTable → DirtyBody`、`SetTableBlock` 用 DirtyBody 的理由、`ReorderBlocks` 给 `[]int{0}` 而非 `nil`；**代价不对称**（多排一块只是慢，漏排一块是错）；四跳静默故障链（nil → default → 不累加 → −1） |
-| 17.4 | 内存战役：505 MB → 261 MB 的归因 | 121 页 docx 样本（221 个页眉页脚引用 / 42 个 media）；三段 A/B（opt1–opt4）；`imageFormatByContent` 把 `Decode` 换成 `DecodeConfig`（`NewYCbCr` 317.69 → 10.57 MB）；`decodedImageCache` 键必须是 `PartPath` 而非 `rId`（47 个 hf rels 共用一张图）；`64 << 20` 预算；三面墙（DOM 24.3% / 字体读盘 9.5% / 排版本身）；**一次诚实的回滚**（#5 页眉页脚缓存） |
-| 17.5 | 病态基线：pptx 的 121 倍 | 「基线是病态而非慢」；判据 `alloc / 输入体积 > 20`；ppt 25 MB 输入 1.44 GB 虚长缓冲；pptx pprof 直证（`png.Encode` 1,383 MB / `base64` 511 MB / `flate.findMatch` 12.53 s）；根因一句话（图片唯一消费者是浏览器，服务端却做了完整转码）；`slideMediaImage` + `PassthroughEncoded` 的**带判据旁路**（三类必须回落）；三种收益来源要分开记（修病态 / 去无谓中转 / 纯架构） |
-| 17.6 | 一字之差 8.8 倍：公式引擎对照实验 | `range` 1,162.7 ms / 818 MB vs `rangesheet` 17.35 ms / 4.14 MB（8.8× 时间、198× 分配）；**对照组档位的意义写进探针注释**；七项改动与各自收益档；三条测量口径（建表不计时 / 每轮新建 `*File` / 只信 alloc 与 mallocs）；抖动 0.001% vs 6% ⇒ 「先测指标抖不抖，再谈收益」；`range` 档**不宣称时间收益**的诚实写法 |
-| 17.7 | PDF：三种「自以为在省」的优化 | 178 页 render 34,180.7 → 8,971.7 ms（−73.8%）/ mallocs 4.68 亿 → 3.98 M（−99.15%）；关锟**分配总量降 70% 但 GC 后驻留持平**（13.96 → 14.17 MB）⇒ 瓶颈是「造了多少垃圾」；① `BeginPage` 无条件分配 3.41 MB/页 mirror 然后立刻释放（`NewRGBA` 606.98 MB）⇒ 惰性化只省分配，**判定提前才让分配不发生**；② 「省一次拷贝」的包装类型令 `x/image/draw` 落泛型慢路径（`flippedImage.At` cum 6.57 s / `convTnoptr` 5.10 s）⇒ **删掉这个优化**；③ 逐像素 `At()` ≈ 1 亿次接口装箱；多轮复用三条判据（mallocs 降 35.8% / 驻留恒定 / 峰值上升是权衡）；保真门禁（`render_bytes` 恒 8,527,287） |
-| 17.8 | 把内核借出去：dsh、VS Code 与外部 AI 的三笔债 | **三份契约、三种所有权**：进程契约（`penpilot --dsh-bridge`，10 条 `/v1/*`，**一条链只一个 exe、但仍然两层进程** —— “不要两个文件” ≠ “不要两个进程”；两条就绪行分走 stderr / stdout，因为后端的 stdout 是边车的业务通道）；能力契约（`/api/editor/ai/tools` + `/ai/tool` 与 `agent/*` 别名；138 个工具是一张表、一份文档只能发其中几十个 ⇒ 清单必须服务端现算；别名源于“ai 对进程外调用方是负面信号”的真实误判，调用方绕去拼 `/select` + `/edit` ⇒ 踩 TextGaps 位置偏左，**HTTP 200、修订号照涨、只有字是错的**）；一致性契约（第三条 SSE `/api/editor/mutations`，四个信号 `reload` / `geometry` / `dirtyFrom>=0` / `dirtyFrom==-1`；**不能复用排版流**，因为 `done` 后前端 closeStream、服务端 `len(subs)==0` 让泵退出，让 `/events` 常开会改掉“有订阅者就开跑”的泵语义）；三次尝试失败链（换 iframe `src` ⇒ 白屏闪/滚动丢/选区丢 → 轮询 `/v1/session` 只能判“换没换文档” → 第三条流）；**判重放接收端**（revision 单调递增，一次整数比较，同一条流对“自己”“别人”完全同构）；`/v1/export` 用白名单（“越权不是安全问题，是**事故**问题”）；VS Code 默认只读的理由是**保存语义兑不了现**（webview 里的保存只走浏览器下载，写不回原文件）；`vscode/src/formats.js` 是 `capability/format.go` 的手工镜像 —— **宿主在激活前不能提问** |
+| 18.0 | 演进谱系：能力顺序决定了架构顺序 | 十五段谱系表（**每行都要写出「结束它的判据」**：写不出判据的改版只是一次重写）；前十二段是两条轴（能力轴：docx → pdf → xlsx → xls 家族 → 写 → 编辑 → AI；运行形态轴：服务端 HTML → 纯前端 → WASM → 服务端 Go + 回放），**最后三段（dsh / VS Code / 外部 AI）换了问法：不再是「我的进程怎么算」，而是「别人的进程怎么起我、怎么问我、怎么知道我改过了」**；**第 4 段（老格式）是第一次「架构复用」而非「写新引擎」**（.doc/.xls/.ppt 都走「先升 OOXML」）；两次「往前端搬」的失败**原因不同**：纯前端死于「两份实现」、WASM 死于「位置重复 + 4 GiB 墙」；第三次换切口（算/交互分家 ⇒ 一致性从代码对齐问题变成协议问题）；代价是 LDL2 **四份解码器**；`capability/` 是化石层；`cmd/debug.go` 把「看起来对」变成可回归；`cmd/open.go` 未被淘汰反而沉淀成兜底；被删掉的一代只能用「缺席」证明；规模对比 501 / 66 / 38 ⇒ **前端负责手感、后端负责真相** |
+| 18.1 | 三代运行形态：WASM → 服务端 | 三层角色图（主线程 / WASM Worker / Go WASM）与两条线协议（LDC1 / LDL2）；「主线程只 ingest + 绘制」；「峰值风险」表（三份拷贝 / 4 GiB 硬顶 / 无 sysfont / SAB 需 COI / **同协议两份实现**）如何变成搬家的理由清单；**搬家搬的是「谁算」不是「算什么」**——LDL2 保留使前端回放一行未改；LDL2 解码器有四份同源实现且第四份是「跳过未知 op」的不同语义 |
+| 18.2 | 大文档的 cliff：边排边给 | 五个可分别观测的目标（首屏 / 内存 / 台面真高 / 媒体按需 / 字体不挡首屏）与各自指标；三段流水线；**禁止密度估计的幽灵页**（滚动条变长可接受，滚到空白页不可接受）；`NeedParts` 是**回环不是请求**（只有排到那页才知道要哪张图） |
+| 18.3 | 增量重算：失效表长什么样 | `NodeID` / `DirtyKind`（None < Paragraph < Table < Body）/ `DirtyState{Rev, Kind, BlockPath}`；`PrepareEdit` 的 Layer3↔Layer4 分工；`InsertTable → DirtyBody`、`SetTableBlock` 用 DirtyBody 的理由、`ReorderBlocks` 给 `[]int{0}` 而非 `nil`；**代价不对称**（多排一块只是慢，漏排一块是错）；四跳静默故障链（nil → default → 不累加 → −1） |
+| 18.4 | 内存战役：505 MB → 261 MB 的归因 | 121 页 docx 样本（221 个页眉页脚引用 / 42 个 media）；三段 A/B（opt1–opt4）；`imageFormatByContent` 把 `Decode` 换成 `DecodeConfig`（`NewYCbCr` 317.69 → 10.57 MB）；`decodedImageCache` 键必须是 `PartPath` 而非 `rId`（47 个 hf rels 共用一张图）；`64 << 20` 预算；三面墙（DOM 24.3% / 字体读盘 9.5% / 排版本身）；**一次诚实的回滚**（#5 页眉页脚缓存） |
+| 18.5 | 病态基线：pptx 的 121 倍 | 「基线是病态而非慢」；判据 `alloc / 输入体积 > 20`；ppt 25 MB 输入 1.44 GB 虚长缓冲；pptx pprof 直证（`png.Encode` 1,383 MB / `base64` 511 MB / `flate.findMatch` 12.53 s）；根因一句话（图片唯一消费者是浏览器，服务端却做了完整转码）；`slideMediaImage` + `PassthroughEncoded` 的**带判据旁路**（三类必须回落）；三种收益来源要分开记（修病态 / 去无谓中转 / 纯架构） |
+| 18.6 | 一字之差 8.8 倍：公式引擎对照实验 | `range` 1,162.7 ms / 818 MB vs `rangesheet` 17.35 ms / 4.14 MB（8.8× 时间、198× 分配）；**对照组档位的意义写进探针注释**；七项改动与各自收益档；三条测量口径（建表不计时 / 每轮新建 `*File` / 只信 alloc 与 mallocs）；抖动 0.001% vs 6% ⇒ 「先测指标抖不抖，再谈收益」；`range` 档**不宣称时间收益**的诚实写法 |
+| 18.7 | PDF：三种「自以为在省」的优化 | 178 页 render 34,180.7 → 8,971.7 ms（−73.8%）/ mallocs 4.68 亿 → 3.98 M（−99.15%）；关锟**分配总量降 70% 但 GC 后驻留持平**（13.96 → 14.17 MB）⇒ 瓶颈是「造了多少垃圾」；① `BeginPage` 无条件分配 3.41 MB/页 mirror 然后立刻释放（`NewRGBA` 606.98 MB）⇒ 惰性化只省分配，**判定提前才让分配不发生**；② 「省一次拷贝」的包装类型令 `x/image/draw` 落泛型慢路径（`flippedImage.At` cum 6.57 s / `convTnoptr` 5.10 s）⇒ **删掉这个优化**；③ 逐像素 `At()` ≈ 1 亿次接口装箱；多轮复用三条判据（mallocs 降 35.8% / 驻留恒定 / 峰值上升是权衡）；保真门禁（`render_bytes` 恒 8,527,287） |
+| 18.8 | 把内核借出去：dsh、VS Code 与外部 AI 的三笔债 | **三份契约、三种所有权**：进程契约（`penpilot --dsh-bridge`，10 条 `/v1/*`，**一条链只一个 exe、但仍然两层进程** —— “不要两个文件” ≠ “不要两个进程”；两条就绪行分走 stderr / stdout，因为后端的 stdout 是边车的业务通道）；能力契约（`/api/editor/ai/tools` + `/ai/tool` 与 `agent/*` 别名；138 个工具是一张表、一份文档只能发其中几十个 ⇒ 清单必须服务端现算；别名源于“ai 对进程外调用方是负面信号”的真实误判，调用方绕去拼 `/select` + `/edit` ⇒ 踩 TextGaps 位置偏左，**HTTP 200、修订号照涨、只有字是错的**）；一致性契约（第三条 SSE `/api/editor/mutations`，四个信号 `reload` / `geometry` / `dirtyFrom>=0` / `dirtyFrom==-1`；**不能复用排版流**，因为 `done` 后前端 closeStream、服务端 `len(subs)==0` 让泵退出，让 `/events` 常开会改掉“有订阅者就开跑”的泵语义）；三次尝试失败链（换 iframe `src` ⇒ 白屏闪/滚动丢/选区丢 → 轮询 `/v1/session` 只能判“换没换文档” → 第三条流）；**判重放接收端**（revision 单调递增，一次整数比较，同一条流对“自己”“别人”完全同构）；`/v1/export` 用白名单（“越权不是安全问题，是**事故**问题”）；VS Code 默认只读的理由是**保存语义兑不了现**（webview 里的保存只走浏览器下载，写不回原文件）；`vscode/src/formats.js` 是 `capability/format.go` 的手工镜像 —— **宿主在激活前不能提问** |
 
 ---
 
@@ -320,7 +320,7 @@ tags: ["Office", "文档引擎"]
 
 - A. 术语表（part / rel / CE / display list / silent layout / fitprefix …）
 - B. 单位换算与精度表
-- C. 格式嗅探决策树（图 1-6，见 [§1.6](ch01-format-map.html#ch-1-6)）
+- C. 格式嗅探决策树（图 2-6，见 [§2.6](ch01-format-map.html#ch-2-6)）
 - D. 包结构速查（本仓库实际目录 ↔ 书中章节）
 - E. 规范与参考资料清单（编号 + 官方链接 + "先读哪几节"）
 - F. 症状速查（"看到这个现象 → 去看哪一节"，40+ 行）
@@ -330,15 +330,15 @@ tags: ["Office", "文档引擎"]
 
 ## 规模与节奏
 
-- 5 卷 / 17 部 / 约 104 章
+- 5 卷 / 18 章 / 约 104 节
 - 每章 3000–5000 字 + 2–4 张图/表 + 1 个可复现的最小例子
 - 全书约 **34 万字**（正文）+ 两个贯穿式侧栏 + 附录 G 实验台
 
 **写作顺序（实际执行）**：
 
-1. 第 1 部（格式全景与规范参考）—— 先把"地图"画完
-2. 第 2 部（通用地基）—— 所有格式共用
-3. 第 3 部起逐族深入：OOXML → 二进制 Office → PDF → 电子书 → 漫画/扫描 → 轻量文本
+1. 第二章（格式全景与规范参考）—— 先把"地图"画完
+2. 第三章（通用地基）—— 所有格式共用
+3. 第四章起逐族深入：OOXML → 二进制 Office → PDF → 电子书 → 漫画/扫描 → 轻量文本
 4. 中卷（模型与排版）→ 下卷（回写/编辑/工程）
 5. **先钉体例，再写新卷**：心智模型集 → 事故解剖室 → 第四卷 → 实验台 → 回填旧章节
    （顺序理由：新卷要引用心智模型与旧章节锚点，倒过来改两遍）
@@ -347,28 +347,29 @@ tags: ["Office", "文档引擎"]
 
 ## 已交付
 
-**正文 16 部 + 索引 + 侧栏 + 实验台，共 20 个文件：**
+**正文 18 章 + 两份说明 + 侧栏 + 实验台，共 23 个文件：**
 
 | 文件 | 对应章节 |
 |---|---|
 | `README.md` | 总入口（五条读者路线 + 交叉引用约定） |
-| `ch01-format-map.md` | 第 1 部（含 8 个锚点 `#ch-1-1`…`#ch-1-8`） |
-| `part00-intro.md` | 第 0 部 导读 |
-| `part02-foundation.md` | 第 2 部 通用地基 |
-| `part03-ooxml.md` | 第 3 部 OOXML 家族 |
-| `part04-binary-office.md` | 第 4 部 二进制 Office |
-| `part05-pdf.md` | 第 5 部 PDF |
-| `part06-ebook.md` | 第 6 部 电子书与帮助文档 |
-| `part07-comic-metafile.md` | 第 7 部 漫画/扫描/元文件 |
-| `part08-lightweight-text.md` | 第 8 部 轻量文本 |
-| `part09-model.md` | 第 9 部 统一中间表示 |
-| `part10-layout.md` | 第 10 部 排版引擎 |
-| `part11-render.md` | 第 11 部 绘制与输出 |
-| `part12-edit-product.md` | 第 12 部 编辑与产品化 |
-| `part13-methodology.md` | 第 13 部 工程方法（13.1–13.6） |
-| `part14-ai-bridge.md` | 第 14 部 确定性内核 × 概率性模型 |
-| `part15-agent-tools.md` | 第 15 部 Agent 原子工具设计学 |
-| `part16-sandbox-diff.md` | 第 16 部 事务、Diff 与人机回环 |
+| `ch01-format-map.md` | 第二章（含 8 个锚点 `#ch-2-1`…`#ch-2-8`） |
+| `part00-intro.md` | 第一章 导读 |
+| `part02-foundation.md` | 第三章 通用地基 |
+| `part03-ooxml.md` | 第四章 OOXML 家族 |
+| `part04-binary-office.md` | 第五章 二进制 Office |
+| `part05-pdf.md` | 第六章 PDF |
+| `part06-ebook.md` | 第七章 电子书与帮助文档 |
+| `part07-comic-metafile.md` | 第八章 漫画/扫描/元文件 |
+| `part08-lightweight-text.md` | 第九章 轻量文本 |
+| `part09-model.md` | 第十章 统一中间表示 |
+| `part10-layout.md` | 第十一章 排版引擎 |
+| `part11-render.md` | 第十二章 绘制与输出 |
+| `part12-edit-product.md` | 第十三章 编辑与产品化 |
+| `part13-methodology.md` | 第十四章 工程方法（14.1–14.6） |
+| `part14-ai-bridge.md` | 第十五章 确定性内核 × 概率性模型 |
+| `part15-agent-tools.md` | 第十六章 Agent 原子工具设计学 |
+| `part16-sandbox-diff.md` | 第十七章 事务、Diff 与人机回环 |
+| `part17-architecture-perf.md` | 第十八章 架构演进与性能硬仗（18.0–18.8） |
 | `mental-models.md` | 侧栏：8 个心智模型 + 类比索引 |
 | `postmortems.md` | 侧栏：9 例事故 + 4 条排查纪律 |
 | `appendix.md` | 附录 A–E + F 症状速查 |

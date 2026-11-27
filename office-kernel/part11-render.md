@@ -1,6 +1,6 @@
 ---
-title: "第 11 部 渲染后端"
-sub: 11
+title: "第十二章 渲染后端"
+sub: "12"
 vol: "中卷 · 模型与排版"
 order: 11
 book: true
@@ -8,20 +8,20 @@ date: "2026-11-27"
 desc: "光栅化、字形、绘制与后端差异。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part10-layout.html"
-nav_prev_title: "第 10 部 排版引擎"
+nav_prev_title: "第十一章 排版引擎"
 nav_next: "/office-kernel/part12-edit-product.html"
-nav_next_title: "第 12 部 编辑与产品化"
+nav_next_title: "第十三章 编辑与产品化"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 11 部 渲染后端
+# 第十二章 渲染后端
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 10 部 排版引擎](part10-layout.html) | **下一部**：[第 12 部 编辑与产品化](part12-edit-product.html)
+> **上一章**：[第十一章 排版引擎](part10-layout.html) | **下一章**：[第十三章 编辑与产品化](part12-edit-product.html)
 
 排版算出"盒子在哪"，渲染决定"盒子里画什么"。
-本部有一个核心设计决定：**中间加一层 Display list**，
+本章有一个核心设计决定：**中间加一层 Display list**，
 让"排版"与"输出目标"彻底解耦。
 
 > 🧠 **先给个直觉**：Display list 就是[剧场的灯光单](mental-models.html#mm-5)——
@@ -31,15 +31,15 @@ nav_next_title: "第 12 部 编辑与产品化"
 ---
 
 <a id="ch-11-1"></a>
-## 11.1 Display list
+## 12.1 Display list {#ch-12-1}
 
-> **前置**：[10.1 流水线](part10-layout.html#ch-10-1)
-> **相关**：[11.4 SVG](#ch-11-4) · [11.5 位图](#ch-11-5) · [11.6 PDF](#ch-11-6)
+> **前置**：[11.1 流水线](part10-layout.html#ch-11-1)
+> **相关**：[12.4 SVG](#ch-12-4) · [12.5 位图](#ch-12-5) · [12.6 PDF](#ch-12-6)
 
 
-![图 11-1](assets/fig-11-1-display-list.svg)
+![图 12-1](assets/fig-12-1-display-list.svg)
 
-*图 11-1　DisplayList 的 `Op` 结构与五个绘制层、六种后端。中间那一层只描述「画什么」，不描述「画到哪」*
+*图 12-1　DisplayList 的 `Op` 结构与五个绘制层、六种后端。中间那一层只描述「画什么」，不描述「画到哪」*
 
 ### 问题
 
@@ -141,7 +141,7 @@ JPEG 压缩流，这一往返把一个纯拷贝操作变成了图像处理。
 
 ```go
 // 语义（与 render.ImageFlipper 一致）：FlipV 表示「源位图第 0 行画在落位框底部」。
-// PDF 内容流是唯一的生产者：图像空间第 0 行贴 +v 边（ISO 32000 §8.9.5.4），
+// PDF 内容流是唯一的生产者：图像空间第 0 行贴 +v 边（ISO 32000 §9.9.5.4），
 // 整页扫描件的经典写法 `595.9 0 0 -842 0 842 cm /Im0 Do` 靠负的 d 翻正，
 // 而 DrawImage 只认四角包围盒、丢了轴方向的正负号 ⇒ 由调用方算出镜像交下来。
 ```
@@ -175,10 +175,10 @@ UnderlineStyle string `json:"ulStyle,omitempty"`
 ---
 
 <a id="ch-11-2"></a>
-## 11.2 字形、路径与仿制粗斜体
+## 12.2 字形、路径与仿制粗斜体 {#ch-12-2}
 
-> **前置**：[10.2 字体度量](part10-layout.html#ch-10-2)
-> **相关**：[11.3 光栅化](#ch-11-3) · [11.6 PDF 字体子集](#ch-11-6)
+> **前置**：[11.2 字体度量](part10-layout.html#ch-11-2)
+> **相关**：[12.3 光栅化](#ch-12-3) · [12.6 PDF 字体子集](#ch-12-6)
 
 ### 问题
 
@@ -221,10 +221,10 @@ faux italic：对字形做 x 方向切变（skew）
 ---
 
 <a id="ch-11-3"></a>
-## 11.3 光栅化
+## 12.3 光栅化 {#ch-12-3}
 
-> **前置**：[11.2](#ch-11-2)
-> **相关**：[11.5 位图后端](#ch-11-5) · [7.4 EMF](part07-comic-metafile.html#ch-7-4)
+> **前置**：[12.2](#ch-12-2)
+> **相关**：[12.5 位图后端](#ch-12-5) · [8.4 EMF](part07-comic-metafile.html#ch-8-4)
 
 ### 问题
 
@@ -273,10 +273,10 @@ faux italic：对字形做 x 方向切变（skew）
 ---
 
 <a id="ch-11-4"></a>
-## 11.4 SVG 后端
+## 12.4 SVG 后端 {#ch-12-4}
 
-> **前置**：[11.1](#ch-11-1) · [11.2](#ch-11-2)
-> **相关**：[11.5 位图](#ch-11-5) · [12.9 VS Code](part12-edit-product.html#ch-12-9)
+> **前置**：[12.1](#ch-12-1) · [12.2](#ch-12-2)
+> **相关**：[12.5 位图](#ch-12-5) · [13.9 VS Code](part12-edit-product.html#ch-13-9)
 
 ### 问题
 
@@ -306,15 +306,15 @@ SVG 与 Canvas 只是把命令序列化成不同语法。**共用翻译层是防
 ---
 
 <a id="ch-11-5"></a>
-## 11.5 位图后端
+## 12.5 位图后端 {#ch-12-5}
 
-> **前置**：[11.3](#ch-11-3)
-> **相关**：[11.8 打印](#ch-11-8)
+> **前置**：[12.3](#ch-12-3)
+> **相关**：[12.8 打印](#ch-12-8)
 
 
-![图 11-5](assets/shot-11-5-rendered-page.png)
+![图 12-5](assets/shot-12-5-rendered-page.png)
 
-*图 11-5　同一条流水线画出来的真实一页：标题层级、粗斜体、行内代码、列表悬挂缩进、引用缩进、等宽代码块、三线表格*
+*图 12-5　同一条流水线画出来的真实一页：标题层级、粗斜体、行内代码、列表悬挂缩进、引用缩进、等宽代码块、三线表格*
 
 ### 问题
 
@@ -346,10 +346,10 @@ SVG 与 Canvas 只是把命令序列化成不同语法。**共用翻译层是防
 ---
 
 <a id="ch-11-6"></a>
-## 11.6 PDF 写出
+## 12.6 PDF 写出 {#ch-12-6}
 
-> **前置**：[5.1 PDF 对象](part05-pdf.html#ch-5-1) · [11.2](#ch-11-2)
-> **相关**：[5.6 增量签名](part05-pdf.html#ch-5-6) · [3.9 回写](part03-ooxml.html#ch-3-9)
+> **前置**：[6.1 PDF 对象](part05-pdf.html#ch-6-1) · [12.2](#ch-12-2)
+> **相关**：[6.6 增量签名](part05-pdf.html#ch-6-6) · [4.9 回写](part03-ooxml.html#ch-4-9)
 
 ### 问题
 
@@ -398,7 +398,7 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 | **全量重写** | 从 Office 文档导出新 PDF |
 | **增量更新** | 在已有 PDF 上改（去水印、填表、签名） |
 
-增量更新必须保留原字节并在末尾追加（[5.6](part05-pdf.html#ch-5-6)），
+增量更新必须保留原字节并在末尾追加（[6.6](part05-pdf.html#ch-6-6)），
 因为签名覆盖了原 `/ByteRange`。
 
 ### 陷阱与验证
@@ -413,15 +413,15 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 ---
 
 <a id="ch-11-7"></a>
-## 11.7 HTML / Canvas 后端与前端交互
+## 12.7 HTML / Canvas 后端与前端交互 {#ch-12-7}
 
-> **前置**：[8.2 HTML](part08-lightweight-text.html#ch-8-2) · [9.7 索引空间](part09-model.html#ch-9-7)
-> **相关**：[12.3 前端内核](part12-edit-product.html#ch-12-3) · [12.4 命中测试](part12-edit-product.html#ch-12-4)
+> **前置**：[9.2 HTML](part08-lightweight-text.html#ch-9-2) · [10.7 索引空间](part09-model.html#ch-10-7)
+> **相关**：[13.3 前端内核](part12-edit-product.html#ch-13-3) · [13.4 命中测试](part12-edit-product.html#ch-13-4)
 
 
-![图 11-7](assets/fig-11-7-canvas-hybrid.svg)
+![图 12-7](assets/fig-12-7-canvas-hybrid.svg)
 
-*图 11-7　Canvas 为主、DOM 为辅：字画在 canvas 上，输入法走隐藏 textarea，两者坐标同源*
+*图 12-7　Canvas 为主、DOM 为辅：字画在 canvas 上，输入法走隐藏 textarea，两者坐标同源*
 
 ### 问题
 
@@ -438,7 +438,7 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 ### Canvas 路线的四项额外工作
 
 ```
-① hit test：坐标 → 语义偏移（用 [9.7](part09-model.html#ch-9-7) 的映射）
+① hit test：坐标 → 语义偏移（用 [10.7](part09-model.html#ch-10-7) 的映射）
 ② 光标绘制：闪烁定时器 + 位置来自 hit test
 ③ 选区绘制：多个矩形（跨行/跨页）
 ④ IME 支持：把 textarea 定位到光标处（否则输入法候选框在左上角）
@@ -454,7 +454,7 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 2. **浏览器原生**（聚焦元素自动滚动、滚动锚定）。
 
 `focus({ preventScroll: true })` 只能挡第 2 类，**挡不住应用自己的 `scroll()`**。
-诊断方法见 [13.2](part13-methodology.html#ch-13-2) 的打桩判据。
+诊断方法见 [14.2](part13-methodology.html#ch-14-2) 的打桩判据。
 
 ### 陷阱与验证
 
@@ -468,10 +468,10 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 ---
 
 <a id="ch-11-8"></a>
-## 11.8 打印
+## 12.8 打印 {#ch-12-8}
 
-> **前置**：[11.6](#ch-11-6) · [10.8 分页](part10-layout.html#ch-10-8)
-> **相关**：[12.10 构建发布](part12-edit-product.html#ch-12-10)
+> **前置**：[12.6](#ch-12-6) · [11.8 分页](part10-layout.html#ch-11-8)
+> **相关**：[13.10 构建发布](part12-edit-product.html#ch-13-10)
 
 ### 问题
 
@@ -508,7 +508,7 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. **Display list 是排版与后端之间的解耦层**；Op 存 pt + 变换矩阵。
 2. 转曲是"保真换体积"，只在必要时用；fake bold 要先找真字重。
@@ -517,4 +517,4 @@ PDF 没有"段落"概念，只有"在某个位置画一段文字"。所以：
 5. Canvas 渲染要自己实现 hit test / 光标 / 选区 / **IME textarea 定位**。
 6. 打印必须与屏幕**共用同一套排版**。
 
-下一部进入"改"与"产品"：[第 12 部 编辑与产品化](part12-edit-product.html)。
+下一章进入"改"与"产品"：[第十三章 编辑与产品化](part12-edit-product.html)。

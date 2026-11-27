@@ -1,6 +1,6 @@
 ---
-title: "第 3 部 OOXML 家族"
-sub: "3"
+title: "第四章 OOXML 家族"
+sub: "4"
 vol: "上卷 · 格式与解析"
 order: "3"
 book: true
@@ -8,21 +8,21 @@ date: "2026-11-27"
 desc: "从 zip 包到关系网，再到段落 / run 语义。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part02-foundation.html"
-nav_prev_title: "第 2 部 通用地基"
+nav_prev_title: "第三章 通用地基"
 nav_next: "/office-kernel/part04-binary-office.html"
-nav_next_title: "第 4 部 二进制 Office"
+nav_next_title: "第五章 二进制 Office"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第 3 部 OOXML 家族：从包到语义
+# 第四章 OOXML 家族：从包到语义
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一部**：[第 2 部 通用地基](part02-foundation.html) | **下一部**：[第 4 部 二进制 Office](part04-binary-office.html)
+> **上一章**：[第三章 通用地基](part02-foundation.html) | **下一章**：[第五章 二进制 Office](part04-binary-office.html)
 
-OOXML 是本书的**语义真源**：老格式一律向它归化（[4.5](part04-binary-office.html#ch-4-5)），
-前端编辑器也以它的模型为基准（[9.1](part09-model.html#ch-9-1)）。
-所以这一部是全书的重量级。
+OOXML 是本书的**语义真源**：老格式一律向它归化（[5.5](part04-binary-office.html#ch-5-5)），
+前端编辑器也以它的模型为基准（[10.1](part09-model.html#ch-10-1)）。
+所以这一章是全书的重量级。
 
 > 🧠 **先给个直觉**：把 OOXML 包想成[集装箱码头](mental-models.html#mm-1)——
 > 索引牌（`[Content_Types].xml`）写着"哪种货该进哪个仓"，
@@ -32,10 +32,10 @@ OOXML 是本书的**语义真源**：老格式一律向它归化（[4.5](part04-
 ---
 
 <a id="ch-3-1"></a>
-## 3.1 OOXML 包解析最小闭环
+## 4.1 OOXML 包解析最小闭环 {#ch-4-1}
 
-> **前置**：[2.1 ZIP 与 OPC](part02-foundation.html#ch-2-1)
-> **相关**：[3.9 关系网](#ch-3-9) · [12.2 回写](part12-edit-product.html#ch-12-2)
+> **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1)
+> **相关**：[4.9 关系网](#ch-4-9) · [13.2 回写](part12-edit-product.html#ch-13-2)
 
 ### 问题
 
@@ -79,7 +79,7 @@ func (p *Package) Rel(src, typSuffix string) (string, error)
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
 | 每个格式各写一套 unzip | 修一个 bug 要改三处 | 抽 `opc` 层 |
-| 只读 `[Content_Types].xml` 不校验 | 缺登记也能读，回写才炸 | [3.9](#ch-3-9) |
+| 只读 `[Content_Types].xml` 不校验 | 缺登记也能读，回写才炸 | [4.9](#ch-4-9) |
 | 忽略 `External` 关系 | 去包里找超链接目标，找不到 | 检查 `TargetMode` |
 | strict vs transitional 命名空间混用 | 严格模式的文档元素全"未知" | 两套命名空间都要认 |
 
@@ -118,8 +118,8 @@ for _, v := range []string{fileName, "/" + fileName} {
 而不是返回空串。理由很实在：有的生成器（尤其是第三方库）确实漏写这条 Override，
 而编号定义文件确实存在。严格按规范它该判包损坏，按用户预期它该正常打开。
 
-> 这与 [3.9](#ch-3-9) 的回写纪律不矛盾：**读**可以宽容（缺登记也能读懂），
-> **写**必须补齐（见 3.9 的"新增 part 要登记"）。两者是同一个问题的两面。
+> 这与 [4.9](#ch-4-9) 的回写纪律不矛盾：**读**可以宽容（缺登记也能读懂），
+> **写**必须补齐（见 4.9 的"新增 part 要登记"）。两者是同一个问题的两面。
 
 **③ Strict 与 Transitional 的映射是查表，不是分支。**
 
@@ -139,15 +139,15 @@ relationships、officeDocument、chart、comments、image、spreadsheetml/main�
 ---
 
 <a id="ch-3-2"></a>
-## 3.2 docx：正文流
+## 4.2 docx：正文流 {#ch-4-2}
 
-> **前置**：[3.1](#ch-3-1) · [2.4 XML 层](part02-foundation.html#ch-2-4)
-> **相关**：[3.3 四张表](#ch-3-3) · [9.2 元素模型](part09-model.html#ch-9-2) · [10.5 段落布局](part10-layout.html#ch-10-5)
+> **前置**：[4.1](#ch-4-1) · [3.4 XML 层](part02-foundation.html#ch-3-4)
+> **相关**：[4.3 四张表](#ch-4-3) · [10.2 元素模型](part09-model.html#ch-10-2) · [11.5 段落布局](part10-layout.html#ch-11-5)
 
 
-![图 3-2](assets/fig-03-2-docx-body-stream.svg)
+![图 4-2](assets/fig-04-2-docx-body-stream.svg)
 
-*图 3-2　`w:body` 的四种包裹形态，以及流式解码的分批粒度（表格按行批、段落按子节点批）*
+*图 4-2　`w:body` 的四种包裹形态，以及流式解码的分批粒度（表格按行批、段落按子节点批）*
 
 ### 问题
 
@@ -191,7 +191,7 @@ walk(body):
   for node in body.Children:
     switch node.Name:
       "w:p"   → emit paragraph(node)
-      "w:tbl" → emit table(node)          // 见 3.4
+      "w:tbl" → emit table(node)          // 见 4.4
       "w:sdt" → walk(node.sdtContent)     // 透传包裹层，取内层
       "w:sectPr" → 记录节属性（最后一个才是文档级）
       else → 记录到 unknown（保留原字节）
@@ -215,7 +215,7 @@ walk(body):
 上面的 `walk` 是递归写法，递归就要建整棵树。真实实现里没有这么写：
 
 ```go
-// bodyBlockStream 按 ISO 29500-1 §17.2.2 逐个吐出 w:body 子块，不建全书 DOM。
+// bodyBlockStream 按 ISO 29500-1 §18.2.2 逐个吐出 w:body 子块，不建全书 DOM。
 type bodyBlockStream struct {
     dec     *xml.Decoder
     inBody  bool
@@ -244,15 +244,15 @@ const xmlParaChildBatch = 64
 3. 但代价是**不能往回走**——流只能向前，所以任何"要回头改上文"的操作
    （例如把一段拆成两段并重排编号）都必须先落成块树，不能靠流本身。
 
-这条代价在 [12.1 编辑模型](part12-edit-product.html#ch-12-1) 里会再次出现。
+这条代价在 [13.1 编辑模型](part12-edit-product.html#ch-13-1) 里会再次出现。
 
 ---
 
 <a id="ch-3-3"></a>
-## 3.3 docx：四张表
+## 4.3 docx：四张表 {#ch-4-3}
 
-> **前置**：[3.2](#ch-3-2)
-> **相关**：[9.5 样式与颜色](part09-model.html#ch-9-5) · [9.6 编号空间](part09-model.html#ch-9-6) · [10.5 段落](part10-layout.html#ch-10-5)
+> **前置**：[4.2](#ch-4-2)
+> **相关**：[10.5 样式与颜色](part09-model.html#ch-10-5) · [10.6 编号空间](part09-model.html#ch-10-6) · [11.5 段落](part10-layout.html#ch-11-5)
 
 ### 问题
 
@@ -313,10 +313,10 @@ numbering.xml
 ---
 
 <a id="ch-3-4"></a>
-## 3.4 docx：块级对象
+## 4.4 docx：块级对象 {#ch-4-4}
 
-> **前置**：[3.2](#ch-3-2)
-> **相关**：[10.6 表格布局](part10-layout.html#ch-10-6) · [10.7 浮动绕排](part10-layout.html#ch-10-7) · [10.10 页眉页脚](part10-layout.html#ch-10-10)
+> **前置**：[4.2](#ch-4-2)
+> **相关**：[11.6 表格布局](part10-layout.html#ch-11-6) · [11.7 浮动绕排](part10-layout.html#ch-11-7) · [11.10 页眉页脚](part10-layout.html#ch-11-10)
 
 ### 问题
 
@@ -330,7 +330,7 @@ numbering.xml
 | **表格** | `w:tbl` → `w:tblPr` / `w:tblGrid` / `w:tr` → `w:tc` | `vMerge` 的 `continue` 与 `restart` 必须配对；`gridSpan` 与 `tblGrid` 列数要一致 |
 | **图片** | `w:drawing` → `a:blip r:embed="rId5"` → `word/media/*` | **递归**：图片本身可能由多个 part 组成（SVG 带 fallback png、EMF 带 alt） |
 | **页眉页脚** | `w:sectPr` → `w:headerReference r:id` | 首/偶/奇三套；`titlePg` 开关决定首页是否不同 |
-| **域** | `w:fldSimple` 或 `fldChar begin/separate/end` + `instrText` | `PAGE` / `NUMPAGES` 要**两遍求值**（[10.10](part10-layout.html#ch-10-10)） |
+| **域** | `w:fldSimple` 或 `fldChar begin/separate/end` + `instrText` | `PAGE` / `NUMPAGES` 要**两遍求值**（[11.10](part10-layout.html#ch-11-10)） |
 | **批注/修订** | `comments.xml` + `commentRangeStart/End`；`w:ins` / `w:del` | 范围标记不连续出现时会错位；`w:del` 里的文字不能当正文 |
 
 ### 图片的 rId 递归
@@ -362,15 +362,15 @@ w:drawing
 ---
 
 <a id="ch-3-5"></a>
-## 3.5 xlsx：三张核心 part
+## 4.5 xlsx：三张核心 part {#ch-4-5}
 
-> **前置**：[3.1](#ch-3-1)
-> **相关**：[3.6 样式与公式](#ch-3-6) · [10.12 网格世界](part10-layout.html#ch-10-12) · [12.5 表格交互](part12-edit-product.html#ch-12-5)
+> **前置**：[4.1](#ch-4-1)
+> **相关**：[4.6 样式与公式](#ch-4-6) · [11.12 网格世界](part10-layout.html#ch-11-12) · [13.5 表格交互](part12-edit-product.html#ch-13-5)
 
 
-![图 3-5](assets/fig-03-5-xlsx-sparse.svg)
+![图 4-5](assets/fig-04-5-xlsx-sparse.svg)
 
-*图 3-5　稀疏工作表：只有出现过的单元格才落盘；共享字符串表只追加，所以文本要按索引取*
+*图 4-5　稀疏工作表：只有出现过的单元格才落盘；共享字符串表只追加，所以文本要按索引取*
 
 ### 问题
 
@@ -410,10 +410,10 @@ w:drawing
 ---
 
 <a id="ch-3-6"></a>
-## 3.6 xlsx：样式与公式
+## 4.6 xlsx：样式与公式 {#ch-4-6}
 
-> **前置**：[3.5](#ch-3-5)
-> **相关**：[9.5 颜色](part09-model.html#ch-9-5) · [4.3 xls 的 XF](part04-binary-office.html#ch-4-3)
+> **前置**：[4.5](#ch-4-5)
+> **相关**：[10.5 颜色](part09-model.html#ch-10-5) · [5.3 xls 的 XF](part04-binary-office.html#ch-5-3)
 
 ### 问题
 
@@ -478,7 +478,7 @@ type SharedFormulaOptions struct {
 
 **① "组的划分与序号不在这里推断"** —— 写入函数只**照抄**调用方给的 `Si` 与 `Reference`，
 不做任何"我猜这一组是哪几个格"的推断。原因：共享公式组的真实来源常常是 BIFF 的
-`ShrFmla` 记录（[4.3 xls 的 XF](part04-binary-office.html#ch-4-3)），推断会和原件打架。
+`ShrFmla` 记录（[5.3 xls 的 XF](part04-binary-office.html#ch-5-3)），推断会和原件打架。
 
 **② 锚点没有正文就不写。**
 
@@ -490,7 +490,7 @@ if formula == "" {
 ```
 
 ⇒ 宁可报错让上层改走"普通公式"这条路，也不生成一个"有 `@ref` 没正文"的坏组。
-这种"**宁可退回简单路径，也不产出半合法结构**"的判断，是第 16 部反复出现的同一条纪律。
+这种"**宁可退回简单路径，也不产出半合法结构**"的判断，是第十七章反复出现的同一条纪律。
 
 **③ 从属格忽略传入的 `formula`。** 注释原话："跟随格在 OOXML 里只有序号，
 表达式只存在锚点一处。" 如果写入函数好心把从属格的表达式也写进去，
@@ -499,10 +499,10 @@ Excel 会认为这个组不一致，重算时整组报错。
 ---
 
 <a id="ch-3-7"></a>
-## 3.7 xlsx：绘图与图表 part
+## 4.7 xlsx：绘图与图表 part {#ch-4-7}
 
-> **前置**：[3.5](#ch-3-5)
-> **相关**：[3.8 pptx 继承链](#ch-3-8) · [11.1 Display list](part11-render.html#ch-11-1)
+> **前置**：[4.5](#ch-4-5)
+> **相关**：[4.8 pptx 继承链](#ch-4-8) · [12.1 Display list](part11-render.html#ch-12-1)
 
 ### 问题
 
@@ -532,15 +532,15 @@ Excel 里的"图片"有**三套历史机制**并存，同版本文件里可能�
 |---|---|---|
 | 只认 `drawing.xml` | WPS 表格图片全丢 | `xlsx` 三套都要探 |
 | 锚类型不分 | 图片缩放时抖动 | 按锚类型算 |
-| 图片 rId 与 drawing 不同步 | 图片显示成红叉 | [3.9](#ch-3-9) |
+| 图片 rId 与 drawing 不同步 | 图片显示成红叉 | [4.9](#ch-4-9) |
 
 ---
 
 <a id="ch-3-8"></a>
-## 3.8 pptx：继承链
+## 4.8 pptx：继承链 {#ch-4-8}
 
-> **前置**：[3.1](#ch-3-1)
-> **相关**：[10.12 画布世界](part10-layout.html#ch-10-12) · [11.2 字形与路径](part11-render.html#ch-11-2)
+> **前置**：[4.1](#ch-4-1)
+> **相关**：[11.12 画布世界](part10-layout.html#ch-11-12) · [12.2 字形与路径](part11-render.html#ch-12-2)
 
 ### 问题
 
@@ -590,10 +590,10 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 ---
 
 <a id="ch-3-9"></a>
-## 3.9 OOXML 的关系网与写回
+## 4.9 OOXML 的关系网与写回 {#ch-4-9}
 
-> **前置**：[3.1](#ch-3-1) · [2.4 XML 层](part02-foundation.html#ch-2-4)
-> **相关**：[12.2 回写 OOXML](part12-edit-product.html#ch-12-2) · [13.1 保真度测试](part13-methodology.html#ch-13-1)
+> **前置**：[4.1](#ch-4-1) · [3.4 XML 层](part02-foundation.html#ch-3-4)
+> **相关**：[13.2 回写 OOXML](part12-edit-product.html#ch-13-2) · [14.1 保真度测试](part13-methodology.html#ch-14-1)
 
 ### 问题
 
@@ -751,7 +751,7 @@ if main := editorOoxmlMemPickMain(editorOoxmlMemFormatOf(sess), parts); strings.
 
 ---
 
-## 本部小结
+## 本章小结
 
 1. OPC 层只有一份：`.rels` 定位主文档 + 类型表校验。
 2. docx 的难点不在"读 `w:p`"，而在**四层样式继承 + toggle 三态 + 编号两级引用**。
@@ -760,4 +760,4 @@ if main := editorOoxmlMemPickMain(editorOoxmlMemFormatOf(sess), parts); strings.
 5. pptx 是五层继承 + 数组即 z 序。
 6. 回写的最小改动策略：**只替换改动 part，其余原样复制**；测试用结构化比较。
 
-下一部反向而行：钻进没有 XML 的二进制 Office：[第 4 部](part04-binary-office.html)。
+下一章反向而行：钻进没有 XML 的二进制 Office：[第五章](part04-binary-office.html)。
