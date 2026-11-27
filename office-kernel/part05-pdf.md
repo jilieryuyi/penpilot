@@ -2,7 +2,7 @@
 title: "第六章 PDF 解析"
 sub: "6"
 vol: "第一卷 · 格式与解析"
-order: "5"
+order: 5
 book: true
 date: "2026-11-27"
 desc: "xref、对象流、字体与编码，中文复制乱码的根因。"

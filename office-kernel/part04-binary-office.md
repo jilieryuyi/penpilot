@@ -2,7 +2,7 @@
 title: "第五章 二进制 Office"
 sub: "5"
 vol: "第一卷 · 格式与解析"
-order: "4"
+order: 4
 book: true
 date: "2026-11-27"
 desc: "OLE2 / CFB 复合文档：FIB、片段表、目录流。"

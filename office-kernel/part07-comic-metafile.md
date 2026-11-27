@@ -2,7 +2,7 @@
 title: "第八章 漫画与元文件"
 sub: "8"
 vol: "第一卷 · 格式与解析"
-order: "7"
+order: 7
 book: true
 date: "2026-11-27"
 desc: "CBZ、扫描书与 sidecar 元文件。"

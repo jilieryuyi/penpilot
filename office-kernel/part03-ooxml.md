@@ -2,7 +2,7 @@
 title: "第四章 OOXML 家族"
 sub: "4"
 vol: "第一卷 · 格式与解析"
-order: "3"
+order: 3
 book: true
 date: "2026-11-27"
 desc: "从 zip 包到关系网，再到段落 / run 语义。"

@@ -2,7 +2,7 @@
 title: "第三章 通用地基"
 sub: "3"
 vol: "第一卷 · 格式与解析"
-order: "2"
+order: 2
 book: true
 date: "2026-11-27"
 desc: "容器、压缩、加密、XML、编码、单位换算。"

@@ -2,7 +2,7 @@
 title: "第九章 轻量文本格式"
 sub: "9"
 vol: "第一卷 · 格式与解析"
-order: "8"
+order: 8
 book: true
 date: "2026-11-27"
 desc: "Markdown、RTF、纯文本与方言差异。"

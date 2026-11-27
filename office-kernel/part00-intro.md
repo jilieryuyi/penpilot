@@ -2,7 +2,7 @@
 title: "第一章 导读"
 sub: "1"
 vol: "第一卷 · 格式与解析"
-order: "0"
+order: 0
 book: true
 date: "2026-11-27"
 desc: "为什么手搓内核、三条主线、全书坐标系统与体例。"

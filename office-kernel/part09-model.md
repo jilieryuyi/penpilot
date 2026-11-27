@@ -2,7 +2,7 @@
 title: "第十章 统一文档模型"
 sub: "10"
 vol: "第二卷 · 模型与排版"
-order: "9"
+order: 9
 book: true
 date: "2026-11-27"
 desc: "中间表示、选择器与稳定地址。"

@@ -2,7 +2,7 @@
 title: "第七章 电子书家族"
 sub: "7"
 vol: "第一卷 · 格式与解析"
-order: "6"
+order: 6
 book: true
 date: "2026-11-27"
 desc: "EPUB、MOBI / KF8、CHM 与帮助文档。"
