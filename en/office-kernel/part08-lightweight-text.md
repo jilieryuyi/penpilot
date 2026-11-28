@@ -11,8 +11,8 @@ desc: "Examines the syntax structures, parsing strategies and compatibility issu
 tags: ["Office", "Document Engine", "Text Formats"]
 nav_prev: "/en/office-kernel/part07-comic-metafile.html"
 nav_prev_title: "Chapter 8 — Comic-Book Documents and Graphics Metafiles"
-nav_next: "/office-kernel/part09-model.html"
-nav_next_title: "Chapter 10 — Unified Document Model Design and Implementation (Chinese source)"
+nav_next: "/en/office-kernel/part09-model.html"
+nav_next_title: "Chapter 10 — Unified Document Model Design and Implementation"
 level: "Intermediate"
 prereq: "Chapter 3"
 goals:
