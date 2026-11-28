@@ -100,7 +100,7 @@ Editing must follow the corresponding OOXML structure and anchor rules. Moving o
 > **Prerequisite:** [4.9 Write-Back]({{ '/en/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }}) · [10.3 Idempotence]({{ '/en/office-kernel/part09-model.html#ch-10-3' | relative_url }})
 > **Related:** [3.1 OPC]({{ '/en/office-kernel/part02-foundation.html#ch-3-1' | relative_url }}) · [5.5 Format Normalization]({{ '/en/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }})
 
-![Figure 13-2]({{ '/office-kernel/assets/fig-13-2-save-granularity.svg' | relative_url }})
+![Figure 13-2]({{ '/en/office-kernel/assets/fig-13-2-save-granularity.svg' | relative_url }})
 
 *Figure 13-2. Three levels of save granularity and the differences that may be acceptable in a round trip.*
 
@@ -404,7 +404,7 @@ If the “draw once” rule is omitted, overlapping highlights may become progre
 > **Prerequisite:** [10.1 Source of Truth]({{ '/en/office-kernel/part09-model.html#ch-10-1' | relative_url }}) · [13.2 Write-Back](#ch-13-2)
 > **Related:** [10.3 Idempotence]({{ '/en/office-kernel/part09-model.html#ch-10-3' | relative_url }}) · [13.10 Build](#ch-13-10)
 
-![Figure 13-6]({{ '/office-kernel/assets/fig-13-6-save-sequence.svg' | relative_url }})
+![Figure 13-6]({{ '/en/office-kernel/assets/fig-13-6-save-sequence.svg' | relative_url }})
 
 *Figure 13-6. Save sequence: the front end submits operations; the back end applies them to its own semantic model, recalculates derived data and writes a minimal patch.*
 
@@ -509,7 +509,7 @@ Log compaction must account for clients still using older versions, reconnection
 > **Prerequisite:** [1.3 Unified Interface]({{ '/en/office-kernel/part00-intro.html#ch-1-3' | relative_url }}) · [2.6 Format Sniffing]({{ '/en/office-kernel/ch01-format-map.html#ch-2-6' | relative_url }})
 > **Related:** [13.9 Electron/VS Code](#ch-13-9)
 
-![Figure 13-8]({{ '/office-kernel/assets/fig-13-8-capability-tiers.svg' | relative_url }})
+![Figure 13-8]({{ '/en/office-kernel/assets/fig-13-8-capability-tiers.svg' | relative_url }})
 
 *Figure 13-8. `Integrated()` and `Openable()` are two different gates; capabilities are registered in four tiers.*
 
@@ -569,7 +569,7 @@ If the tiers are modeled as one linear hierarchy, the system may incorrectly con
 > **Prerequisite:** [12.7 Canvas]({{ '/en/office-kernel/part11-render.html#ch-12-7' | relative_url }}) · [13.6 Saving](#ch-13-6)
 > **Related:** [13.8 Capability Gates](#ch-13-8) · [13.10 Build](#ch-13-10)
 
-![Figure 13-9]({{ '/office-kernel/assets/fig-13-9-hosts.svg' | relative_url }})
+![Figure 13-9]({{ '/en/office-kernel/assets/fig-13-9-hosts.svg' | relative_url }})
 
 *Figure 13-9. One front end in three hosts: the kernel is shared; differences lie in process boundaries and file-system access.*
 
