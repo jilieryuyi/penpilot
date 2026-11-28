@@ -1,0 +1,26 @@
+---
+layout: chapter
+lang: en
+title: "Contents"
+date: 2026-11-28
+permalink: /en/catalog.html
+---
+# Contents
+
+The English edition is being translated chapter by chapter from the Chinese source text. Only chapters with a completed English translation are linked below; untranslated chapters are not represented by placeholder pages.
+
+## Introduction
+
+- [Core Concepts and Technical Principles]({{ '/en/office-kernel/mental-models.html' | relative_url }})
+- [Chapter 1 — Overview of Document-Processing Engines]({{ '/en/office-kernel/part00-intro.html' | relative_url }})
+- [Chapter 2 — Document Format Families and Classification]({{ '/en/office-kernel/ch01-format-map.html' | relative_url }})
+
+## Appendices and Reference Material
+
+- [Appendix H — References and Technical Specifications]({{ '/en/office-kernel/references.html' | relative_url }})
+
+## Translation policy
+
+The English edition preserves chapter numbering, section anchors, code identifiers, technical qualifications and cross-reference intent. Established English terminology is used where available. Names of APIs, file parts, data structures and test cases remain unchanged. Where an implementation-specific statement is made, it is not presented as a requirement of the underlying standard.
+
+The English edition will be expanded as each complete chapter and its navigation references are reviewed.
