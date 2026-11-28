@@ -11,8 +11,8 @@ desc: "Covers tool-interface contracts for language models, parameter design, ca
 tags: ["Office", "Document Engine", "AI", "Agent"]
 nav_prev: "/en/office-kernel/part14-ai-bridge.html"
 nav_prev_title: "Chapter 15 — Collaboration Between a Deterministic Document Kernel and Probabilistic Models"
-nav_next: "/office-kernel/part16-sandbox-diff.html"
-nav_next_title: "Chapter 17 — Document Transactions, Diffs and Human–Machine Collaboration (Chinese source)"
+nav_next: "/en/office-kernel/part16-sandbox-diff.html"
+nav_next_title: "Chapter 17 — Document Transactions, Diffs and Human–Machine Collaboration"
 level: "Advanced"
 prereq: "Chapter 15"
 goals:
