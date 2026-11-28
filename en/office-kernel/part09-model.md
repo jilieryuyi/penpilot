@@ -32,7 +32,7 @@ Model design must establish a clear boundary between semantic data and layout da
 ## 10.1 Document Semantic Models and Data Layers {#ch-10-1}
 
 > **Prerequisite:** [1.3 Unified Abstract Model]({{ '/en/office-kernel/part00-intro.html#ch-1-3' | relative_url }}) · [4.2 DOCX Body Structure]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }})
-> **Related:** [10.3 Bidirectional Conversion](#ch-10-3) · [13.2 Write-Back]({{ '/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})
+> **Related:** [10.3 Bidirectional Conversion](#ch-10-3) · [13.2 Write-Back]({{ '/en/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})
 
 ![Figure 10-1]({{ '/office-kernel/assets/fig-10-1-three-layers.svg' | relative_url }})
 
@@ -71,13 +71,13 @@ This constraint is essential to model consistency for several reasons:
 - Three runs on one line do not necessarily correspond to three runs in the source document. Layout may split one source run across multiple lines.
 - A page boundary does not necessarily correspond to a page break in the source document. Pagination may be generated automatically from page capacity and layout rules.
 
-The data-dependency direction must be **semantic data → layout calculation**. Layout results can be cached, discarded or partially recalculated; see [11.11]({{ '/office-kernel/part10-layout.html#ch-11-11' | relative_url }}). They must not replace the semantic model as the data source for document editing.
+The data-dependency direction must be **semantic data → layout calculation**. Layout results can be cached, discarded or partially recalculated; see [11.11]({{ '/en/office-kernel/part10-layout.html#ch-11-11' | relative_url }}). They must not replace the semantic model as the data source for document editing.
 
 ### Implementation Risks and Verification
 
 | Pitfall | Symptom | Verification |
 |---|---|---|
-| Persist layout results as document content | Written output deviates from the source document's semantics | Base the save path on the semantic model; see [13.6]({{ '/office-kernel/part12-edit-product.html#ch-13-6' | relative_url }}) |
+| Persist layout results as document content | Written output deviates from the source document's semantics | Base the save path on the semantic model; see [13.6]({{ '/en/office-kernel/part12-edit-product.html#ch-13-6' | relative_url }}) |
 | Maintain multiple authoritative copies | State diverges after modification | Define one authoritative semantic representation |
 | Persist layout caches as semantic data | Cache becomes inconsistent after layout-rule changes | Allow caches to be discarded and recalculated |
 
@@ -110,7 +110,7 @@ The interface does not define generic write methods such as `Save`, `ExportDocx`
 
 Only the DOCX path in the current implementation has the corresponding import and write-back mechanisms. If write capability were defined as a common contract for all formats, it would conceal the limitations of PDF, CBR, MOBI and other formats in the current implementation, and could lead users to assume that lossless saving is available.
 
-The interface should therefore not erase differences in format capability. Format-specific operations should be exposed by implementations that actually support them; see the capability matrix in [13.8]({{ '/office-kernel/part12-edit-product.html#ch-13-8' | relative_url }}).
+The interface should therefore not erase differences in format capability. Format-specific operations should be exposed by implementations that actually support them; see the capability matrix in [13.8]({{ '/en/office-kernel/part12-edit-product.html#ch-13-8' | relative_url }}).
 
 This corresponds to [Core Concept 4: Layered Document Data Models]({{ '/en/office-kernel/mental-models.html#mm-4' | relative_url }}). The interface exposes only the common capabilities needed for cross-format reading, avoiding the misrepresentation of format-specific write operations as universal capabilities.
 
@@ -119,13 +119,13 @@ This corresponds to [Core Concept 4: Layered Document Data Models]({{ '/en/offic
 ## 10.2 The CE Document Element Model {#ch-10-2}
 
 > **Prerequisite:** [10.1](#ch-10-1) · [4.2 Body Stream]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }})
-> **Related:** [13.3 Front-End Kernel]({{ '/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}) · [10.7 Selectors](#ch-10-7)
+> **Related:** [13.3 Front-End Kernel]({{ '/en/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}) · [10.7 Selectors](#ch-10-7)
 
 ### Engineering Problem
 
 The semantic model must be exchanged between a Go back end and a browser-based front end. Because the two sides use different languages and runtimes, the model needs an explicit serialization contract and a way to extend fields subject to compatibility constraints.
 
-The JSON contract is also constrained by the front-end kernel's data structures. The fields of `celement.Element` correspond to a subset of canvas-editor's `IElement` under the current integration. JSON tags follow the corresponding field names. Renaming a back-end field may therefore constitute a protocol change; see [13.3]({{ '/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}).
+The JSON contract is also constrained by the front-end kernel's data structures. The fields of `celement.Element` correspond to a subset of canvas-editor's `IElement` under the current integration. JSON tags follow the corresponding field names. Renaming a back-end field may therefore constitute a protocol change; see [13.3]({{ '/en/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}).
 
 ### Structure
 
@@ -271,7 +271,7 @@ The requirement that “a file should remain unchanged after reading and writing
 |---|---|---|
 | **Byte equality** | `bytes.Equal(in, out)` | May hold only when no modification has been made |
 | **Structural equality** | Parse and compare node names, ordered attributes and text | **Correct criterion for write-back tests**; see [4.9]({{ '/en/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }}) |
-| **Rendering equivalence** | Pixel or coordinate consistency in rendered output | Layout and rendering tests; see [14.1]({{ '/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}) |
+| **Rendering equivalence** | Pixel or coordinate consistency in rendered output | Layout and rendering tests; see [14.1]({{ '/en/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}) |
 
 ### Idempotence
 
@@ -327,7 +327,7 @@ The following principles should guide the design of an information-loss reportin
 ## 10.4 Measurement Units, Coordinate Systems and Numeric Representation {#ch-10-4}
 
 > **Prerequisite:** [3.6 Measurement Units]({{ '/en/office-kernel/part02-foundation.html#ch-3-6' | relative_url }}) · [10.2](#ch-10-2)
-> **Related:** [11.1 Layout Pipeline]({{ '/office-kernel/part10-layout.html#ch-11-1' | relative_url }}) · [13.4 Hit Testing]({{ '/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }})
+> **Related:** [11.1 Layout Pipeline]({{ '/en/office-kernel/part10-layout.html#ch-11-1' | relative_url }}) · [13.4 Hit Testing]({{ '/en/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }})
 
 ### Engineering Problem
 
@@ -402,7 +402,7 @@ This approach accommodates differences between front-end and back-end numeric ty
 ## 10.5 Document Styles, Themes and Color Models {#ch-10-5}
 
 > **Prerequisite:** [4.3 DOCX Property Tables]({{ '/en/office-kernel/part03-ooxml.html#ch-4-3' | relative_url }}) · [4.6 XLSX Styles]({{ '/en/office-kernel/part03-ooxml.html#ch-4-6' | relative_url }})
-> **Related:** [5.3 XF/XFExt]({{ '/office-kernel/part04-binary-office.html#ch-5-3' | relative_url }}) · [11.2 Fonts]({{ '/office-kernel/part10-layout.html#ch-11-2' | relative_url }})
+> **Related:** [5.3 XF/XFExt]({{ '/en/office-kernel/part04-binary-office.html#ch-5-3' | relative_url }}) · [11.2 Fonts]({{ '/en/office-kernel/part10-layout.html#ch-11-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -450,7 +450,7 @@ Each layer overrides only the properties it explicitly sets. The resolved result
 ## 10.6 Document Numbering Systems and Resolution {#ch-10-6}
 
 > **Prerequisite:** [4.3 DOCX Property Tables]({{ '/en/office-kernel/part03-ooxml.html#ch-4-3' | relative_url }})
-> **Related:** [11.5 Paragraph Layout and Line-Box Calculation]({{ '/office-kernel/part10-layout.html#ch-11-5' | relative_url }}) · [13.1 Structured Editing Models]({{ '/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }})
+> **Related:** [11.5 Paragraph Layout and Line-Box Calculation]({{ '/en/office-kernel/part10-layout.html#ch-11-5' | relative_url }}) · [13.1 Structured Editing Models]({{ '/en/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }})
 
 ### Engineering Problem
 
@@ -537,8 +537,8 @@ Three issues are worth noting.
 
 ## 10.7 Document Element Addressing and Selector Design {#ch-10-7}
 
-> **Prerequisite:** [10.2](#ch-10-2) · [13.4 Hit Testing]({{ '/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }})
-> **Related:** [13.5 Spreadsheet Editing and Interaction]({{ '/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
+> **Prerequisite:** [10.2](#ch-10-2) · [13.4 Hit Testing]({{ '/en/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }})
+> **Related:** [13.5 Spreadsheet Editing and Interaction]({{ '/en/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
 
 ### Engineering Problem
 
@@ -565,7 +565,7 @@ semantic offset → cached line table
                 → caret/selection drawing
 ```
 
-Both directions can be accelerated through caching. The cache lifetime must match the validity of the layout result on which it depends. When layout is recalculated, the cache must be invalidated as well; see [11.11, Incremental Layout]({{ '/office-kernel/part10-layout.html#ch-11-11' | relative_url }}).
+Both directions can be accelerated through caching. The cache lifetime must match the validity of the layout result on which it depends. When layout is recalculated, the cache must be invalidated as well; see [11.11, Incremental Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-11' | relative_url }}).
 
 ### Selector Stability
 
@@ -600,4 +600,4 @@ Indexes may change when content is inserted or deleted. Identifiers can preserve
 7. Numbering combines **two-level references, nine hierarchy levels and deeper-level counter resets**.
 8. **Selector indexes and hit-map indexes must be maintained separately.** Semantic addresses should use stable IDs and connect to layout positions through explicit mappings.
 
-The next chapter turns semantic content into pages: [Chapter 11 — Document Layout Engine Design and Implementation]({{ '/office-kernel/part10-layout.html' | relative_url }}).
+The next chapter turns semantic content into pages: [Chapter 11 — Document Layout Engine Design and Implementation]({{ '/en/office-kernel/part10-layout.html' | relative_url }}).
