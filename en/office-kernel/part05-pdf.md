@@ -201,7 +201,7 @@ Inline images use `BI`, `ID` and `EI` to delimit image data. However, the same b
 > **Prerequisite:** [6.2](#ch-6-2) · [3.6 Font Containers]({{ '/en/office-kernel/part02-foundation.html#ch-3-6' | relative_url }})
 > **Related:** [3.5 Character Encoding]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }}) · [12.2 Glyphs]({{ '/en/office-kernel/part11-render.html#ch-12-2' | relative_url }})
 
-![Figure 6-3]({{ '/office-kernel/assets/fig-06-1-font-cid.svg' | relative_url }})
+![Figure 6-3]({{ '/en/office-kernel/assets/fig-06-1-font-cid.svg' | relative_url }})
 
 *Figure 6-3. The PDF text-to-glyph path: bytes → CMap to CID → CIDToGIDMap to GID → glyph. ToUnicode provides a separate path to extractable text.*
 
