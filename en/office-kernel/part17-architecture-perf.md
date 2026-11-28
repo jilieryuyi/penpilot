@@ -1032,3 +1032,372 @@ pages        remains 178
 
 If any of these three metrics changes after optimization, investigate whether the difference is an expected consequence of the performance improvement or an unintended change in data processing or output.
 
+## 18.8 External Integration of the Document Kernel: dsh, VS Code and AI Tools {#ch-18-8}
+
+> **Related:** [18.0 Architecture Evolution](#ch-18-0) · [18.1 Runtime Generations](#ch-18-1) · [18.3 Incremental Recalculation](#ch-18-3) · [14.6 Host Isolation Across Runtime Environments]({{ '/en/office-kernel/part13-methodology.html#ch-14-6' | relative_url }})
+>
+> Section 14.6 discusses this boundary in terms of **keyboard shortcuts and event buses**. This section discusses it in terms of **processes and protocols**: one determines who handles a key; the other determines who is responsible for refreshing the document.
+
+### Engineering Problem
+
+The first twelve stages shared one assumption: **the user was using this project's UI**.
+
+Stage 7 (`--cmd=open`) appeared to break that assumption by generating HTML for people who did not install the client. But it delivered a **one-time artifact**: once generated, it was independent of the kernel. Anyone could open it, and subsequent changes did not flow back to the kernel.
+
+From Stage 13 onward, the assumption was genuinely broken: **the kernel runs inside someone else's host, and changes must become visible there immediately**.
+
+Three new roles emerged, each asking a different question:
+
+| Role | Question | Responsible contract | Contract files |
+|---|---|---|---|
+| Host (dsh / VS Code) | How should I **start** you, and when should I **stop** you? | Process contract | `cmd/dsh_bridge*.go`, `vscode/src/backend.js` |
+| Model inside the host | Which tools can I **call**, and what parameters do they accept? | Capability contract | `cmd/editor_ai_tool_bridge.go` |
+| The document's own UI | Someone changed my document. **How do I know, and how much should I redraw?** | Consistency contract | `cmd/editor_mutations_watch.go` |
+
+These are the three contracts discussed in this section. The central decision is that **they must remain separate**.
+
+### Data Structure: Three Tables, Three Ownership Boundaries
+
+#### Table 1 — Process Contract
+
+The file header of `cmd/dsh_bridge.go` describes the process chain:
+
+```
+DeepSeek Harness (Cordis plugin, TypeScript)
+        │  HTTP /v1/* (this mode)
+        ▼
+  penpilot --dsh-bridge       ← not a separate executable; penpilot itself
+        │  ① child: penpilot --no-open   (provides its HTTP interface)
+        │  ② child: penpilot --cmd=…     (one-shot export / conversion)
+        ▼
+   penpilot (AI tools + editor sessions + capability matrix)
+```
+
+The file header of `cmd/dsh_bridge_server.go` lists all ten `/v1/*` endpoints:
+
+| Endpoint | Purpose | Why this granularity |
+|---|---|---|
+| `GET /v1/health` | Service liveness, currently bound document and PenPilot address | A plugin can confirm backend state after reconnecting |
+| `POST /v1/open` | Open or switch a document and bind it to the current session | A session must correspond to one document object |
+| `GET /v1/session` | Current processing state (`revision` / `pageCount`) | The plugin polls every 1.5 seconds; this is the entry point for obtaining the revision |
+| `GET /v1/tools` | Tool list available for this round | Passes through the backend result without additional processing |
+| `POST /v1/call` | Execute one tool (which may apply changes immediately) | Shares its implementation with `/api/editor/ai/tool` |
+| `POST /v1/export` | One-shot CLI conversion (**child process**) | It may be slow or crash and must not affect the editing session |
+| `POST /v1/scan`, `/v1/rag/search`, `/v1/close`, `/v1/shutdown` | Directory scanning, semantic search, release and shutdown | Lifecycle and discovery |
+
+The backend and sidecar report readiness through separate output channels:
+
+| Process | Readiness line | Channel | Location |
+|---|---|---|---|
+| PenPilot backend | `penpilot:ready {…}` | **stderr** | `cmd/listen.go::editorReadyLine` |
+| Sidecar | `dsh-bridge:ready {…}` | **stdout** | `cmd/dsh_bridge.go::readyPrefix` |
+
+The two processes use different channels because **the backend's stdout is used to carry sidecar business data**: `/v1/export` reads the output of one-shot conversions. The readiness message must therefore be written to stderr. The host starts the sidecar directly, so its stdout can carry the readiness message. Sharing a channel could cause business output to interfere with protocol parsing.
+
+#### Table 2 — Capability Contract
+
+The first sentence in the file header of `cmd/editor_ai_tool_bridge.go` states its purpose:
+
+> Expose all 138 AI tools **directly** to callers outside the process (the DeepSeek Harness plugin or any script), without going through a language model.
+
+Two endpoints and one alias are provided:
+
+```
+GET  /api/editor/ai/tools?hash=&path=&planning=1   → tools available for this round
+POST /api/editor/ai/tool                           → invoke a named tool directly
+     aliases /api/editor/agent/{tools,tool}        ← same handler, same semantics
+```
+
+The number **138** is the total number of tools registered in the code. The number available for a particular document is dynamically filtered by `aiToolPrepareTools`, based on whether the document is editable, its format and the planning state. A DOCX session generally exposes fewer than 138 tools. The tool list must be generated by the server from the current session state; it must not be maintained as a fixed list in the host. The reasons are discussed below.
+
+#### Table 3 — Consistency Contract
+
+The `editorMutationFrame` structure in `cmd/editor_mutations_watch.go` contains seven fields. Each describes a different scope of document change and the corresponding UI update behavior:
+
+| Field | Semantics | How the receiver uses it |
+|---|---|---|
+| `revision` | Session revision after the change (monotonically increasing) | **Deduplication:** compare against the receiver's own record |
+| `source` | `edit` / `reload` / `save` / `annot` / `form` / `page-image` / `snapshot` / `initial` | Diagnostics and probes only; **business logic does not inspect it** |
+| `dirtyFrom` | Zero-based first dirty page; `-1` means no page is affected | `>= 0`: refetch drawing data from `[dirtyFrom, ∞)`; `-1`: refresh panels only |
+| `geometry` | Pagination geometry changed (page boxes / page count) | Rebuild the entire document view |
+| `views` | Worksheet list may have changed | Tell the receiver to query again; authoritative data still comes from `/api/editor/views` |
+| `reload` | The entire source has been replaced | Rebuild the entire document view; other fields are no longer relevant |
+| `pageCount` | Current page count (0 means not yet laid out or unknown) | — |
+
+### Engineering Analysis: Three Categories of Cost in External Integration
+
+#### 1. Process Lifecycle Management: Isolating Host Hot Reloads from Backend Processes
+
+The sidecar architecture arose from a trade-off between distribution and process management. The file-header comment records the decision:
+
+> This was originally a separate Go module (`dsh/bridge`, `dsh-bridge.exe`) … The second option meant that **users had to manage two executables**: they might copy mismatched versions, copy only one, or fail to terminate one process. Distribution cost exceeded the benefit of a separate binary, so the implementation was merged into `penpilot --dsh-bridge`: the distribution chain contains only one executable.
+>
+> ★ Runtime execution **still has two process layers** (the sidecar starts `penpilot --no-open`). This provides crash isolation and ensures that “a one-shot conversion crash must not affect a document that is already open.” Users need fewer distributed files, not necessarily fewer processes.
+
+This distinction is important: **the distribution unit and the fault-isolation unit are not the same**. The executable is unified for distribution, while two processes are retained for fault isolation.
+
+There are three principal reasons for using a sidecar rather than having the plugin connect directly to the backend:
+
+1. **Centralize process lifecycle management.** The host may load, unload or hot-reload the plugin. If the plugin starts the backend directly, TypeScript must implement unload handling, crash recovery and orphan-process cleanup.
+2. **Centralize backend startup and invocation rules.** Readiness-message formats, default listen addresses, handling of source-text versus session-based documents, and one-shot CLI argument construction should be managed by the backend rather than scattered across TypeScript plugin code.
+3. **Provide a stable calling contract for the plugin.** The `/v1/*` endpoints are designed for agents and use synchronous requests, one-shot calls and flat fields. The `/api/editor/*` endpoints are designed for the browser front end and use SSE, hash-based session identification and multiple parallel channels.
+
+The third point expresses the principal value of the separation: **the agent-facing invocation interface is separate from the browser-facing interaction interface**. The external plugin can continue to depend on the stable `/v1/*` contract while the kernel implementation evolves.
+
+Windows introduces an additional process-cleanup constraint:
+
+> Windows has no catchable SIGTERM: when a parent process kills a child, it uses TerminateProcess, and the target process does not run its deferred cleanup. Therefore, “the parent died and PenPilot became an orphan” is the default behavior.
+
+Two exit mechanisms are therefore provided:
+
+- `POST /v1/shutdown` for normal shutdown.
+- `--exit-on-stdin-eof` for abnormal termination. When the plugin exits, its standard-input pipe closes. The backend reads EOF and can determine that its parent has terminated, then perform cleanup.
+
+#### 2. Capability Consistency: Unifying the Tool List and Execution Entry Point
+
+The external agent and the built-in AI drawer share three implementation constraints:
+
+1. **One source for the tool list:** `aiToolPrepareTools`, determined by document editability, file format and planning state.
+2. **One source for the execution environment:** `aiToolEnvFor`, which retrieves the current session for each channel rather than using a stale cache.
+3. **One execution entry point:** `aiRunPlanSteps`, preserving rollback, revision checks and per-operation fallback behavior.
+
+The need for a unified source is illustrated by the following scenario:
+
+> If this layer constructs its own tool list, the plugin's tools may differ from those in the built-in drawer. The symptom is: “The plugin can perform the same request, but the drawer cannot.”
+
+This type of problem does not necessarily cause a crash. It may instead produce **different capability sets at different invocation entry points**. Each entry point can pass its own isolated tests, and only a cross-entry-point comparison reveals the inconsistency.
+
+★ The default value of `planning` is intentionally different for the two endpoints:
+
+> The default `planning=false` for the tool list is deliberate. When the list grows from 37 to 138 tools, a caller may be tempted to retrieve everything and choose later. But exposing editing tools to a read-only document is exactly what the existing rules prohibit. The model may try, fail and retry several times before explaining the problem. Therefore, “read-only by default” must match the chat behavior: editing must be requested explicitly.
+
+The default for `?planning=` on the tool-list endpoint is **false**, while the default for `planning` in the execution request body is **true** (the comment explains that an external agent's default intent is to perform an operation). These defaults do not need to be identical because the consequences of an error are asymmetric: a conservative default for listing tools avoids exposing inapplicable operations, while the execution request follows the caller's intended operation mode.
+
+**The same capability-consistency issue appears in other host integrations.**
+
+The header comment in `vscode/src/formats.js` states:
+
+> The only source of truth is `capability/format.go` in the repository … This file is a **read-only mirror** on the extension side … The list must be hard-coded in the manifest because the extension cannot ask the backend what it supports **before activation**.
+
+This limitation comes from the **lifecycle constraints of host extensions**: selectors in `contributes.customEditors` must be declared in the manifest, which is read before the extension activates.
+
+Two measures are therefore required:
+
+1. Keep the mirror list narrow. `formats.js` explicitly excludes `md`, `html` and `txt` (StaticPreview), as well as `emf` and `wmf` (EngineNone).
+2. Document the synchronization requirement so that changes to the backend capability matrix trigger corresponding updates to the extension-side mirror.
+
+#### 3. State Synchronization: Updating the UI After External Modifications
+
+The synchronization mechanism went through three approaches. Code comments record the scope and limitations of each.
+
+**Attempt 1: Change the iframe `src` (`v=<hash>@<revision>`).**
+
+`dsh/plugin/client.js` retains the history of this approach. The comment on `editorSrc` records the conclusion:
+
+> The earlier approach used `v=<hash>@<revision>` to force a reload after external AI modifications. It has been replaced by incremental application through `/api/editor/mutations` inside the iframe (see the file-header note “revision must not be used to change src”).
+
+The file header explains why:
+
+> The editor inside the iframe already subscribes to PenPilot's change stream … If the host changes `src` again after that, it discards the entire page that has just been updated incrementally. The result is: “The notification clearly worked, but the page still reloaded”—a brief blank flash, lost scroll position and lost selection.
+>
+> Therefore, synchronization belongs to the iframe itself. The host is responsible only for attaching the iframe and switching documents.
+
+This shows that **updating document data does not guarantee preservation of interaction state**. A forced reload may update the content but lose scroll position and the current selection. The design also records a degradation limitation: if the mutation stream fails completely, the panel does not automatically recover through a reload; the user must reopen it manually.
+
+**Attempt 2: The host polls `/v1/session` for the revision.**
+
+The panel polls every 1.5 seconds. The client comment explicitly limits the purpose of the request:
+
+> The panel asks `/penpilot/session` every 1.5 seconds, but uses it **only to detect whether the document has changed**: a changed hash updates the iframe URL; a changed revision updates only the status text at the top.
+
+A `revision` indicates that the document changed, but does not identify which pages were affected. It is therefore insufficient for partial updates. This polling mechanism remains as a fallback path; see the implementation note below.
+
+**Attempt 3: Add a third SSE stream.**
+
+The existing `/api/editor/events` endpoint cannot be reused because it manages the lifecycle of the layout task:
+
+> `/api/editor/events` is the **layout pump** stream. When the front end receives the `done` frame, it calls `closeStream()`; the server then stops the pump when `len(subs)==0` (`cmd/editor_session.go::layoutPump`). In other words, after the document has finished opening, the connection is closed. Changes made during editing cannot be delivered through that connection.
+>
+> Keeping `/events` open just to receive a few bytes would change the lifecycle semantics of the layout pump: the pump uses “there is a subscriber” to decide whether background layout should run. The risk is disproportionate to the benefit.
+
+The `/api/editor/views` endpoint detects changes using a worksheet-name fingerprint. This is a different data semantic from page-content invalidation and should not be merged into the same interface contract.
+
+The new mutation stream therefore follows these constraints:
+
+| Constraint | Reason |
+|---|---|
+| Do not call `subscribe()` or `startPump()`; do not broadcast heights/page/done | Avoid changing layout-pump startup and shutdown conditions |
+| One **capacity-1** slot per observer | A mutation is a coalescible state, not an event log |
+| Non-blocking; discard the old state before writing the new one | The client needs the latest state, and a slow client must not block the server |
+| Deduplication occurs at the receiver | `revision` is monotonically increasing, so an integer comparison is sufficient; the same rule applies to local and external edits |
+| Always send an initial frame (`source:"initial"`) | A reconnecting client immediately obtains the current state |
+| Do not skip a frame based on the previous frame's content | Two different edits may have the same `dirtyFrom` and must still each generate a notification |
+
+The interface uses four state fields to determine the update scope:
+
+```
+reload = true  → entire source replaced (save / reload_document / snapshot restore)
+                 ⇒ rebuild the whole document
+
+geometry = true → pagination geometry changed (page boxes / page count)
+                  ⇒ rebuild the whole document
+
+dirtyFrom >= 0  → page content changed
+                  ⇒ refetch drawing data from [dirtyFrom, ∞)
+
+dirtyFrom == -1 → no page affected (view list / metadata)
+                  ⇒ refresh panels only
+```
+
+The responsibilities can be summarized as follows:
+
+**The tool protocol describes executable capabilities and is synchronous, one-shot and backed by a single source of truth. The state-synchronization protocol describes the current document state and is asynchronous, coalescible and explicit about update scope.** Their semantics differ, so they require separate endpoints rather than combining operation invocation and UI refresh.
+
+### Implementation Risks and Verification
+
+| Pitfall | Symptom | Criterion |
+|---|---|---|
+| Change iframe `src` when `revision` changes | A document notification forces a full reload and loses scroll position and selection | Revision must not be part of the iframe-src update condition |
+| Keep `/events` open indefinitely for mutation notifications | Layout-pump startup and shutdown semantics change | The new mutation stream must not call `subscribe` or `startPump` |
+| Have the server record who made the change for deduplication | Different clients develop divergent semantics for “self” and “other” | Send the revision as a fact; deduplicate at the receiver |
+| Maintain another tool list in the plugin | The same request works in the plugin but not the drawer | Tool lists must come from `aiToolPrepareTools` |
+| Build the sidecar as a separate executable | Distribution may contain mismatched versions or incomplete process cleanup | Distribute one executable |
+| Let the plugin connect directly to the backend and skip the sidecar | Hot reload leaves orphan processes holding the port | Process lifecycle must be centralized in one deferred cleanup path |
+| Have the front end construct `/select` + `/edit` requests itself | Position is shifted; HTTP 200 and revision increment look normal, but the wrong text is changed | Use the tool bridge; `SelectorRange.IndexAt` accounts for TextGaps |
+| Allow arbitrary `--cmd` values through `/v1/export` | One mistaken write command can replace the original file with an output file of the same name | Use the `dshExportAllowed` allowlist; a blacklist automatically opens a new hole when a write command is added |
+
+The positional-offset problem in the second-to-last row is explained by the comment for `SelectorHit` in `celement/selector.go`:
+
+> If the caller adds an offset counted from the text to `IndexRange[0]` manually, invisible gaps may exist between them … the result is a left-shifted position, HTTP 200, and an incremented revision, but the wrong character is changed on screen.
+
+This shows why the capability contract must encapsulate text-position calculation: **callers should not calculate character indexes themselves**. The server should perform the location calculation and return `hits[]` from a single `select` operation, avoiding inconsistent offset algorithms in different callers.
+
+The final row concerns the command restrictions for export. The reason is:
+
+> The main risk here is misuse rather than privilege escalation: the caller already has the ability to modify documents through `/v1/call`, but an unconstrained export command may overwrite a file by mistake. “Convert to PDF” accidentally written as “export to a file with the same name” could replace the original document.
+
+Because a caller in the same process already has document-modification capability, the `/v1/export` allowlist is not primarily an additional permission boundary. Its purpose is to **restrict the set of executable commands and reduce accidental overwrites**. Compared with a blacklist, an allowlist prevents newly added write commands from becoming available without review.
+
+### Further Implementation Analysis
+
+**1. One distributed executable, two runtime processes**
+
+The file header describes the two-process structure: `--dsh-bridge` starts and then creates a `penpilot --no-open` child process. File consolidation and process separation solve different problems:
+
+| Question | Answer | Reason |
+|---|---|---|
+| How many files must the user distribute? | **One** | Avoid mismatched versions, copying only one file or failing to terminate one executable |
+| How many processes run? | **Two** | Isolate failures so that a one-shot conversion crash does not affect an open document |
+
+The implementation also includes `--exit-on-stdin-eof` for Windows, where SIGTERM cannot be caught, and `readyPrefix` for the sidecar's stdout readiness message. The prefix remains stable so that the protocol does not depend on the executable's filename.
+
+This demonstrates that **the distribution unit and the fault-isolation unit can be designed independently**: distribute one executable while retaining separate processes.
+
+**2. The `agent/*` aliases: naming and caller identification**
+
+`cmd/editor_http.go` registers an additional `agent/*` alias for the two tool endpoints. The comment explains:
+
+> The word “ai” in a route name sends a negative signal to callers **outside the process**: “I am an AI myself; is this the entry point for the AI inside the UI?” This misunderstanding actually occurred. The caller then tried to construct `/select` + `/edit` manually and changed the wrong position because of character-stream gaps.
+>
+> “agent” makes it clear that this is the channel for an external agent. We do not rename “ai,” because existing plugins (dsh) and the front end already use `ai/*`; renaming it would break the contract.
+
+This case demonstrates that route naming can affect how callers infer applicability and can indirectly cause data errors. Since existing plugins and the front end depend on `ai/*`, renaming would break compatibility. Adding `agent/*` aliases extends the interface without breaking existing callers.
+
+**3. Responsibility table for the three SSE streams**
+
+| Stream | Event | Lifecycle | Consumer | Question answered |
+|---|---|---|---|---|
+| `/api/editor/events` | open / heights / page / done | **Until done** (front end closes it) | First-screen rendering and layout progress | “How far has layout progressed?” |
+| `/api/editor/views` | `views` | Persistent (stops after 5 failures) | Worksheet tab bar | “Have worksheet names changed?” |
+| `/api/editor/mutations` | `mutations` | Persistent (stops after 5 failures) | UI displaying a document changed externally | “**Which pages** are stale?” |
+
+The three streams have separate responsibilities: layout progress, worksheet-list changes and document-content change notifications. They are not reused for one another. The maintenance principle is: **when data semantics and lifecycle differ, use separate endpoints rather than adding a new responsibility to an existing endpoint**.
+
+**4. Read-only policy for embedded VS Code views**
+
+The comment in `vscode/src/viewer.js` states:
+
+> The embedded view is read-only by default. “Save” in the embedded view only triggers a browser download; it does not write back to the original file. Read-only is the default so that users do not assume that closing the view will save their edits. To edit, use “Open in Browser (Editable).”
+
+The design shifts the integration concern from whether editing features are available to whether save behavior matches user expectations. Since the Webview cannot directly write back to the original file, its save operation can only download a file. It therefore defaults to `embeddedReadonly: true`, preventing users from assuming that changes have been persisted to the source.
+
+The same file also requires message handlers to be registered before all HTML branches, ensuring that action buttons on error pages still respond.
+
+**5. Mirrored capability lists on the extension side**
+
+`vscode/src/formats.js` is a manually maintained mirror of `capability/format.go`. Its comment explains why this cannot be avoided:
+
+> The list must be hard-coded in the manifest because the extension cannot ask the backend what it supports **before activation**.
+
+A multi-host architecture may therefore require a read-only mirror of the capability list on the extension side. The controls are to keep the mirror narrow (explicitly excluding StaticPreview and EngineNone) and require synchronization with the backend capability matrix.
+
+**6. A fallback path is also part of the contract**
+
+In `editor/js/penpilot-http-host.js`, `MUTATIONS_MAX_FAILS = 5`. The comment states:
+
+> When the failure limit is reached, the system returns to its previous behavior. The dsh plugin's 1.5-second polling mechanism remains as a fallback.
+
+The first two approaches (changing iframe `src` and polling) no longer carry the primary synchronization responsibility, but remain as fallback paths. Replacing a mechanism does not mean that every part of its implementation must be removed; some older mechanisms may still be useful for recovery and compatibility.
+
+**7. A shared process-management contract across hosts**
+
+The first sentence in the header of `vscode/src/backend.js` compares its design with the dsh plugin's `src/bridge.ts`:
+
+> It follows the same approach as the dsh plugin's `src/bridge.ts`, but replaces “sidecar + `/v1/*`” with “argument-free entry point + `/api/editor/*`”:
+>
+> 1. Lazy startup: start the backend only when a document is actually opened, so extension activation is not delayed.
+> 2. Concurrent deduplication: when two editor tabs open simultaneously, start only one process.
+> 3. One readiness criterion: the `penpilot:ready {json}` line on stderr (`cmd/listen.go::editorReadyLine`).
+> 4. After an unexpected exit, clear the address so the next `ensure()` automatically restarts the process.
+
+The comment also explains why the readiness criterion should not be replaced:
+
+> Do not use port probing or a regular expression that extracts `http://127.0.0.1:PORT/` from logs. A regular expression can obtain a random port but cannot distinguish the user-requested port from the actual port. An HTTP health check fails until the service starts and cannot distinguish “not ready yet” from “failed to start.”
+
+Both hosts follow the same process-management principles, but their external interfaces differ. dsh provides an agent-facing bridge; VS Code manages the backend process directly through its extension. Multiple hosts can therefore share the same lifecycle constraints while using adapters appropriate to their own lifecycle and interaction models.
+
+**8. Three runtime constraints for the sidecar process**
+
+The sidecar implementation explicitly defines three runtime constraints:
+
+> **Rule 1 — Listen only on loopback.** PenPilot's `/api/editor/*` endpoints have no authentication and can modify local files. This mode forwards those capabilities, so `--listen` accepts only 127.0.0.1, localhost or ::1 and rejects other addresses.
+>
+> **Rule 2 — Ensure complete child-process cleanup.** Whether the sidecar exits through Ctrl+C, SIGTERM or a panic, it must reap the PenPilot child process. Otherwise, the child continues holding the port, and the next startup may attach to a process that does not belong to the current session.
+>
+> **Rule 3 — Do not use the system proxy.** PenPilot is listening on 127.0.0.1, but Go's `http.Client` reads `HTTP_PROXY` by default. When a local proxy is enabled, a loopback request may be sent to the proxy and fail with a 502 response.
+
+These constraints correspond to three explicit runtime risks:
+
+- Listening beyond loopback exposes local file read/write endpoints to the local network.
+- Incomplete process cleanup may cause the next startup to connect to a process left behind by another session.
+- Proxy configuration can cause a 502 error that appears only on machines using a proxy.
+
+The same threat model is restated in `cmd/editor_http.go` for all `/api/editor/*` endpoints:
+
+> The same threat model applies to the other local `/api/editor/*` endpoints: loopback only, no authentication. Anyone who can access this port can modify local documents. Do not forward it to any network interface.
+
+External integrations must therefore preserve an explicit security boundary. Process management, capability management and state consistency may have separate contracts, but **the trust boundary must remain consistent**. All hosts and their communication channels should be restricted to loopback addresses such as `127.0.0.1`.
+
+---
+
+## Chapter Summary
+
+1. **Migration changed where computation executes, not the semantics of processing.** The move from WASM to the server retained the LDL2 wire protocol, allowing the front-end replay logic to remain. The server must provide `WireVersion`, and the front end must validate it.
+2. The principal reasons for leaving WASM are summarized by its peak-memory and runtime constraints: three data copies, a 4 GiB address-space limit, no system-font access, SAB's dependency on COI, and **multiple implementations of the same protocol**.
+3. Large-document processing has five independently observable goals: first-screen latency, memory usage, scroll-region height, media loading and font loading. Each requires its own metric.
+4. **Do not estimate blank placeholder pages from content density.** The scrollable region may grow as layout progresses, but pages that have not been laid out must not be presented as blank content.
+5. Incremental invalidation is **declared by the operation itself**, not inferred afterward. Both `Kind` and `BlockPath` are required.
+6. When defaults such as `nil` and `-1` also have valid business meanings, multiple layers may produce a silent failure even though each follows its local contract.
+7. Invalidation must account for asymmetric error costs: extra layout costs time; missing layout produces incorrect pages.
+8. The DOCX memory experiment reduced total allocation from **505 MB to 261 MB (−48%)**, while page count remained 121. `DecodeConfig` removed approximately 300 MB of unnecessary decoding work; the remaining 24% attributable to DOM construction is architectural.
+9. Performance analysis should first determine whether the baseline represents normal processing time or abnormal resource expansion. **`alloc / input size > 20` is a signal for further investigation.** The approximately 121-fold PPTX improvement primarily came from correcting a logic defect, not ordinary tuning.
+10. Performance gains should be classified as correction of pathological behavior, removal of redundant data conversion, or architectural change. This makes the next optimization priority clear.
+11. The 8.8-fold formula-engine difference was found through a control workload: the two formulas had the same structure and differed only in whether `Data!` was present. The purpose of the control should be recorded in the probe comment so that it is not accidentally removed.
+12. For performance tests on shared machines, measure metric variability first. When variability exceeds the expected gain, the metric can identify order-of-magnitude differences but should not be used to prove that an optimization succeeded.
+13. Some performance problems arise from evaluating local overhead too narrowly. **A wrapper type introduced to avoid one copy** may force the downstream code onto a generic slow path; **allocating for a rare feature in advance** may result in allocation followed immediately by release.
+14. Lazy initialization can reduce unnecessary allocations. Moving the condition check before the allocation can remove them from the execution path entirely. Interface boxing in high-frequency loops can also accumulate substantial overhead (approximately 100 million boxing operations across 178 pages; `mallocs` fell from 468 M to 3.98 M).
+15. When an external agent modifies a document, **the UI does not automatically know about it**. The built-in AI uses render frames; an external agent uses HTTP receipts. Neither path reaches the iframe directly, so a third stream is required to report state. It cannot reuse the layout stream because the layout pump runs only while it has subscribers.
+16. **Deduplication belongs at the receiver, not the server.** A monotonically increasing `revision` can be compared as an integer. The server reports facts (`dirtyFrom`, `geometry`, `reload`), allowing the same stream to handle local and external changes without the server tracking who made each change.
+17. “Do not distribute two files” does not mean “do not run two processes.” Merging executables reduces **distribution cost**; retaining two process layers provides **crash isolation**. The distribution unit and fault-isolation unit are different by design.
+
+The next and final reference section is the [Appendices]({{ '/office-kernel/appendix.html' | relative_url }}), which consolidate measurement units, constants, format-identification decision trees and technical terminology for lookup.
