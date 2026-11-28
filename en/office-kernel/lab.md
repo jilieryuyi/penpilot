@@ -380,4 +380,4 @@ After completing these exercises, you should be able to:
 
 Further practice should begin with real documents and cover the complete sequence: open, layout, modify content, save and reopen. At each stage, record the input conditions, expected results and actual results, then use the corresponding verification method to locate problems.
 
-> The [Typical Failure Analyses]({{ '/office-kernel/postmortems.html' | relative_url }}) also provide nine case studies. Each follows the structure “symptom — initial diagnosis — root cause — verification evidence” and supplements the four exercise groups in this appendix.
+> The [Typical Failure Analyses]({{ '/en/office-kernel/postmortems.html' | relative_url }}) also provide nine case studies. Each follows the structure “symptom — initial diagnosis — root cause — verification evidence” and supplements the four exercise groups in this appendix.
