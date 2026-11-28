@@ -286,7 +286,7 @@ The project therefore uses a read-only parsing strategy and exports content to P
 > **Prerequisite:** [5.2](#ch-5-2) · [5.3](#ch-5-3) · [5.4](#ch-5-4) · [4.9 Write-Back]({{ '/en/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }})
 > **Related:** [10.1 Semantic Source of Truth]({{ '/en/office-kernel/part09-model.html#ch-10-1' | relative_url }}) · [1.3 Unified Abstract Model]({{ '/en/office-kernel/part00-intro.html#ch-1-3' | relative_url }})
 
-![Figure 5-5]({{ '/office-kernel/assets/fig-05-1-normalize.svg' | relative_url }})
+![Figure 5-5]({{ '/en/office-kernel/assets/fig-05-1-normalize.svg' | relative_url }})
 
 *Figure 5-5. Three binary readers (DOC, XLS and PPT) parse their respective formats and feed a shared semantic model, which is then used by rendering and export.*
 
