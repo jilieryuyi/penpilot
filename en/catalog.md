@@ -25,6 +25,7 @@ The English edition is being translated chapter by chapter from the Chinese sour
 - [Chapter 11 — Document Layout Engine Design and Implementation]({{ '/en/office-kernel/part10-layout.html' | relative_url }})
 - [Chapter 12 — Document Graphics Rendering and Output Backends]({{ '/en/office-kernel/part11-render.html' | relative_url }})
 - [Chapter 13 — Document Editing System Design and Implementation]({{ '/en/office-kernel/part12-edit-product.html' | relative_url }})
+- [Chapter 14 — Engineering Quality Assurance and Verification]({{ '/en/office-kernel/part13-methodology.html' | relative_url }})
 
 ## Appendices and Reference Material
 
