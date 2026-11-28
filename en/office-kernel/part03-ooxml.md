@@ -139,7 +139,7 @@ Only these six namespace families are mapped because the scope is limited to par
 > **Prerequisite:** [4.1](#ch-4-1) · [3.4 XML Parsing]({{ '/en/office-kernel/part02-foundation.html#ch-3-4' | relative_url }})
 > **Related:** [4.3 Core Property Tables](#ch-4-3) · [10.2 Element Model]({{ '/en/office-kernel/part09-model.html#ch-10-2' | relative_url }}) · [11.5 Paragraph Layout and Line-Box Calculation]({{ '/en/office-kernel/part10-layout.html#ch-11-5' | relative_url }})
 
-![Figure 4-2]({{ '/office-kernel/assets/fig-04-2-docx-body-stream.svg' | relative_url }})
+![Figure 4-2]({{ '/en/office-kernel/assets/fig-04-2-docx-body-stream.svg' | relative_url }})
 
 *Figure 4-2. Four wrapper forms that may occur under `w:body`, and the batch sizes used by streaming decoding (tables by row; paragraphs by child element).*
 
@@ -352,7 +352,7 @@ Write-back must update both the SVG and its PNG fallback. If only one resource i
 > **Prerequisite:** [4.1](#ch-4-1)
 > **Related:** [4.6 Styles and Formulas](#ch-4-6) · [11.12 Grid Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-12' | relative_url }}) · [13.5 Spreadsheet Editing and Interaction]({{ '/en/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
 
-![Figure 4-5]({{ '/office-kernel/assets/fig-04-5-xlsx-sparse.svg' | relative_url }})
+![Figure 4-5]({{ '/en/office-kernel/assets/fig-04-5-xlsx-sparse.svg' | relative_url }})
 
 *Figure 4-5. A sparse worksheet: only cells that exist are stored. The shared-string table is append-oriented, so text values must be resolved by index.*
 
