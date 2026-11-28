@@ -1,0 +1,94 @@
+# 全书统计口径的**唯一真源**（Single Source of Truth）
+#
+# 规矩：任何页面都不许再自己算或自己写死数字，一律读 site.data.book.*
+#   首页统计   → site.data.book.now.*
+#   页脚       → site.data.book.now.labels.footer
+#   章节表     → 仍然是 Liquid 从 front matter 派生（可交叉校验）
+#
+# 校验：python tools/check_stats.py   （不一致就红，CI 与本地都可跑）
+
+title: 文档引擎
+subtitle: 从文件解析到排版渲染与智能编辑
+
+# ── 现状（已交付，站点上真实可点的东西）────────────────────────────
+now:
+  chapters: 18            # 正文章数：vol 含「卷」的页面
+  volumes: 6              # 正文档数：上述页面去重后的 vol 个数
+  mental_models: 8        # mental-models.md 里 {#mm-N} 锚点数
+  postmortems: 9          # postmortems.md 里 {#pm-N} 锚点数
+  appendix_sections: 8    # 附录节数：A–H
+  appendix_pages: 3       # 附录页数：appendix.md(A–F) / lab.md(G) / references.md(H)
+  pages: 23               # 书中页面：book: true 的页面数 = 18 章 + 2 侧栏 + 3 附录页
+  md_files: 25            # office-kernel/ 下 .md 总数（再加上 README.md / OUTLINE.md）
+  labels:
+    stats: "18 章 · 6 卷 · 心智模型 8 · 事故解剖 9 · 附录 A–H"
+    footer: "18 章 6 卷"
+    chapters: "18 章"
+    volumes: "6 卷"
+    appendix: "附录 A–H"
+
+# ── 出版目标（路线图，不是已完成的事实）──────────────────────────
+target:
+  chapters: 22
+  volumes: 6
+  label: "六卷 · 二十二章（目标）"
+
+# ── 卷次结构（Liquid 不读这里，供脚本校验 front matter 是否漂移）──
+volumes:
+  - vol: 1
+    name: 文档世界与基础原理
+    chapters: 3
+    range: "1–3"
+    promise: 先建立字节、容器与度量的共同语言
+  - vol: 2
+    name: 文档格式解析
+    chapters: 6
+    range: "4–9"
+    promise: 逐族打通：OOXML、旧二进制、PDF、电子书、图元、轻文本
+  - vol: 3
+    name: 统一模型与排版渲染
+    chapters: 3
+    range: "10–12"
+    promise: 只留一份语义真源，再把它排成几何与像素
+  - vol: 4
+    name: 编辑、回写与工程质量
+    chapters: 2
+    range: "13、14"
+    promise: 改得动、改得淮、证明没改错：事务、保真、测试与宿主
+  - vol: 5
+    name: AI 原生文档内核
+    chapters: 3
+    range: "15–17"
+    promise: 让概率性模型安全操作确定性内核：地址、工具、回环
+  - vol: 6
+    name: 架构演进与性能硬仗
+    chapters: 1
+    range: "18"
+    promise: 复盘卷：运行形态、大文档流水线、增量重算与性能战役
+
+# ── 附录结构（A–H 的编号与归属）────────────────────────────────
+appendix:
+  - id: A
+    title: 术语表
+    page: appendix.md
+  - id: B
+    title: 单位换算表
+    page: appendix.md
+  - id: C
+    title: 嗅探决策树
+    page: appendix.md
+  - id: D
+    title: 踩坑总表
+    page: appendix.md
+  - id: E
+    title: 包结构速查
+    page: appendix.md
+  - id: F
+    title: 症状速查
+    page: appendix.md
+  - id: G
+    title: 动手实验台
+    page: lab.md
+  - id: H
+    title: 参考文献与规范清单
+    page: references.md

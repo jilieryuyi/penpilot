@@ -19,9 +19,12 @@
   {% feed_meta %}
 </head>
 <body>
-  {%- assign books = site.pages | where_exp: "p", "p.book == true" -%}
-  {%- assign chapters = books | where_exp: "p", "p.vol contains '卷'" -%}
-  {%- assign vols = chapters | group_by: "vol" -%}
+  {%- comment -%}
+    页脚统计一律读 _data/book.yml，不在这里现算：
+    曾经用 `chapters | group_by: "vol"` 现算，结果页脚把「前言」「附录」两个非卷分组
+    也数成了卷，于是同一屏出现两套卷数（页脚一个、章节表另一个）。
+    唯一真源放在 _data/book.yml，改数字只改那一处。
+  {%- endcomment -%}
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="{{ '/' | relative_url }}">
@@ -50,7 +53,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>{{ site.title }} · {{ chapters.size }} 章 {{ vols.size }} 卷 · 内容仅供查阅与学习</p>
+      <p>{{ site.title }} · {{ site.data.book.now.labels.footer }} · 内容仅供查阅与学习</p>
       <p class="muted">{{ site.author }} · 由 GitHub Pages + Jekyll 生成</p>
     </div>
   </footer>

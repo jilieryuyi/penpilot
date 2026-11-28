@@ -2,7 +2,7 @@
 title: "附录 G 动手实验台"
 sub: "附G"
 vol: "附录"
-vol_short: "附录"
+vol_short: "附录 A–H"
 order: 19
 book: true
 date: "2026-11-27"

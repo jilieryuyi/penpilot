@@ -1,11 +1,11 @@
 ---
 layout: default
 ---
-{%- assign books = site.pages | where_exp: "p", "p.book == true" | sort: "order" -%}
-{%- comment -%} 统计只从 vol 字段派生：带「卷」的算正文章，附录另计，前言不计入章数 {%- endcomment -%}
-{%- assign chapters = books | where_exp: "p", "p.vol contains '卷'" -%}
-{%- assign appendix = books | where_exp: "p", "p.vol contains '附录'" -%}
-{%- assign vols = chapters | group_by: "vol" -%}
+{%- comment -%}
+  统计数字一律读 _data/book.yml（唯一真源），页面里不现算、不写死。
+  需要改数字时只改 _data/book.yml，然后 python tools/check_stats.py 校验一致性。
+{%- endcomment -%}
+{%- assign book = site.data.book.now -%}
 
 <section class="hero cover">
   <div class="hero-main">
@@ -14,9 +14,9 @@ layout: default
     <p class="subtitle">{{ site.subtitle }}</p>
     <p class="tagline">{{ site.tagline }}</p>
     <div class="stats">
-      <span><strong>{{ chapters.size }}</strong> 章 · <strong>{{ vols.size }}</strong> 卷</span>
-      <span>心智模型 8 · 事故解剖 9</span>
-      <span>附录 A–G · 持续更新中</span>
+      <span><strong>{{ book.chapters }}</strong> 章 · <strong>{{ book.volumes }}</strong> 卷</span>
+      <span>心智模型 {{ book.mental_models }} · 事故解剖 {{ book.postmortems }}</span>
+      <span>{{ book.labels.appendix }} · 持续更新中</span>
     </div>
   </div>
   <figure class="cover-art">
@@ -65,13 +65,11 @@ layout: default
   <table class="vol-table">
     <thead><tr><th>卷</th><th>解决的问题</th><th>篇幅</th></tr></thead>
     <tbody>
-      <tr><td><strong>第一卷 · 文档世界与基础原理</strong></td><td>文档为什么难：形态、容器、编码、度量与判定顺序</td><td>3 章</td></tr>
-      <tr><td><strong>第二卷 · 文档格式解析</strong></td><td>逐族打通：OOXML、旧二进制、PDF、电子书、图元、轻文本</td><td>6 章</td></tr>
-      <tr><td><strong>第三卷 · 统一模型与排版渲染</strong></td><td>只留一份语义真源，再把它排成几何与像素</td><td>3 章</td></tr>
-      <tr><td><strong>第四卷 · 编辑、回写与工程质量</strong></td><td>改得动、改得准、证明没改错：事务、保真、测试与宿主</td><td>2 章</td></tr>
-      <tr><td><strong>第五卷 · AI 原生文档内核</strong></td><td>让概率性模型安全操作确定性内核：地址、工具、回环</td><td>3 章</td></tr>
-      <tr><td><strong>第六卷 · 架构演进与性能硬仗</strong></td><td>复盘卷：运行形态、大文档流水线、增量重算与性能战役</td><td>1 章</td></tr>
-      <tr><td><strong>附录 A–G</strong></td><td>速查与实验：术语、踩坑、包结构、实验台、规范索引</td><td>3 篇</td></tr>
+      {%- comment -%} 卷名、篇幅、一句话全部来自 _data/book.yml，正文不再抄一遍数字 {%- endcomment -%}
+      {%- for v in site.data.book.volumes %}
+      <tr><td><strong>第{{ v.vol }}卷 · {{ v.name }}</strong></td><td>{{ v.promise }}</td><td>{{ v.chapters }} 章</td></tr>
+      {%- endfor %}
+      <tr><td><strong>{{ book.labels.appendix }}</strong></td><td>速查与实验：术语、单位、嗅探树、踩坑、包结构、症状、实验台、文献出处</td><td>{{ book.appendix_pages }} 篇 · {{ book.appendix_sections }} 节</td></tr>
     </tbody>
   </table>
 

@@ -1,8 +1,8 @@
 ---
 title: "附录 A–F"
-sub: "附"
+sub: "附A–F"
 vol: "附录"
-vol_short: "附录"
+vol_short: "附录 A–H"
 order: 18
 book: true
 date: "2026-11-27"
