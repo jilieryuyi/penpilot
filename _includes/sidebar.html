@@ -1,42 +1,72 @@
 {%- assign books = site.pages | where_exp: "p", "p.book == true" | sort: "order" -%}
 {%- assign vols = books | group_by: "vol" -%}
+{%- assign L = site.data.book.now.labels -%}
+{%- comment -%}
+  三分区：导读（前言）/ 正文（六卷）/ 参考（附录）。
+  分区名取自 _data/book.yml 的 labels.nav_*，分类按 vol 名推导，不硬编码章号。
+{%- endcomment -%}
+{%- assign zone_keys = 'guide,body,ref' | split: ',' -%}
 <aside class="sidebar">
   <div class="tree-search">
     <input type="search" id="treeSearch" placeholder="搜索章节 / 小节（如 3.1）" autocomplete="off" spellcheck="false" aria-label="搜索目录">
     <button type="button" class="tree-search-clear" id="treeSearchClear" aria-label="清空">×</button>
   </div>
   <nav class="tree" id="tree">
-    <a class="tree-link{% if page.url == '/' %} active{% endif %}" href="{{ '/' | relative_url }}">总览</a>
+    <a class="tree-link tree-link--home{% if page.url == '/' %} active{% endif %}" href="{{ '/' | relative_url }}">总览</a>
 
-    {%- for v in vols %}
-    <details class="tree-group" open>
-      <summary>{{ v.items.first.vol_short | default: v.name }}</summary>
-      <ul>
-        {%- for b in v.items %}
-        {%- assign tocpage = site.data.toc.pages | where: "url", b.url | first -%}
-        <li class="tree-node{% if page.url == b.url %} open active{% endif %}" data-url="{{ b.url }}">
-          <div class="tree-row">
-            <a href="{{ b.url | relative_url }}" data-section="{{ b.url }}"
-               class="tree-item{% if page.url == b.url %} active{% endif %}">{{ b.title }}</a>
-            {%- if tocpage and tocpage.sections.size > 0 %}
-            <button type="button" class="tree-caret" aria-label="展开小节" aria-expanded="false"></button>
-            {%- endif %}
-          </div>
-          {%- if tocpage and tocpage.sections.size > 0 %}
-          <ul class="tree-sub">
-            {%- for s in tocpage.sections %}
-            <li><a href="{{ b.url | relative_url }}#{{ s.id }}" data-section="{{ b.url }}#{{ s.id }}"
-                   class="tree-subitem">{{ s.title }}</a></li>
+    {%- for zk in zone_keys -%}
+      {%- assign zlabel = L.nav_body | default: '正文' -%}
+      {%- if zk == 'guide' -%}{%- assign zlabel = L.nav_guide | default: '导读' -%}{%- endif -%}
+      {%- if zk == 'ref' -%}{%- assign zlabel = L.nav_ref | default: '参考' -%}{%- endif -%}
+      {%- comment -%} 先数一遍：本分区没有内容就不输出分区头，避免空标题 {%- endcomment -%}
+      {%- assign zcount = 0 -%}
+      {%- for v in vols -%}
+        {%- assign vz = 'body' -%}
+        {%- if v.name contains '前言' -%}{%- assign vz = 'guide' -%}{%- endif -%}
+        {%- if v.name contains '附录' -%}{%- assign vz = 'ref' -%}{%- endif -%}
+        {%- if vz == zk -%}{%- assign zcount = zcount | plus: 1 -%}{%- endif -%}
+      {%- endfor -%}
+      {%- if zcount > 0 -%}
+      <div class="tree-zone tree-zone--{{ zk }}">
+        <div class="tree-zone-label">{{ zlabel }}</div>
+        {%- for v in vols -%}
+          {%- assign vz = 'body' -%}
+          {%- if v.name contains '前言' -%}{%- assign vz = 'guide' -%}{%- endif -%}
+          {%- if v.name contains '附录' -%}{%- assign vz = 'ref' -%}{%- endif -%}
+          {%- if vz != zk -%}{%- continue -%}{%- endif %}
+        <details class="tree-group tree-group--{{ zk }}" open>
+          <summary>{{ v.items.first.vol_short | default: v.name }}</summary>
+          <ul>
+            {%- for b in v.items %}
+            {%- assign tocpage = site.data.toc.pages | where: "url", b.url | first -%}
+            <li class="tree-node{% if page.url == b.url %} open active{% endif %}" data-url="{{ b.url }}">
+              <div class="tree-row">
+                <a href="{{ b.url | relative_url }}" data-section="{{ b.url }}"
+                   class="tree-item{% if page.url == b.url %} active{% endif %}">{{ b.title }}</a>
+                {%- if tocpage and tocpage.sections.size > 0 %}
+                <button type="button" class="tree-caret" aria-label="展开小节" aria-expanded="false"></button>
+                {%- endif %}
+              </div>
+              {%- if tocpage and tocpage.sections.size > 0 %}
+              <ul class="tree-sub">
+                {%- for s in tocpage.sections %}
+                <li><a href="{{ b.url | relative_url }}#{{ s.id }}" data-section="{{ b.url }}#{{ s.id }}"
+                       class="tree-subitem">{{ s.title }}</a></li>
+                {%- endfor %}
+              </ul>
+              {%- endif %}
+            </li>
             {%- endfor %}
           </ul>
-          {%- endif %}
-        </li>
-        {%- endfor %}
-      </ul>
-    </details>
+        </details>
+        {%- endfor -%}
+      </div>
+      {%- endif -%}
     {%- endfor %}
 
-    <a class="tree-link{% if page.url == '/catalog.html' %} active{% endif %}" href="{{ '/catalog.html' | relative_url }}">章节表</a>
-    <a class="tree-link{% if page.url == '/about.html' %} active{% endif %}" href="{{ '/about.html' | relative_url }}">关于</a>
+    <div class="tree-zone tree-zone--tools">
+      <a class="tree-link{% if page.url == '/catalog.html' %} active{% endif %}" href="{{ '/catalog.html' | relative_url }}">章节表</a>
+      <a class="tree-link{% if page.url == '/about.html' %} active{% endif %}" href="{{ '/about.html' | relative_url }}">关于</a>
+    </div>
   </nav>
 </aside>

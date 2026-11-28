@@ -132,6 +132,9 @@
     [].forEach.call(tree.querySelectorAll('.tree-group'), function (g) {
       g.classList.remove('hide');
     });
+    [].forEach.call(tree.querySelectorAll('.tree-zone'), function (z) {
+      z.classList.remove('hide');
+    });
     [].forEach.call(tree.querySelectorAll('.tree-link'), function (a) {
       a.classList.remove('hide');
     });
@@ -167,6 +170,14 @@
       var any = g.querySelector('.tree-node:not(.hide)');
       g.classList.toggle('hide', !any);
       if (any) g.setAttribute('open', '');
+    });
+
+    /* 分区头跟随内容：本分区全空时连标题一起收起，
+       否则会只留一个「导读」小标题下面一片空白。 */
+    [].forEach.call(tree.querySelectorAll('.tree-zone'), function (z) {
+      var anyGroup = z.querySelector('.tree-group:not(.hide)');
+      var anyLink = z.querySelector('.tree-link:not(.hide)');
+      z.classList.toggle('hide', !(anyGroup || anyLink));
     });
 
     [].forEach.call(tree.querySelectorAll('.tree-link'), function (a) {

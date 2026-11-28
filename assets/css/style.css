@@ -135,13 +135,21 @@ a:hover { text-decoration: underline; }
 }
 
 /* 左右布局：左侧树形导航 + 右侧内容 */
-.layout { display: flex; align-items: flex-start; gap: 36px; padding: 28px 0 40px; }
+.layout { display: flex; align-items: flex-start; gap: 34px; padding: 28px 0 40px; }
 .sidebar {
-  flex: 0 0 206px; width: 206px; position: sticky; top: 20px;
+  /* 206px → 236px：字号要能分出三级层级，窄栏会把「第三卷 · 模型与排版」挤成三行 */
+  flex: 0 0 236px; width: 236px; position: sticky; top: 20px;
   max-height: calc(100vh - 40px); overflow: auto;
-  padding-right: 4px;
+  /* 右侧留 10px 给滚动条，避免箭头/滚动条贴边挤压 */
+  padding-right: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #d3c5b8 transparent;
 }
-.tree { font-size: 14px; }
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: #d3c5b8; border-radius: 4px; }
+.sidebar::-webkit-scrollbar-thumb:hover { background: #bfae9e; }
+.tree { font-size: 13px; }
 .hide { display: none !important; }
 
 /* 目录上方的快捷搜索 */
@@ -164,53 +172,87 @@ a:hover { text-decoration: underline; }
 .tree-search input:not(:placeholder-shown) ~ .tree-search-clear { display: block; }
 
 /* 章节节点：一级标题 + （可折叠的）二级小节 */
-.tree-node { margin: 1px 0; }
-.tree-row { display: flex; align-items: center; gap: 2px; }
-.tree-row .tree-item { flex: 1 1 auto; }
+.tree-node { margin: 0; }
+.tree-row { display: flex; align-items: center; gap: 0; }
+.tree-row .tree-item { flex: 1 1 auto; min-width: 0; }
 .tree-caret {
-  flex: 0 0 auto; width: 20px; height: 24px; padding: 0; cursor: pointer;
-  font-size: 10px; line-height: 1; color: var(--ink-soft);
+  flex: 0 0 auto; width: 18px; height: 22px; margin-right: 2px; padding: 0; cursor: pointer;
+  font-size: 9px; line-height: 1; color: #a89a8d;
   background: none; border: 0; transform: rotate(-90deg); transition: transform .15s, color .15s;
 }
 .tree-caret::before { content: "▾"; }
+.tree-caret:hover { color: var(--accent); }
 .tree-node.open .tree-caret { transform: rotate(0); color: var(--accent); }
 .tree-sub {
-  list-style: none; margin: 2px 0 6px; padding: 0 0 0 12px;
-  /* 子菜单引导线：原来用 --line(#e4ddd1) 几乎看不见，换成主题高亮色 */
-  border-left: 2px solid var(--accent); display: none;
+  list-style: none; padding: 0 0 0 12px; display: none;
+  /* 子菜单引导线：第三级（小节）专属，用来与第二级（章）拉开层次 */
+  border-left: 2px solid var(--accent-soft);
+  margin: 1px 0 6px 18px;
 }
 .tree-node.open .tree-sub { display: block; }
 .tree-sub li { margin: 0; }
 .tree-group .tree-sub .tree-subitem {
-  display: block; padding: 4px 8px; border-radius: 5px; font-size: 12.5px;
+  display: block; padding: 4px 6px; border-radius: 4px; font-size: 12.2px;
   color: #8a7f76; line-height: 1.45;
 }
 .tree-group .tree-sub .tree-subitem:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
 .tree-group .tree-sub .tree-subitem.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .tree-group .tree-sub .tree-subitem.search-hit { color: var(--accent); }
 .tree-node.search-hit > .tree-row > .tree-item { background: var(--accent-soft); }
+
+/* ── 一级：总览 / 章节表 / 关于（独立工具项，不属于任何分区）── */
 .tree-link {
-  display: block; padding: 7px 10px; border-radius: 6px;
-  color: var(--ink-soft); font-size: 13px;
+  display: block; padding: 6px 10px; border-radius: 5px;
+  color: var(--ink-soft); font-size: 12.8px;
 }
 .tree-link:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
 .tree-link.active { background: var(--accent); color: #fff; }
-.tree-group { margin: 12px 0 0; }
+.tree-link--home { margin-bottom: 8px; }
+
+/* ── 三分区：导读 / 正文 / 参考 ──────────────────────────────
+   分区之间用「上边框 + 上面距」拉开，让读者一眼看出
+   哪些是辅助材料、哪些是正式正文、哪些是查阅资料。 */
+.tree-zone { margin: 0; }
+.tree-zone + .tree-zone {
+  margin-top: 16px;          /* 用户要求：分组之间 12–16px */
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.tree-zone-label {
+  padding: 0 10px 5px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .2em;
+  color: #a89a8d;
+}
+.tree-zone--tools { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--line); }
+
+/* ── 二级：卷标题 / 前言标题（同一个细节组件，但分区不同则轻重不同）── */
+.tree-group { margin: 0; }
 .tree-group summary {
-  list-style: none; cursor: pointer; padding: 4px 8px;
-  font-size: 13px; letter-spacing: .05em; color: var(--ink);
+  list-style: none; cursor: pointer; padding: 7px 8px 6px;
+  font-size: 13.2px; font-weight: 600; letter-spacing: .03em; color: var(--ink);
+  line-height: 1.4;
   border-bottom: 1px solid var(--line);
 }
 .tree-group summary::-webkit-details-marker { display: none; }
-.tree-group summary::before { content: "▾"; margin-right: 6px; color: var(--accent); }
+.tree-group summary::before { content: "▾"; margin-right: 5px; color: var(--accent); font-size: 10px; }
 .tree-group:not([open]) summary::before { content: "▸"; }
-.tree-group ul { list-style: none; margin: 6px 0 0; padding: 0; }
+/* 导读区更轻：不要下划线、不要粗重字重，明确它低于卷标题 */
+.tree-group--guide summary {
+  border-bottom: 0; font-weight: 500; color: var(--ink-soft);
+  padding-bottom: 3px; letter-spacing: .02em;
+}
+.tree-group ul { list-style: none; margin: 3px 0 6px; padding: 0; }
+/* 三级缩进：章（第二级）缩进 20px，比总览/章节表等工具项明显内收 */
 .tree-group li a {
-  display: block; padding: 6px 10px; border-radius: 6px; font-size: 13px;
-  color: var(--ink-soft); line-height: 1.5;
+  display: block; padding: 5px 8px 5px 20px; border-radius: 5px; font-size: 12.8px;
+  color: var(--ink-soft); line-height: 1.45;
 }
 .tree-group li a:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
-.tree-group li a.active { background: var(--accent); color: #fff; }
+/* 选中态：保留棕色，但降低高度、收小圆角，不再像色块砸在目录里 */
+.tree-group li a.active {
+  background: var(--accent); color: #fff;
+  padding-top: 4px; padding-bottom: 4px; border-radius: 4px;
+}
 .pane { flex: 1 1 auto; min-width: 0; }
 /* 正文右侧留出二维码卡片的专属位置：卡片绝对定位在正文右边缘，正文不再被压住 */
 .wrap { max-width: 1280px; }

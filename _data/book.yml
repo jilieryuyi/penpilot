@@ -27,6 +27,10 @@ now:
     volumes: "6 卷"
     volumes_cn: "六卷"        # 标题里用中文写法（「六卷导读」），必须与 now.volumes 同步
     appendix: "附录 A–H"
+    # 侧边栏三分区标题（导读区 / 正文区 / 参考区）：只在这里改名，sidebar.html 自动跟随
+    nav_guide: "导读"
+    nav_body: "正文"
+    nav_ref: "参考"
     # ★ 23 篇容易被误读成「23 个正式章节」，所以必须把构成说清楚
     pages_breakdown: "18 章正文 + 心智模型 1 篇 + 事故解剖 1 篇 + 附录 3 页（A–F / G / H）"
 
