@@ -6,7 +6,7 @@ vol_short: "第二卷 · 格式解析"
 order: 7
 book: true
 date: "2026-11-27"
-desc: "CBZ、扫描书与 sidecar 元文件。"
+desc: "介绍 CBZ/CBR 漫画归档、PDG 与 DjVu 图像文档，以及 EMF/WMF 图形元文件的结构和解析方法。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part06-ebook.html"
 nav_prev_title: "第七章 电子书与帮助文档格式解析"
@@ -15,9 +15,9 @@ nav_next_title: "第九章 结构化文本与轻量级文档格式"
 level: "进阶"
 prereq: "第三章"
 goals:
-  - "处理 CBZ/CBR 的页序与命名规约"
-  - "识别 PDG 归档与 DjVu 的分层编码"
-  - "解析 EMF/WMF 的记录结构与坐标"
+  - "解析 CBZ/CBR 文件，并正确处理页面排序与文件命名规则"
+  - "理解 PDG 归档结构及 DjVu 的分层编码机制"
+  - "解析 EMF/WMF 记录结构及图形坐标系统"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
@@ -27,8 +27,7 @@ goals:
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第七章 电子书](part06-ebook.html) | **下一章**：[第九章 轻量文本](part08-lightweight-text.html)
 
-本章合并两块内容：**图像 / 扫描页容器**（CBZ、CBR、PDG、DjVu）与**矢量元文件**（EMF、WMF）。
-它们的共同点是语义很少、实现细节很多：没有段落、样式与分页，难点集中在容器形态、页序与字节对齐上。因此本章的每个问题都能定位到具体偏移或具体记录。
+本章讨论两类格式：一类是用于组织图像或扫描页面的文件格式，包括 CBZ、CBR、PDG 和 DjVu；另一类是用于描述图形绘制操作的元文件格式，包括 EMF 和 WMF。前者主要涉及归档结构、页面排序及图像数据组织，后者则需要处理记录类型、参数长度和坐标变换等信息。
 
 ---
 
@@ -39,7 +38,7 @@ goals:
 
 ### 技术问题
 
-CBZ 就是"改名的 ZIP"，CBR 就是"改名的 RAR"。看起来最简单，实际有两个真问题：
+CBZ 通常以 ZIP 归档方式存储图像文件，CBR 则采用 RAR 归档格式。除容器读取外，还需重点处理以下问题：
 
 1. **页面顺序不是文件名字典序**；
 2. **RAR 的三种边界情况**。
