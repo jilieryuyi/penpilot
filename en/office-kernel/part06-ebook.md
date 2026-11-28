@@ -11,8 +11,8 @@ desc: "Covers EPUB, MOBI/KF8 e-books and CHM help documents, including their con
 tags: ["Office", "Document Engine", "E-books"]
 nav_prev: "/en/office-kernel/part05-pdf.html"
 nav_prev_title: "Chapter 6 — PDF Structure and Content Parsing"
-nav_next: "/office-kernel/part07-comic-metafile.html"
-nav_next_title: "Chapter 8 — Comic-Book Documents and Graphics Metafiles (Chinese source)"
+nav_next: "/en/office-kernel/part07-comic-metafile.html"
+nav_next_title: "Chapter 8 — Comic-Book Documents and Graphics Metafiles"
 level: "Intermediate"
 prereq: "Chapter 3; Chapter 6 is also useful because its treatment of PDF objects and streams is applicable"
 goals:
