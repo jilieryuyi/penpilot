@@ -21,7 +21,7 @@ now:
   pages: 23               # 书中页面：book: true 的页面数 = 18 章 + 2 侧栏 + 3 附录页
   md_files: 25            # office-kernel/ 下 .md 总数（再加上 README.md / OUTLINE.md）
   labels:
-    stats: "18 章正文 · 6 卷 · 核心概念 8 项 · 故障案例 9 例 · 附录 A–H"
+    stats: "18 章正文 · 6 卷 · 核心概念 8 项 · 典型故障 9 例 · 附录 A–H"
     footer: "18 章 6 卷"
     chapters: "18 章"
     volumes: "6 卷"
