@@ -7,10 +7,11 @@ permalink: /en/catalog.html
 ---
 # Contents
 
-The English edition is being translated chapter by chapter from the Chinese source text. Only chapters with a completed English translation are linked below; untranslated chapters are not represented by placeholder pages.
+This English edition contains the translated main text, core concepts, failure analyses, appendices, practical exercises and technical references. The Chinese source remains unchanged.
 
-## Introduction
+## Introduction and Supplementary Reading
 
+- [Typical Failure Analyses]({{ '/en/office-kernel/postmortems.html' | relative_url }})
 - [Core Concepts and Technical Principles]({{ '/en/office-kernel/mental-models.html' | relative_url }})
 - [Chapter 1 — Overview of Document-Processing Engines]({{ '/en/office-kernel/part00-intro.html' | relative_url }})
 - [Chapter 2 — Document Format Families and Classification]({{ '/en/office-kernel/ch01-format-map.html' | relative_url }})
@@ -33,6 +34,8 @@ The English edition is being translated chapter by chapter from the Chinese sour
 
 ## Appendices and Reference Material
 
+- [Appendices A–F — Terminology, Specifications and Technical Index]({{ '/en/office-kernel/appendix.html' | relative_url }})
+- [Appendix G — Experiments and Practical Exercises]({{ '/en/office-kernel/lab.html' | relative_url }})
 - [Appendix H — References and Technical Specifications]({{ '/en/office-kernel/references.html' | relative_url }})
 
 ## Translation policy
