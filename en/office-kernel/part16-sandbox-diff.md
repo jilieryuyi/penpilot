@@ -37,7 +37,7 @@ These mechanisms must be verified against concrete data structures and failure s
 
 ## 17.1 Transaction Boundaries and Atomicity for Batch Editing {#ch-17-1}
 
-![Figure 17-1]({{ '/office-kernel/assets/fig-17-1-landing-gates.svg' | relative_url }})
+![Figure 17-1]({{ '/en/office-kernel/assets/fig-17-1-landing-gates.svg' | relative_url }})
 
 *Figure 17-1. Execution controls for document modification: capability checks, exclusivity checks, revision validation, operation application and whole-batch rollback.*
 
@@ -250,7 +250,7 @@ Use a copy such as `source = append([]byte(nil), source...)` and perform write-b
 
 Verification of modification results requires different levels of comparison. Each method examines a different object and supports a different conclusion. Byte-, structure- and pixel-level differences should therefore be recorded separately.
 
-![Figure 17-3]({{ '/office-kernel/assets/fig-17-3-three-ledgers.svg' | relative_url }})
+![Figure 17-3]({{ '/en/office-kernel/assets/fig-17-3-three-ledgers.svg' | relative_url }})
 
 *Figure 17-3. Three levels of document comparison: bytes, structure and pixels.*
 
