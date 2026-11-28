@@ -9,7 +9,7 @@ date: "2026-11-27"
 desc: "从 zip 包到关系网，再到段落 / run 语义。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part02-foundation.html"
-nav_prev_title: "第三章 通用地基"
+nav_prev_title: "第三章 容器、压缩与编码基础"
 nav_next: "/office-kernel/part04-binary-office.html"
 nav_next_title: "第五章 二进制 Office"
 level: "深入"
@@ -25,7 +25,7 @@ goals:
 # 第四章 OOXML 格式：从包到语义
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第三章 通用地基](part02-foundation.html) | **下一章**：[第五章 二进制 Office](part04-binary-office.html)
+> **上一章**：[第三章 容器、压缩与编码基础](part02-foundation.html) | **下一章**：[第五章 二进制 Office](part04-binary-office.html)
 
 在本参考实现里，OOXML 的 AST 被用作语义处理的主要基础，旧格式向它归一化（[5.5](part04-binary-office.html#ch-5-5)），编辑器模型也以它为基准（[10.1](part09-model.html#ch-10-1)）。这是架构选择，不是 OOXML 标准的规定；选择理由、替代方案与代价见 10.1。
 这一类格式同时决定能否正确读取与能否写回，两类失败都集中在这里。

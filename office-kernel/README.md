@@ -23,8 +23,8 @@ tags: ["Office", "文档引擎"]
 
 | 你是 | 走这条路线 |
 |---|---|
-| **就想搞清楚"这文件到底是什么"** | [1.1 为什么手搓](part00-intro.html#ch-1-1) → [第二章 格式分类](ch01-format-map.html) → [2.5 格式识别表](ch01-format-map.html#ch-2-5) → 直接跳到你关心的那一类 |
-| **要动手写解析器** | [第二章](ch01-format-map.html) → [第三章 通用地基](part02-foundation.html) → 你这类格式 → [第十章 中间表示](part09-model.html) |
+| **就想搞清楚"这文件到底是什么"** | [1.1 为什么自主实现](part00-intro.html#ch-1-1) → [第二章 格式分类](ch01-format-map.html) → [2.5 格式识别表](ch01-format-map.html#ch-2-5) → 直接跳到你关心的那一类 |
+| **要动手写解析器** | [第二章](ch01-format-map.html) → [第三章 容器、压缩与编码基础](part02-foundation.html) → 你这类格式 → [第十章 中间表示](part09-model.html) |
 | **要做"能看"** | 同上，然后跳到 [第十一章 排版](part10-layout.html) → [第十二章 绘制](part11-render.html) |
 | **要做"能改"** | 上面全部 + [第十三章 回写与产品化](part12-edit-product.html) |
 | **要给 AI 改文档** | [第十五章 为什么不能直接喂 XML](part14-ai-bridge.html#ch-15-1) → [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) → [第十六章 原子工具](part15-agent-tools.html) → [第十七章 事务与回滚](part16-sandbox-diff.html) |
@@ -43,7 +43,7 @@ tags: ["Office", "文档引擎"]
 |---|---|---|
 | 1 导读 | [part00-intro.md](part00-intro.html) | [1.1](part00-intro.html#ch-1-1) · [1.2](part00-intro.html#ch-1-2) · [1.3](part00-intro.html#ch-1-3) |
 | 2 格式分类与规范参考 | [ch01-format-map.md](ch01-format-map.html) | [2.1](ch01-format-map.html#ch-2-1) · [2.2](ch01-format-map.html#ch-2-2) · [2.3](ch01-format-map.html#ch-2-3) · [2.4](ch01-format-map.html#ch-2-4) · [2.5](ch01-format-map.html#ch-2-5) · [2.6](ch01-format-map.html#ch-2-6) · [2.7](ch01-format-map.html#ch-2-7) · [2.8](ch01-format-map.html#ch-2-8) |
-| 3 通用地基 | [part02-foundation.md](part02-foundation.html) | [3.1](part02-foundation.html#ch-3-1) · [3.2](part02-foundation.html#ch-3-2) · [3.3](part02-foundation.html#ch-3-3) · [3.4](part02-foundation.html#ch-3-4) · [3.5](part02-foundation.html#ch-3-5) · [3.6](part02-foundation.html#ch-3-6) |
+| 3 容器、压缩与编码基础 | [part02-foundation.md](part02-foundation.html) | [3.1](part02-foundation.html#ch-3-1) · [3.2](part02-foundation.html#ch-3-2) · [3.3](part02-foundation.html#ch-3-3) · [3.4](part02-foundation.html#ch-3-4) · [3.5](part02-foundation.html#ch-3-5) · [3.6](part02-foundation.html#ch-3-6) |
 
 **第二卷《文档格式解析》——逐类打通：从容器到语义**
 

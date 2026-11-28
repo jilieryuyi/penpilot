@@ -11,7 +11,7 @@ tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part00-intro.html"
 nav_prev_title: "第一章 导读"
 nav_next: "/office-kernel/part02-foundation.html"
-nav_next_title: "第三章 通用地基"
+nav_next_title: "第三章 容器、压缩与编码基础"
 level: "入门"
 prereq: "第一章；会用命令行查看文件头"
 goals:

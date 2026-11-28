@@ -1,12 +1,12 @@
 ---
-title: "第三章 通用地基"
+title: "第三章 容器、压缩与编码基础"
 sub: "3"
 vol: "第一卷 · 文档格式与基础原理"
 vol_short: "第一卷 · 基础原理"
 order: 2
 book: true
 date: "2026-11-27"
-desc: "容器、压缩、加密、XML、编码、单位换算。"
+desc: "ZIP/OPC 与 OLE2/CFB 两类容器、文档加密、压缩与编码、XML 解析的取舍、单位与度量。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/ch01-format-map.html"
 nav_prev_title: "第二章 格式分类"
@@ -16,13 +16,13 @@ level: "进阶"
 prereq: "第二章"
 goals:
   - "完整拆开 ZIP/OPC 与 OLE2/CFB 两类容器"
-  - "处理文档加密、压缩与编码，不踩原生扩展的坑"
+  - "处理文档加密、压缩与编码，避免依赖原生库的默认行为"
   - "建立单位、度量与字体容器的统一口径"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第三章 通用地基：容器、压缩、加密、XML、单位
+# 第三章 容器、压缩与编码基础：ZIP、OPC 与 OLE2/CFB
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第二章 格式分类](ch01-format-map.html) | **下一章**：[第四章 OOXML](part03-ooxml.html)

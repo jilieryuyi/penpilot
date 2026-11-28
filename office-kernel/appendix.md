@@ -380,7 +380,7 @@ graph TD
 | `cmd/` | CLI：`detect.go`（`sniffType`）、`help.go`、命令实现 | [2.6](ch01-format-map.html#ch-2-6) |
 | `open/` | 打开流程、错误归一化 | [1.3](part00-intro.html#ch-1-3) |
 
-### 通用地基
+### 容器、压缩与编码基础
 
 | 目录 | 内容 | 章节 |
 |---|---|---|
