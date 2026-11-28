@@ -33,7 +33,7 @@ A language model may repeatedly issue ineffective calls or continue performing s
 
 ## 16.1 Controlling and Terminating the Agent Tool-Call Loop {#ch-16-1}
 
-![Figure 16-1]({{ '/office-kernel/assets/fig-16-1-three-gates.svg' | relative_url }})
+![Figure 16-1]({{ '/en/office-kernel/assets/fig-16-1-three-gates.svg' | relative_url }})
 
 *Figure 16-1. Tool-execution controls: round and call limits, stall detection and transaction boundaries.*
 
@@ -335,7 +335,7 @@ A single type with an `omitempty` field cannot safely represent both structures:
 
 ## 16.3 Decoupling Tool Invocation from Document Modification {#ch-16-3}
 
-![Figure 16-3]({{ '/office-kernel/assets/fig-16-3-reason-act-split.svg' | relative_url }})
+![Figure 16-3]({{ '/en/office-kernel/assets/fig-16-3-reason-act-split.svg' | relative_url }})
 
 *Figure 16-3. Separation of fast and slow paths: the left-hand loop produces data only; the right-hand path performs document changes. The two sides are connected through a single entry point.*
 
