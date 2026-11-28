@@ -1,8 +1,8 @@
 ---
 title: "第十六章 Agent 工具接口设计与执行控制"
 sub: "16"
-vol: "第五卷 · 智能文档处理与 AI 集成"
-vol_short: "第五卷 · 智能文档处理"
+vol: "第五卷 · AI 原生文档内核"
+vol_short: "第五卷 · AI 原生文档内核"
 order: 15
 book: true
 date: "2026-11-27"
