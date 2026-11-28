@@ -13,7 +13,7 @@ permalink: /catalog.html
 {%- comment -%} 口径真源是 _data/book.yml；下面这句用它，不自己拼数字 {%- endcomment -%}
 {%- assign book = site.data.book.now -%}
 
-全书共 {{ book.chapters }} 章，分 {{ book.volumes }} 卷；前言另有核心概念 {{ book.mental_models }} 条与典型故障分析 {{ book.postmortems }} 例，{{ book.labels.appendix }}共 {{ book.appendix_pages }} 篇、{{ book.appendix_sections }} 节。每章开头列出本章重点、前置知识与相关小节，可按依赖关系跳读，不必按页码顺序阅读。
+全书共 {{ book.chapters }} 章，分 {{ book.volumes }} 卷；正文之外，另设核心概念专题 {{ book.mental_models }} 项、故障案例分析 {{ book.postmortems }} 例，以及{{ book.labels.appendix }}（{{ book.appendix_pages }} 篇、{{ book.appendix_sections }} 节）。各章列明学习重点、前置知识与章节索引，读者可根据知识基础和阅读目标安排阅读顺序。
 
 {%- for v in vols %}
 ## {{ v.name }} · {{ v.items.size }} {% if v.name contains "卷" %}章{% else %}篇{% endif %}
