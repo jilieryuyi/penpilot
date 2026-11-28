@@ -84,7 +84,7 @@ Text formats are often relatively easy to inspect, but parsing and write-back st
 - Namespace prefixes may change, but the namespace URI bound to each prefix must remain consistent.
 - A self-closing element and an explicit start/end-tag pair are semantically equivalent when the element name, attributes and namespace are the same. Whether whitespace is significant depends on the element's content model and rules such as `xml:space`.
 
-The default parsing and serialization behavior of a general-purpose XML library may therefore be insufficient for lossless document write-back. See [3.4, XML Parsing and Implementation Choices]({{ '/office-kernel/part02-foundation.html#ch-3-4' | relative_url }}).
+The default parsing and serialization behavior of a general-purpose XML library may therefore be insufficient for lossless document write-back. See [3.4, XML Parsing and Implementation Choices]({{ '/en/office-kernel/part02-foundation.html#ch-3-4' | relative_url }}).
 
 ### Storage Forms Can Be Combined
 
@@ -158,7 +158,7 @@ graph LR
 | Spreadsheet | XLSX / XLSM / XLTX | XLS |
 | Presentation | PPTX / POTX / PPSX | PPT |
 
-When conversion conditions permit, a legacy format can first be converted to its modern counterpart, after which the subsequent processing pipeline can be reused. See [5.5, Unified Mapping Strategies for Multiple Document Models]({{ '/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }}).
+When conversion conditions permit, a legacy format can first be converted to its modern counterpart, after which the subsequent processing pipeline can be reused. See [5.5, Unified Mapping Strategies for Multiple Document Models]({{ '/en/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }}).
 
 **2. Different document types can use the same container**
 
