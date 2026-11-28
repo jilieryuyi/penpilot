@@ -375,7 +375,7 @@ image.NewNRGBA    44.62 MB → 21.55 MB
 
 这说明在仅需识别格式的场景中，完整解码会引入不必要的内存分配。 详见 [18.5](part17-architecture-perf.html#ch-18-5)。
 
-### 实现算法二：对象池 —— 置 nil 不是洁癖
+### 实现算法二：对象池与引用释放
 
 ```go
 var paintCmdSlicePool = sync.Pool{ New: func() any {
