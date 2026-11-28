@@ -11,7 +11,7 @@ tags: ["Office", "文档引擎"]
 
 > 副题：Office、PDF、电子书格式解析与编辑内核实战
 
-## 0. 这份大纲分成两个区，别混着读
+## 0. 大纲结构与信息范围
 
 历史上这份文件最大的问题是：**已交付的事实**和**还没做的目标**混在同一张表里，
 于是同一个站点能同时读到「六卷」和「五卷」、读到附录收尾于 F 和收尾于 H 两种写法。
@@ -203,12 +203,12 @@ tags: ["Office", "文档引擎"]
 | 1.2 | 三条主线 | 读（字节→模型）、排（模型→几何）、写（模型→字节）；为什么三条线必须共用一套中间表示 |
 | 1.3 | 统一的文档抽象 | `document.Office` 六个方法就是最小可用流程；哪些能力**故意**不在接口上（`ExportDocx` 等）；为什么 CBZ/PDG 不在其中 |
 
-## 第二章 文档格式体系与分类与规范参考（7 节）★ 当前起点
+## 第二章 文档格式体系、分类与规范参考（7 节）★ 当前起点
 
 | 节 | 标题 | 内容要点 |
 |---|---|---|
 | 2.1 | 三种字节形态 | **容器型**（ZIP/CFB/PDB）、**记录型**（BIFF/Escher/EMF）、**文本型**（XML/RTF/CSV）；一个文件可以同时是三者（PDF 既是文本语法又嵌二进制流） |
-| 2.2 | 四种文档版式 | `World = flow / grid / canvas / fixed`：决定"页"如何产生、哪些编辑在语义上成立；**版式 ≠ 格式类别**（docx 与 pdf 都能存文字，但一个是流式一个是固定页） |
+| 2.2 | 四种文档版式 | `flow / grid / canvas / fixed`：规定页面生成方式及布局约束；**版式 ≠ 格式类别**（DOCX 与 PDF 均可包含文本，但通常分别采用流式与固定页布局） |
 | 2.3 | 格式类别与派生关系 | 谁是谁的容器（docx 是 ZIP；doc 是 CFB；epub/odt/docx/cbz 同为 ZIP 但四类）、谁是谁的变体（MOBI vs KF8、ODT vs OTT、CHM vs CHW）、改名后的归属 |
 | 2.4 | 规范索引 | 一张表说清：哪份规范管哪一段、规范里最该先读哪几节、哪些格式**没有**公开规范（MOBI/KF8/LIT/CHM 只有逆向文档） |
 | 2.5 | 格式识别表 | 全格式一览：魔数 / 扩展名 / MIME / 容器 / 压缩 / 加密 / 有否文本层 / 版式 / 难度星级 / L3 能否写回 |
@@ -237,12 +237,12 @@ tags: ["Office", "文档引擎"]
 | 4.3 | docx：四张表 | `styles.xml`（继承链 + toggle 语义）、`numbering.xml`（编号空间）、`theme1.xml`（字体与颜色）、`settings.xml`（兼容开关） |
 | 4.4 | docx：块级对象 | 表格（`tblGrid`/`vMerge`/嵌套）、图片（`a:blip` + `rId` 递归）、页眉页脚、域（`fldSimple`/`instrText`）、批注与修订 |
 | 4.5 | xlsx：三张核心 part | `workbook.xml` / `worksheet.xml` / `sharedStrings.xml`；稀疏 `r`/`c` 引用、`t="s"` 与内联字符串、合并区 |
-| 4.6 | xlsx：样式与公式 | `styles.xml` 的 `cellXfs` 索引语义；`<f>` 公式文本 + `<v>` 缓存值为什么必须成对保留；共享公式与数组公式 |
+| 4.6 | xlsx：样式与公式 | `styles.xml` 的 `cellXfs` 索引语义；`<f>` 公式文本与 `<v>` 缓存值的作用及其可选性；共享公式与数组公式 |
 | 4.7 | xlsx：绘图与图表 part | `drawing*.xml` 锚点、`chart*.xml`、`DISPIMG`/`richValue`/`cellImages` 三套历史机制 |
 | 4.8 | pptx：继承链 | `presentation.xml` → `slide` → `slideLayout` → `slideMaster` → `theme`；占位符、`spTree` 顺序即 z 序 |
 | 4.9 | OOXML 的关系网与写回 | `rId` 重排、`[Content_Types]` 同步、未知节点透传；round-trip 的"等价"判据（自闭合 / 属性序 / 空白） |
 
-## 第五章 Office 二进制文件格式解析 逆向（5 节）
+## 第五章 Office 二进制文件格式解析与逆向分析（5 节）
 
 | 节 | 标题 | 内容要点 |
 |---|---|---|
@@ -263,7 +263,7 @@ tags: ["Office", "文档引擎"]
 | 6.5 | 结构、批注与可访问性 | 标签树、`StructTreeRoot`、标注外观流、`/OC` 可选内容、`OutputIntent` |
 | 6.6 | 表单与签名 | AcroForm 字段继承、FDF/`/NeedAppearances`、PKCS#7、增量修订与 MDP |
 
-## 第七章 电子书与帮助文档格式解析解析（6 节）
+## 第七章 电子书与帮助文档格式解析（6 节）
 
 | 节 | 标题 | 内容要点 |
 |---|---|---|
