@@ -176,7 +176,8 @@ a:hover { text-decoration: underline; }
 .tree-node.open .tree-caret { transform: rotate(0); color: var(--accent); }
 .tree-sub {
   list-style: none; margin: 2px 0 6px; padding: 0 0 0 12px;
-  border-left: 1px solid var(--line); display: none;
+  /* 子菜单引导线：原来用 --line(#e4ddd1) 几乎看不见，换成主题高亮色 */
+  border-left: 2px solid var(--accent); display: none;
 }
 .tree-node.open .tree-sub { display: block; }
 .tree-sub li { margin: 0; }
