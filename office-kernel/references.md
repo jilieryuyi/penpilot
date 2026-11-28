@@ -40,7 +40,7 @@ nav_prev_title: "附录 G 实验台"
 
 | 规范 | 编号 | 本书用到的地方 |
 | --- | --- | --- |
-| Office Open XML | ECMA-376；ISO/IEC 29500 | 第四章 OOXML、第七章 xlsx/pptx、第十三章回写 |
+| Office Open XML | ECMA-376；ISO/IEC 29500 | 第四章 OOXML（docx / xlsx / pptx）、第十三章回写 |
 | OPC（Open Packaging Conventions） | ECMA-376 Part 2 | 第三章容器、第四章关系网 |
 | Strict 与 Transitional 两种 conformance | ISO/IEC 29500-1 附录 | 第四章兼容性讨论 |
 | Markup Compatibility and Extensibility | ECMA-376 Part 3 | 第四章扩展节点处理 |

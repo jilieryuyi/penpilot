@@ -135,30 +135,122 @@ type Office interface {
 语义模型要在"Go 后端"与"浏览器前端"之间来回传。
 两边语言不同、运行时不同，所以模型必须**可序列化、可扩展、可增补**。
 
+还有一条更硬的约束：**这份 JSON 契约不是后端设计的，是被前端内核定义的**。
+`celement.Element` 的每个字段都与 canvas-editor 的 `IElement` 对齐，
+JSON tag 直接用官方字段名——后端改名就等于改协议（[13.3](part12-edit-product.html#ch-13-3)）。
+
 ### 结构
 
+`celement/types.go` 的真实定义（摘主要字段）：
+
 ```go
+// Element 对齐 canvas-editor IElement 子集（JSON 字段与官方 enum 字符串一致）。
 type Element struct {
-    ID       int               // 稳定标识（编辑寻址用）
-    Kind     string            // paragraph / run / table / image / ...
-    Text     string
-    Props    map[string]string // 常用属性：字体、字号、对齐…
-    Children []*Element
-    Extra    map[string]any    // ★ 旁路：格式特有、模型没有的东西
+    Type  string `json:"type,omitempty"`  // text / title / list / image / table / …
+    Value string `json:"value"`           // ★ 无 omitempty：空串也必须发出去
+    ID    string `json:"id,omitempty"`    // 稳定标识（编辑寻址用）
+
+    // 字符样式：平铺强类型，不是 map
+    Bold      bool    `json:"bold,omitempty"`
+    Italic    bool    `json:"italic,omitempty"`
+    Underline bool    `json:"underline,omitempty"`
+    Strikeout bool    `json:"strikeout,omitempty"`
+    Color     string  `json:"color,omitempty"`
+    Highlight string  `json:"highlight,omitempty"`
+    Font      string  `json:"font,omitempty"`
+    Size      float64 `json:"size,omitempty"`
+
+    // 段落样式（ECMA-376 w:jc / w:spacing）
+    RowFlex   string  `json:"rowFlex,omitempty"`
+    RowMargin float64 `json:"rowMargin,omitempty"`
+
+    // 列表：CE 侧没有 type:'list' 的容器，见下文陷阱
+    ListType  string `json:"listType,omitempty"`
+    ListStyle string `json:"listStyle,omitempty"`
+    ListID    string `json:"listId,omitempty"`
+    ListLevel int    `json:"listLevel,omitempty"`
+
+    // 表格（ECMA-376 w:tbl）
+    Colgroup []ColGroupItem `json:"colgroup,omitempty"`
+    TrList   []TableRowEl   `json:"trList,omitempty"`
+
+    // 内联子元素：hyperlink / title / list / control
+    ValueList []Element `json:"valueList,omitempty"`
+
+    // ★ 旁路：未映射的 OOXML，写回时不丢结构
+    Extension map[string]any `json:"extension,omitempty"`
 }
 ```
 
-`Extra` 这一项设计是**整个模型能覆盖 10+ 格式的原因**：
+三个容易被想当然否定掉的设计：
 
-| 例子 | 存在 `Extra` 里的东西 |
+| 设计 | 换成"更通用"的写法会怎样 |
 |---|---|
-| docx 图片 | `drawingXml`（原始 XML，用于原样回写） |
-| xls 公式 | `formula` + `cachedValue` |
-| ppt 占位符 | `phType` + `phIdx` |
-| PDF 批注 | `annotType` + `quadPoints` |
+| `Type` 是 20 个常量字符串（`text` / `title` / `list` / `image` / `table` / `hyperlink` / `pageBreak` / `tab` / `superscript` / `checkbox` / `control` / `date` / `latex` / `block` …） | 用数字枚举就要维护一张映射表，且前端拿不到可读值 |
+| 样式**平铺成强类型字段**，没有 `Props map[string]string` | map 丢类型（`Size` 变字符串）、丢补全、每处读都得断言 |
+| 子元素叫 `ValueList []Element`，不是 `Children []*Element` | 值传递 vs 指针传递会改变"改副本"的语义，CE 契约按值 |
 
-原则：**模型认识的进 `Props`，不认识的进 `Extra` 并原样保留**。
+### `Extension`：唯一没有被统一的那个字段
+
+`Extension` 是这套模型的**唯一旁路**，键全部收在 `extension.penpilot` 这一个子命名空间下
+（`celement/para_ext.go` 里 `penpilotExtKey = "penpilot"`），
+目的是不与前端自己的 `extension` 键撞车。真实在用的子键：
+
+| 子键 | 保留了什么 | 定义位置 |
+|---|---|---|
+| `paraFormat` | `w:pStyle/@w:val` 原值等段落格式真值 | `celement/para_ext.go` |
+| `runFormat` | 字符格式真值 | `celement/run_ext.go` |
+| `tableFormat` | `w:tblBorders` 等表格边框真值 | `celement/table_ext.go` |
+| `sym` | `<w:sym w:font w:char>` 的原始二元组 | `celement/export_run.go` |
+| `imageFormat` | `wp:inline` / `wp:anchor` 环绕真值，内含 `drawingXml` 原始 drawing 片段（图片尺寸的**真源**，`Width`/`Height` 只是显示提示） | `celement/image_ext.go` |
+| `vmlPict` | 原始 `<w:pict>` 片段（MS-VML 自绘图形） | `celement/image_ext.go` |
+| `comment` | 批注锚点数组 | `celement/comment_ext.go` |
+| `revision` | `w:ins` / `w:del` / `w:moveTo` 修订标记 | `celement/revision_ext.go` |
+| `spaceWidthPx` | 字宽浮点真值（CE 优先采用） | `celement/export_run.go` |
+
+原则：**模型认识的进强类型字段，不认识的进 `Extension` 并原样保留**。
 不要为了"统一"而把专有信息抹掉 —— 抹掉就再也写不回去。
+
+### 它到底统一了哪些格式
+
+这里必须说清楚，否则很容易把本章读成"十几种格式都映射到同一个 `Element`"。
+**事实不是这样。** 全仓库构造 `celement.Element` 的只有两个包：
+
+| 格式 | 构造 `celement.Element`？ | 真实回路 |
+|---|---|---|
+| docx | ✅ 有 | `docx/ce_export*.go` → `celement.ImportDocument` / `ExportDocument` 双向 |
+| xlsx | ❌ 没有 | `xlsx.File` → `buildContentDoc()` → `docx.ContentDoc` → `docx.NewFromContentDoc` |
+| pptx | ❌ 没有 | `pptx.File` → `layoutSlides()` → `[]display.Page` → `docx.NewFromDisplayPages` |
+| pdf | ❌ 没有 | `pdf.File` → `convert` 包注册的 `exportDocxFn`（避开 pdf↔docx 循环依赖） |
+| rtf / markdown / epub | ❌ 没有 | 各自 `File` + `Paragraph`，实现的是 `document.Office` 只读接口 |
+
+注意中间那两行的形状差得很远，这不是随手选的：
+
+| 通道 | 中间表示 | 保住了什么 | 丢了什么 |
+|---|---|---|---|
+| **内容级**（xlsx） | `docx.ContentDoc`（Sections → Paras / Table） | 单元格文本、行列结构、表头 | 列宽以外的样式、图表、条件格式、公式 |
+| **显示级**（pptx） | `[]display.Page`（每页一份排版结果） | 每张幻灯片的视觉位置、文字、图片（元素级，非整页光栅） | 占位符继承、母版/版式关系、动画、分组结构 |
+
+pptx 那条其实很反直觉：它**先把幻灯片排版成 display list，再用 display list 重建 docx**
+（`pptx/export_docx.go` 的注释写得很白：“每幻灯片一页，元素级文本/图片（非整页光栅）”）。
+这看起来像违反 10.1 的“排版不反推语义”——其实不违反：**格式转换是一次性的、允许有损的**，
+而回写编辑才是必须无损的那条路。两者对“丢东西”的容忍度完全不同。
+
+这两种通道也解释了损耗为何不可互换：走内容级丢“看起来怎么样”，走显示级丢“本来是什么”。
+
+所以模型的分层其实是**两套统一**，各管一头：
+
+| 统一层 | 类型 | 覆盖范围 | 能力 |
+|---|---|---|---|
+| **读取侧** `document.Office` | 接口（`GetText` / `GetImages` / `GetParagraphs` / `Render` / `ExportPDF` …） | 所有格式都实现 | **只读**，故意窄（[10.1](#ch-10-1)） |
+| **编辑侧** `celement.Element` | struct（`Type` / `Value` / … / `Extension`） | 实际只有 docx | 可**无损回写** |
+
+**"无损"这件事只在 docx 那条路上成立**，因为只有它同时具备 Import 与 Export 两侧
+（`celement/import*.go` 与 `export*.go`）。其余格式"进得来、出不去"或"出去要换皮"，
+这正是 10.1 里 `Office` 接口坚决不放 `Save` 的原因。
+
+写映射表时最容易犯的错，是按"格式对称"填格：给每行都写上"支持"。
+真实情况是不对称的——**能读 ≠ 能写，能写 ≠ 能无损写**。
 
 ### 序列化
 
@@ -173,10 +265,12 @@ type Element struct {
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
-| 抹掉专有信息 | 保存后效果丢失 | `Extra` 旁路 |
-| 严格数字类型 | 前端回传 `12.0000001` 报错 | `CeNum` |
+| 抹掉专有信息 | 保存后效果丢失 | `Extension.penpilot.*` 旁路 |
+| 严格数字类型 | 前端回传 `12.0000001` 报错 | `CeNum`（底层 `int`，先 `math.Round`） |
 | 未知字段丢弃 | 新版本前端的字段被旧后端吃掉 | 保留 |
 | ID 不稳定 | 编辑后选区跳到别处 | ID 由后端分配并保持 |
+| 发 `type:'list'` 容器 | 同一 `w:numId` 的 21 段变成 21 个一级列表 | CE 侧展平成普通元素 + `listId`（见 `ListID` 注释） |
+| 假设所有格式都能回写 | 号称"统一模型"却只有 docx 存得回去 | 按上文两套统一层分别记账 |
 
 ---
 
@@ -216,17 +310,29 @@ docx → 模型 → docx → 模型 → docx
 
 ### 有损转换的记账
 
-归一化一定丢东西（[5.5](part04-binary-office.html#ch-5-5)）。做法：
+归一化一定丢东西（[5.5](part04-binary-office.html#ch-5-5)）。问题是：**向谁交代**？
 
-```go
-type Loss struct{ Where, What string }
-type Result struct {
-    Data []byte
-    Losses []Loss   // 必须非空时如实给出
-}
-```
+先说清楚现状，别把设计意图当成已有代码：本仓库的转换函数签名基本只有 `error`，
+**没有**统一的 `Loss` / `Losses` 通道。这不是疏忽，而是上一节那张表决定的：
+**只有 docx 承诺无损**，其余格式的转换本来就被定义为一次性有损操作，
+不会声明一份"完整清单"。
 
-**"没丢东西"和"我不知道丢了什么"是两件事**，不能都返回空列表。
+唯一真正带结构化告警的是 **PPT 生成**那条路（不是格式转换）：
+
+| 类型 | 位置 | 字段 |
+|---|---|---|
+| `DeckWarning` | `pptx/deck.go` | `{Slide, Slot, Code, Message}` |
+| `DeckViolation` | `pptx/deck.go` | `{Slide, Slot, Kind, Limit, Actual, Message}`，`Kind` ∈ `too_long` / `too_many` / `too_many_slides` |
+
+它的形态值得抄：**`Code` 可程序判定，`Message` 给人看，`Limit`/`Actual` 给出量化差额**。
+三项都有，才算"可被下游消费的告警"；只给一句字符串等于没报。
+
+两条原则仍然成立，而且比"给个 `Loss` 切片"更硬：
+
+1. **"没丢东西"和"不知道丢了什么"是两件事**——不要用空列表假装后者是前者；
+2. **走内容级的丢"长什么样"，走显示级的丢"本来是什么"**——损耗的类型由通道决定，
+   不取决于代码写得够不够仔细（见上一节两条通道的对比）。
+3. 若将来要补这条通道，**先补 docx 回写路径**：只有那条路上"丢没丢"才是可证伪的问题。
 
 ### 陷阱与验证
 
@@ -510,11 +616,12 @@ hit test：坐标 → (页, 行, 水平位置) → 反查该行属于哪个 run 
 ## 本章小结
 
 1. **语义层是真源，排版层是派生物**；排版结果绝不反推语义。
-2. `Element` 的 `Extra` 旁路是覆盖 10+ 格式的关键：不认识的**原样保留**。
-3. 回写测试用**结构化相等**，不用字节相等；转换必须**幂等**。
-4. 语义层统一用 **pt**；`CeNum` 是跨语言协作的必需品。
-5. 颜色要应用 `lumMod/lumOff` 与 `themeTint`；样式要逐属性覆盖。
-6. 编号是"两级引用 + 九级层级 + 深层归零"。
-7. **选择器空间与 hitmap 空间必须分开**，地址用稳定 ID。
+2. 统一分两套：读取侧 `document.Office`（全格式、只读、故意窄），编辑侧 `celement.Element`（实际只有 docx、可无损回写）。**能读不等于能写**。
+3. 模型认识的进强类型字段，不认识的进 `Extension.penpilot.*` 并原样保留——那是可回写的代价，也是它的边界。
+4. 回写测试用**结构化相等**，不用字节相等；转换必须**幂等**。
+5. 语义层统一用 **pt**；`CeNum` 是跨语言协作的必需品。
+6. 颜色要应用 `lumMod/lumOff` 与 `themeTint`；样式要逐属性覆盖。
+7. 编号是"两级引用 + 九级层级 + 深层归零"。
+8. **选择器空间与 hitmap 空间必须分开**，地址用稳定 ID。
 
 下一章开始把语义变成页面：[第十一章 排版引擎](part10-layout.html)。

@@ -125,7 +125,8 @@ type Revision struct {
 ```
 
 第 ① 条是关键：**语义模型不丢弃原 XML**。
-实现方式是在 `Element.Extra` 里存原始片段或节点引用（[10.2](part09-model.html#ch-10-2)）。
+实现方式是在 `Element.Extension.penpilot.*` 里存原始片段或真值
+（`vmlPict`、`sym`、`imageFormat` 等，见 [10.2](part09-model.html#ch-10-2)）。
 
 ### 三种保存粒度
 
