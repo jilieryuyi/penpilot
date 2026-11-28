@@ -11,8 +11,8 @@ desc: "Examines OLE2/CFB compound-file structures and the principal data organiz
 tags: ["Office", "Document Engine", "Binary Formats"]
 nav_prev: "/en/office-kernel/part03-ooxml.html"
 nav_prev_title: "Chapter 4 — OOXML Formats and Parsing"
-nav_next: "/office-kernel/part05-pdf.html"
-nav_next_title: "Chapter 6 — PDF Structure and Content Parsing (Chinese source)"
+nav_next: "/en/office-kernel/part05-pdf.html"
+nav_next_title: "Chapter 6 — PDF Structure and Content Parsing"
 level: "Advanced"
 prereq: "Chapters 3 and 4"
 goals:
