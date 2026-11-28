@@ -46,7 +46,7 @@ This chapter draws primarily on six categories of implementation materials and h
 
 > **Related:** [18.1 Runtime Generations](#ch-18-1) · [18.2 Large-Document Processing](#ch-18-2) · [Core Concept 2: Four Layout Models]({{ '/en/office-kernel/ch01-format-map.html#ch-2-2' | relative_url }})
 
-![Figure 18-0]({{ '/office-kernel/assets/fig-18-0-genealogy.svg' | relative_url }})
+![Figure 18-0]({{ '/en/office-kernel/assets/fig-18-0-genealogy.svg' | relative_url }})
 
 *Figure 18-0. Fifteen stages in the evolution of system architecture and capabilities.*
 
@@ -349,7 +349,7 @@ Two lessons follow:
 > **Prerequisite:** [18.1](#ch-18-1) · [11.13 Layout-Engine Performance Optimization]({{ '/en/office-kernel/part10-layout.html#ch-11-13' | relative_url }})
 > **Related:** [4.2 DOCX Body Stream]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }}) · [Case 1]({{ '/en/office-kernel/postmortems.html#pm-1' | relative_url }})
 
-![Figure 18-2]({{ '/office-kernel/assets/fig-18-2-three-stage-pipeline.svg' | relative_url }})
+![Figure 18-2]({{ '/en/office-kernel/assets/fig-18-2-three-stage-pipeline.svg' | relative_url }})
 
 *Figure 18-2. The three-stage pipeline is a loop rather than a waterfall: every layout window may request another pass through `NeedParts`.*
 
