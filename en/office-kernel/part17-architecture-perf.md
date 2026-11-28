@@ -886,3 +886,149 @@ The report's conclusion for the `range` tier is deliberately conservative:
 
 This distinction between evidence and conclusion is central to the credibility of the experiment. A report should not overstate the result simply because one metric shows a large improvement in another workload.
 
+## 18.7 Three Optimization Strategies in PDF Rendering and Their Measured Effects {#ch-18-7}
+
+> **Prerequisite:** [18.5](#ch-18-5) · [12.2 Raster and Vector Backends]({{ '/en/office-kernel/part11-render.html#ch-12-2' | relative_url }})
+> **Related:** [6.4 JBIG2 / JPX]({{ '/en/office-kernel/part05-pdf.html#ch-6-4' | relative_url }}) · [14.5 Cache Budgets]({{ '/en/office-kernel/part13-methodology.html#ch-14-5' | relative_url }})
+
+### Engineering Problem
+
+The previous sections examined logic defects such as incorrect length calculations and unnecessary transcoding. The three problems in this section are more subtle: **each implementation was initially intended to reduce overhead, but its actual runtime cost did not match the design expectation**.
+
+- A wrapper type was introduced to avoid one copy, but the downstream path became slower.
+- Support for a rare feature caused a full-page bitmap to be allocated on every page.
+- A generic interface was used uniformly, resulting in per-pixel calls through `color.Color`.
+
+Each approach had a reasonable initial motivation. The problem was insufficient analysis of downstream execution costs, so local savings did not translate into overall performance gains.
+
+### Data Structure: Baseline Profile of a 178-Page Scanned Document
+
+The sample is `nvshen.pdf`: 1,316,582 bytes, 178 pages, a mixed text/image scanned-document simulation, with all 178 pages rendered to SVG.
+
+| Metric | Before optimization | After optimization | Change |
+|---|---:|---:|---:|
+| Wall time per round | **34,180.7 ms** | **8,971.7 ms** | −73.8% |
+| Cumulative allocation per round | **4,522.0 MB** | **1,344.8 MB** | −70.3% |
+| Allocation count per round | **468,270,409** | **3,978,575** | **−99.15%** |
+| GC cycles | 350 | 122 (steady state 57–59) | −65% |
+| Peak resident heap | 62.8 MB | 34.2 MB | −45.5% |
+| **Resident heap after GC** | **13.96 MB** | **14.17 MB** | **Approximately unchanged** |
+
+The final two metrics should be considered together:
+
+- **Total allocation fell by 70%, but the resident heap after GC remained almost unchanged** (13.96 → 14.17 MB). This indicates that the bottleneck was not how much memory remained live, but how much temporary garbage was created.
+- Of the 468 million allocations before optimization, approximately **100 million were one-time objects created by per-pixel interface boxing**. They did not survive a GC cycle, but each incurred allocation and later collection costs.
+
+The relationship between `mallocs` and post-GC resident heap helps identify this behavior. When allocation count is extremely high but the post-GC heap is small (approximately 468 million allocations and 14 MB resident in this sample), many objects have short lifetimes. The optimization priority should be reducing allocation count, not merely reducing the amount of long-lived memory.
+
+### Implementation: Staged A/B Tests with Attribution to Symbols
+
+| Stage | Optimizations included | Wall time | Allocation | Allocation count | GC |
+|---|---|---:|---:|---:|---:|
+| Baseline | — | 34,180.7 ms | 4,522.0 MB | 468,270,409 | 350 |
+| A | #1 | 20,897.1 ms | 2,535.3 MB | 104,751,042 | 249 |
+| B | #1–#3 | 16,477.5 ms | 2,510.2 MB | 103,800,627 | 170.7 |
+| C | #1–#5 | 9,992.7 ms | 2,125.5 MB | 3,030,936 | 143.7 |
+| D | #1–#8 | **9,858.9 ms** | **1,325.7 MB** | **3,028,287** | **79.3** |
+
+The change from B to C is particularly important: **wall time fell by 39.4%, allocation by 15.3%, and allocation count by 97.1%**. The time reduction tracks the allocation-count reduction more closely, indicating that interface boxing was a major source of overhead in this stage.
+
+### Implementation Risks and Verification
+
+| Pitfall | Symptom | Verification |
+|---|---|---|
+| Allocate first and release immediately afterward | Allocation volume is high while resident memory remains low | Inspect when allocations occur, not only total allocation |
+| Use a wrapper type to avoid one copy | Downstream processing enters a generic slow path | Check whether the downstream library has a type-specific fast path |
+| Use `color.Color` per pixel | Allocation count becomes abnormally high | Look for `convTnoptr` near the top of pprof |
+| Evaluate only peak-memory reduction | Peak rises even though execution is faster | Peak memory is a trade-off, not the sole target |
+| Test only one round | Pool reuse cannot be observed | Run multiple consecutive rounds and compare from round 2 onward |
+
+### Engineering Analysis: Three Performance Hot Spots
+
+**1. Allocate a 3.41 MB full-page bitmap, then release it immediately**
+
+`render/device_svg.go`'s `BeginPage` unconditionally calls `ensureMirror()`, allocating a full-page `*image.RGBA` (approximately 3.41 MB) for every page. But `SetBackdropEnabled(false)` in `pdf/render_api.go` is called only afterward, immediately releasing the bitmap.
+
+```
+image.NewRGBA   606.98 MB (178 pages × 3.41 MB; 28.5% of total allocation)
+x/image/draw.ablInterpolator.scale_RGBA_Image_Over   10.01 s cumulative (32.8%)
+```
+
+The fix has two steps, and **the second is the key**:
+
+```go
+// render/device_svg.go: make allocation lazy; do not allocate when disabled.
+if !d.backdropSet || d.backdropOn { ensureMirror() } else { releaseMirror() }
+```
+
+```go
+// pdf/render_api.go: move the decision before BeginPage (the completion of item #7).
+SetBackdropEnabled(pageNeedsBackdrop(...))   // must run before dev.BeginPage(...)
+dev.BeginPage(...)
+```
+
+This demonstrates that lazy initialization can delay or avoid some allocations, but moving the condition check before the allocation operation is what removes the unnecessary allocation from the execution path. The first change alone (item #1) reduced allocation by 38.9%; adding the second (item #7) produced a further 37.6% reduction.
+
+**2. A wrapper type reduces copying but increases downstream cost**
+
+`render/image_flip.go` originally used a custom `image.Image` wrapper (`flippedImage`) around the source image. Its `At()` method calculated mirrored coordinates without copying the `Pix` data. However, this introduced a new problem:
+
+> `golang.org/x/image/draw`'s `ablInterpolator` uses a type-specialized fast path **only for `*image.RGBA` and `*image.NRGBA`**. Other types fall back to a generic path: per-pixel `At()` calls plus `color.Color` interface boxing.
+
+The implementation intended to avoid one copy but instead introduced an interface call for every pixel sample:
+
+| Symbol | Flat time | Cumulative time |
+|---|---:|---:|
+| `render.flippedImage.At` | 0.96 s | **6.57 s (21.5%)** |
+| `runtime.convTnoptr` (interface boxing) | 0.92 s | **5.10 s (16.7%)** |
+
+The fix was to **remove this optimization** and flip `Pix` directly according to the concrete image type: `flipPix4` handles images with four bytes per pixel, `flipPix1` handles grayscale images, and `flipImageGeneric` provides the general fallback. The result remains a standard `*image.NRGBA`, `*image.RGBA` or `*image.Gray`, allowing `x/image/draw` to use its specialized path again.
+
+The resulting criterion is: **when an optimization changes the data type, inspect whether downstream code has a specialized processing path for that type.** The cost of additional interface dispatch may exceed the benefit of avoiding one memory copy.
+
+**3. Approximately 100 million boxing operations from `At()` and type assertions**
+
+When tinting a 1-bpp mask with a fill color, the original implementation called `src.At(x, y)` for every pixel to obtain a `color.Color`, then performed a type assertion:
+
+```
+image.(*NRGBA).At   388 MB allocation, approximately 10% CPU
+178 pages × approximately 700,000 pixels ≈ 100 million calls
+```
+
+The fix branches on the dynamic type of `src`: read `Pix[off+3]` directly for `*image.NRGBA`, read `Pix[i]` for `*image.Gray`, and retain `At()` for other types. The results were:
+
+- `tintImageMask` cumulative time: **1.91 s → 0.35 s**.
+- Allocation count: **103.8 M → 3.03 M (−97.1%)**.
+
+This illustrates a common hidden cost in Go programs: **interface-call and boxing overhead accumulates rapidly inside high-frequency loops**.
+
+### Multi-Round Reuse: Verification Criteria
+
+A single-round test mainly measures the throughput of one execution. **Multiple consecutive rounds are required to evaluate object-pool reuse**:
+
+| Round | Wall time | Allocation | Allocation count | GC | Resident after GC | Peak |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 8,971.7 ms | 1,344.8 MB | 3,978,575 | 122 | 14.0 MB | 34.2 MB |
+| 2 | 10,031.0 ms | 1,315.5 MB | 2,553,148 | 57 | 14.1 MB | 54.0 MB |
+| 3 | 10,574.0 ms | 1,316.8 MB | 2,553,138 | 59 | 14.3 MB | 55.8 MB |
+
+Three conclusions can be drawn from this table:
+
+1. **Allocation count falls by 35.8% in round 2** (3.98 M → 2.55 M), indicating that `sync.Pool` is effective.
+2. **Resident memory after GC remains stable at 14.0–14.3 MB**, with no growth across the three rounds.
+3. **The higher peak in round 2 is a trade-off, not necessarily a regression** (34.2 → 54.0 MB, while GC cycles fall from 122 to 57). A less compact heap reduces repeated allocation work. If peak memory must be reduced, adjust `GOGC` or trigger GC every two pages.
+
+Before optimization, the test data did not show effective object reuse: approximately 100 million of the 468 million allocations were one-time objects. Repeating the test simply created the same objects again, leaving no stable set of objects for the pool to reuse.
+
+### Fidelity Gate
+
+All four benchmark groups share the same baseline requirement: **byte-level output must remain unchanged**.
+
+```
+render_bytes remains 8,527,287
+text_bytes   remains 510
+pages        remains 178
+```
+
+If any of these three metrics changes after optimization, investigate whether the difference is an expected consequence of the performance improvement or an unintended change in data processing or output.
+
