@@ -85,7 +85,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 ① 读 _rels/.rels，找 Type 以 /officeDocument 结尾的那条 → Target（常是 word/document.xml）
 ② 读该 part 的 rels，按需取 styles / numbering / theme / settings / header / footer / media
 ③ 每个 Target 都是"相对当前 part 的路径"，要做 path.Join 并处理 ../ 回溯
-④ 从 [Content_Types].xml 反查类型，不在表里就是"包结构损坏"，应当报错而不是猜
+④ 根据 `[Content_Types].xml` 查验部件类型；若缺少相应声明，应报告包结构异常，不应自行推断
 ```
 
 复杂度 O(part 数)，因为都要读一遍；缓存包对象后单 part 取用 O(1)。
@@ -98,7 +98,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 | 有数据描述符（bit 3 置位） | 长度在数据后，中央目录才是权威 |
 | 成员名带 `../` 或绝对路径 | 拒绝（zip slip） |
 | 大小写不一致（`Word/Document.xml`） | 按 OPC 规则**大小写敏感**，别迎合 |
-| 空目录项 | 忽略，不要造出 0 字节 part |
+| 空目录项 | 忽略，不创建零字节 part |
 
 ### 实现难点与验证方法
 
@@ -107,7 +107,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 | 硬编码 `word/document.xml` | 少数文档（改了主 part 名）打不开 | 用 `.rels` 定位，见上 |
 | 忘记 `[Content_Types]` 登记 | 回写后 Word 报"文件已损坏" | [4.9](part03-ooxml.html#ch-4-9) |
 | 把 `mimetype` 压缩了 | `epub`/`odt` 认不出来（`odt.IsOdtData` 读首成员原文） | [7.2](part06-ebook.html#ch-7-2) |
-| 用扩展名判断 ZIP 容器 | `.docx` 里其实是 CBZ | [2.6 判定顺序](ch01-format-map.html#ch-2-6) |
+| 仅依据扩展名判断 ZIP 容器 | 扩展名为 `.docx` 的文件实际可能是 CBZ | [2.6 判定顺序](ch01-format-map.html#ch-2-6) |
 
 ---
 
@@ -171,7 +171,7 @@ Open(r):
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
 | 只支持 512B 扇区 | 大文件（4096B）全乱 | `ole2` 的单测覆盖两种 SectorShift |
-| 用 `length` 直接切片 | 截断文件 panic | 仓库 `penpilot-ole2-stream-eof.md` 记录的就是这条 |
+| 未校验 `length` 即进行切片 | 截断文件可能触发 panic | 仓库 `penpilot-ole2-stream-eof.md` 记录的就是这条 |
 | 把 `Book` 当成未知 | 老 xls 打不开 | 同时识别这两种流名称 |
 | 在 CFB 里做全量解压 | 内存翻倍 | 大文件用流式读（[2.6](ch01-format-map.html#ch-2-6) 的 `openInput`） |
 
@@ -207,9 +207,9 @@ if r.size > 0 {
 3. **填充区被 BIFF 扫描器当成了记录头**：`6748` / `21332` 这两个长度正好落在记录边界上，
    随后，填充字节被误解析为下一条记录的长度（例如 8704），导致记录体读取失败。
 4. **最强的判据是"别的软件能打开"**：Excel / WPS 都正常 ⇒ 文件本身没问题，
-   是我们的读法超出了规范定义的范围。
+   说明当前读取方式超出了规范所定义的边界。
 
-这一案例说明：当解析器报告 EOF，而其他兼容实现能够正常打开同一文件时，应同时检查读取边界与流长度处理，不能直接将问题归因于文件损坏。
+这一案例表明：当解析器报告 EOF，而其他兼容实现能够正常打开同一文件时，应检查读取边界及流长度的处理方式，不宜直接将问题归因于文件损坏。
 
 顺带还有一处性能取舍，同样写在注释里：
 
@@ -333,8 +333,8 @@ type Node struct {
 |---|---|---|
 | 用 map 存属性 | 回写后属性顺序变，某些工具拒收 | `content_run_xml_equiv_test.go` |
 | 丢弃未知节点 | 保存后丢失 `w15:*` 效果 | `content_escape_idempotent_test.go` |
-| 转义不统一 | `&amp;` 变 `&`，再读回就错 | `xml_dom` 的幂等单测 |
-| 不看 `xml:space` | 行首空格被吃掉 | `ce_space_advance_test.go` |
+| 转义处理不一致 | `&amp;` 被转换为 `&`，再次解析时产生语义偏差 | `xml_dom` 的幂等单测 |
+| 未处理 `xml:space` | 行首空格在回写时丢失 | `ce_space_advance_test.go` |
 
 ---
 
@@ -431,7 +431,7 @@ Office 及相关文档格式涉及多种长度单位，各单位的定义和适�
 ```
 
 **中文字体的度量差异**：部分中文字体在 `OS/2` 与 `hhea` 表中提供的 ascent/descent 数值并不一致，
-用哪个会直接改变行高（[11.2](part10-layout.html#ch-11-2)）。
+不同单位的选择会直接影响行高计算结果（[11.2](part10-layout.html#ch-11-2)）。
 本仓库因此把"字体度量"独立成缓存层（`docx/glyphcache/`），避免同名字体被混用。
 
 ### 实现难点与验证方法
@@ -439,7 +439,7 @@ Office 及相关文档格式涉及多种长度单位，各单位的定义和适�
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
 | EMU 当 twip | 图形缩小 635 倍 | `ooxml/units_test.go` |
-| 用 px 直接排版 | 换 dpi 后全乱 | 统一在 pt/EMU 上算，最后一步才转 px |
+| 直接使用 px 进行排版计算 | DPI 变化后布局结果发生偏移 | 统一在 pt/EMU 上算，最后一步才转 px |
 | 字号取整 | 小字号行高塌陷 | 用 half-point 整数，别转 float pt 再回来 |
 | 中文字体 `OS/2` vs `hhea` 混用 | 行距随机偏大 | `metric_font_yahei_latin_test.go` |
 | 字体回退不考虑 CJK | 宋体缺失后变方框 | `docx/host_font.go` |
@@ -470,15 +470,15 @@ func PtToPx(pt float64) float64   { return pt * PixelsPerPt }
 ⇒ `PxToPt` 与 `PtToPx` **不互为精确逆运算**。所以：
 
 ```go
-// 能只转一次，就不要转两次
+// 避免对同一数值进行重复单位换算
 bad:  px → pt → px → 排版
 good: px → pt → 一直用 pt → 最后一步才回 px
 ```
 
 这也解释了本节陷阱表里"统一在 pt/EMU 上算，最后一步才转 px"那条：
-不是因为 px 不好，而是因为**任何非精确换算，往返一次就多一份误差**。
+这并非 px 单位本身存在问题，而是因为**非精确换算会在每次往返转换中引入额外误差**。
 
-**④ 为什么换算函数接受 `float64` 而不是 `int64`。**
+**④ 换算函数为何采用 `float64` 而非 `int64`。**
 因为输入本来就是浮点（`w:sz` 可能写成 `21.5` 表示 10.75pt 字号），
 而且上游 [10.4 `CeNum`](part09-model.html#ch-10-4) 已经把"前端传来的小数"这一层挡掉了。
 因此，数值处理应明确分层：输入阶段执行必要的合法性与范围检查，内部计算保留所需精度，输出阶段再按目标格式的要求进行舍入。
