@@ -397,7 +397,7 @@ Go 侧导出 HTML 时又内嵌了一份。
 |---|---|
 | **首屏快** | Parse 后立刻 `layoutDocument` → 静默首窗 display；**不等**全书 IElement |
 | **峰值内存可控** | 整包 ZIP 留在 JS `File`/`Blob`；WASM **禁止**全书 `parseBegin`（OLE2 除外） |
-| **滚动台面真高** | 仅已排 `PageBox` 增高；**禁止密度估计空白页**撑滚动条 |
+| **滚动区域高度准确** | 仅累计已排版 `PageBox` 的高度；不得通过密度估算生成空白占位页 |
 | **媒体按需** | `word/media/*` 打开时只记中央目录；点到 `a:blip` 再 `NeedParts` 喂入 |
 | **字体不挡首屏** | 打开只抽 `fontTable` 嵌入面；系统字体懒装；**全书 walk fontlist 不挡静默** |
 
@@ -406,7 +406,7 @@ Go 侧导出 HTML 时又内嵌了一份。
 ```
 首屏快        → time_to_first_ink
 内存可控      → peak_live_mb
-台面真高      → 滚动到底时 scrollHeight 与实际页数一致
+滚动区域高度准确 → 滚动到底时，`scrollHeight` 与实际已排页面高度一致
 媒体按需      → 打开耗时与 media 总字节数无关
 字体不挡首屏  → 无嵌入字体文件的打开耗时 ≈ 有字体文件的打开耗时
 ```
