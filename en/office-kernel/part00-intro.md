@@ -33,16 +33,16 @@ Several mature options are available for opening DOCX files, including LibreOffi
 | Approach | Principal constraints | Engineering implications |
 |---|---|---|
 | Word COM / Office Interop | Requires a Windows environment with Office installed | Unsuitable for many server, container, Linux and VS Code extension scenarios |
-| Headless LibreOffice | Each invocation starts a separate process. Cold-start latency is commonly measured in seconds, depending on the software version and document size. Layout may differ from Word; element-level access requires further parsing of the output. | Process startup increases document-opening latency. Fine-grained editing of an individual text run is difficult. Performance comparisons must state the software version, test document and machine; see [18.5, Pathological Baselines]({{ '/office-kernel/part17-architecture-perf.html#ch-18-5' | relative_url }}). |
+| Headless LibreOffice | Each invocation starts a separate process. Cold-start latency is commonly measured in seconds, depending on the software version and document size. Layout may differ from Word; element-level access requires further parsing of the output. | Process startup increases document-opening latency. Fine-grained editing of an individual text run is difficult. Performance comparisons must state the software version, test document and machine; see [18.5, Pathological Baselines]({{ '/en/office-kernel/part17-architecture-perf.html#ch-18-5' | relative_url }}). |
 | Commercial SDK | Licensing can be expensive; implementation details are unavailable; customization may be limited; runtime dependencies may apply | When unusual documents fail, the timing and scope of a fix may depend on the vendor. |
 | Read-only rendering (PDF-to-image) | Does not provide a structured document model for editing | Pages can be displayed, but structured editing is not directly supported. |
 
 The principal reasons to implement a document kernel in-house are **control over processing, access to editable document structure, selective inclusion of capabilities, and the ability to write modifications back to the source format**.
 
-- **Determinism.** With fonts, metric implementations, layout parameters, rendering backends and DPI held constant, the same file should produce a deterministic layout. The term *consistency* should be defined at three distinct levels: semantic consistency (the same structure and text), geometric consistency (the same box model and line-box positions within a small tolerance), and pixel-level visual consistency (meaningful only with the same backend and DPI). Fidelity testing is based primarily on the first two levels; see [14.1]({{ '/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}).
-- **Editability.** The smallest editing unit may need to be an individual run; a black-box library that exposes only paragraphs or pages cannot provide that granularity. See [13.1]({{ '/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }}).
+- **Determinism.** With fonts, metric implementations, layout parameters, rendering backends and DPI held constant, the same file should produce a deterministic layout. The term *consistency* should be defined at three distinct levels: semantic consistency (the same structure and text), geometric consistency (the same box model and line-box positions within a small tolerance), and pixel-level visual consistency (meaningful only with the same backend and DPI). Fidelity testing is based primarily on the first two levels; see [14.1]({{ '/en/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}).
+- **Editability.** The smallest editing unit may need to be an individual run; a black-box library that exposes only paragraphs or pages cannot provide that granularity. See [13.1]({{ '/en/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }}).
 - **Selective deployment.** A product that needs only DOCX processing should not have to include an entire typesetting suite and hundreds of fonts.
-- **Write-back.** Data extracted from a document must be writable, and the resulting file must remain openable by the originating application. See [13.2]({{ '/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }}).
+- **Write-back.** Data extracted from a document must be writable, and the resulting file must remain openable by the originating application. See [13.2]({{ '/en/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }}).
 
 ### The Different Complexity of Reading and Editing
 
@@ -56,7 +56,7 @@ Editable = readable + stable addressing + minimum editing units
            + selective part updates + preservation of unknown nodes
 ```
 
-Reading generally does not modify document structure or write data back to the file, so it is usually less complex than a complete editing pipeline. The relative effort is not fixed: it depends on format coverage, fidelity requirements and interaction depth. In the reference implementation used in this book, code volume and development effort suggest an approximate 60:40 split between the two pipelines. A substantial portion of editing work is spent identifying the target object and locating it in the document structure; see [10.7, Selectors and Addresses]({{ '/office-kernel/part09-model.html#ch-10-7' | relative_url }}). The ratio may be very different in a project that provides only read-only DOCX preview. The measurement basis is discussed in [18.0, Engineering Evolution]({{ '/office-kernel/part17-architecture-perf.html#ch-18-0' | relative_url }}).
+Reading generally does not modify document structure or write data back to the file, so it is usually less complex than a complete editing pipeline. The relative effort is not fixed: it depends on format coverage, fidelity requirements and interaction depth. In the reference implementation used in this book, code volume and development effort suggest an approximate 60:40 split between the two pipelines. A substantial portion of editing work is spent identifying the target object and locating it in the document structure; see [10.7, Selectors and Addresses]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }}). The ratio may be very different in a project that provides only read-only DOCX preview. The measurement basis is discussed in [18.0, Engineering Evolution]({{ '/en/office-kernel/part17-architecture-perf.html#ch-18-0' | relative_url }}).
 
 Rendering completes the reading-and-presentation pipeline. An editing system must additionally implement structural modification, file write-back and verification of the resulting document's fidelity.
 
@@ -64,7 +64,7 @@ Rendering completes the reading-and-presentation pipeline. An editing system mus
 
 **The degree of normalization performed during parsing directly affects the ability to write the document back.** If a parser converts `w:sectPr` into an internal structure, discards unknown `w15:*` elements and fails to retain the original structures and extension data, it may be impossible to reconstruct the source document completely.
 
-For this reason, the XML layer discussed in [3.4]({{ '/office-kernel/part02-foundation.html#ch-3-4' | relative_url }}) should preserve unknown nodes. The element model in [10.2]({{ '/office-kernel/part09-model.html#ch-10-2' | relative_url }}) uses an `extension` field to retain information that cannot be mapped to the unified model.
+For this reason, the XML layer discussed in [3.4]({{ '/en/office-kernel/part02-foundation.html#ch-3-4' | relative_url }}) should preserve unknown nodes. The element model in [10.2]({{ '/en/office-kernel/part09-model.html#ch-10-2' | relative_url }}) uses an `extension` field to retain information that cannot be mapped to the unified model.
 
 ---
 
@@ -96,10 +96,10 @@ A complete document engine generally distinguishes a semantic model, an editor m
 
 | Role | Representation | Description |
 |---|---|---|
-| Semantic source of truth | AST in the `docx` package (`layout_ast.go`, `ast_bridge.go`) | Retains the richest OOXML semantics; legacy formats are normalized into this representation where appropriate. See [5.5]({{ '/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }}). |
-| Front-end contract | `celement` (Canvas Editor JSON) | A flattened structure for the browser-based editor; `CeNum` accepts fractional values. See [10.4]({{ '/office-kernel/part09-model.html#ch-10-4' | relative_url }}). |
-| Drawing intermediate layer | Display list in `display` | Device-independent drawing instructions. See [12.1]({{ '/office-kernel/part11-render.html#ch-12-1' | relative_url }}). |
-| Output devices | `device_*`, PDF writer, SVG, bitmap and HTML | One abstraction with multiple backends. See [12.4]({{ '/office-kernel/part11-render.html#ch-12-4' | relative_url }}). |
+| Semantic source of truth | AST in the `docx` package (`layout_ast.go`, `ast_bridge.go`) | Retains the richest OOXML semantics; legacy formats are normalized into this representation where appropriate. See [5.5]({{ '/en/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }}). |
+| Front-end contract | `celement` (Canvas Editor JSON) | A flattened structure for the browser-based editor; `CeNum` accepts fractional values. See [10.4]({{ '/en/office-kernel/part09-model.html#ch-10-4' | relative_url }}). |
+| Drawing intermediate layer | Display list in `display` | Device-independent drawing instructions. See [12.1]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }}). |
+| Output devices | `device_*`, PDF writer, SVG, bitmap and HTML | One abstraction with multiple backends. See [12.4]({{ '/en/office-kernel/part11-render.html#ch-12-4' | relative_url }}). |
 
 ### Example: PDF and HTML Share the Same Layout Pipeline
 
@@ -139,8 +139,8 @@ The interface methods fall into three capability groups:
 
 ### Three Operations That Should Not Be Part of the Unified Interface
 
-1. **`ExportDocx`.** This is an internal operation for normalizing legacy formats into OOXML; see [5.5]({{ '/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }}). It is not meaningful for every format. Adding it to the common interface would encourage implementations to convert everything to DOCX before rendering.
-2. **Write-back (`Save`).** Write-back is format-specific. DOCX supports part-level pass-through ([13.2]({{ '/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})); PDF generally supports incremental updates ([6.1]({{ '/office-kernel/part05-pdf.html#ch-6-1' | relative_url }})); the reference implementation does not support writing PPT. Forcing these behaviors into one method signature would produce numerous `ErrNotSupported` cases.
+1. **`ExportDocx`.** This is an internal operation for normalizing legacy formats into OOXML; see [5.5]({{ '/en/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }}). It is not meaningful for every format. Adding it to the common interface would encourage implementations to convert everything to DOCX before rendering.
+2. **Write-back (`Save`).** Write-back is format-specific. DOCX supports part-level pass-through ([13.2]({{ '/en/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})); PDF generally supports incremental updates ([6.1]({{ '/en/office-kernel/part05-pdf.html#ch-6-1' | relative_url }})); the reference implementation does not support writing PPT. Forcing these behaviors into one method signature would produce numerous `ErrNotSupported` cases.
 3. **`RenderPage(n)`.** The meaning of “page n” differs by layout model. In a flow document, a page is produced by layout; in a fixed-layout document, the page is an intrinsic part of the file. See [2.2]({{ '/en/office-kernel/ch01-format-map.html#ch-2-2' | relative_url }}). A single `Render(WithPages(...))` operation is more accurate than two separate methods.
 
 ### Why CBZ and PDG Are Not Full Implementations of This Interface
@@ -149,7 +149,7 @@ These formats **do not contain a text layer**. Returning an empty string from `G
 
 The reference implementation records these limitations in the capability matrix; see [2.5]({{ '/en/office-kernel/ch01-format-map.html#ch-2-5' | relative_url }}). The front end uses `capability.Entry` to determine which controls to expose. Missing format capabilities should be reported accurately rather than concealed by fabricated data.
 
-> **A representative failure:** Whether a file can be opened must be determined with `Openable()`, not `Integrated()`. Using the latter can cause formats such as Markdown, HTML and plain text—which are openable—to be reported as unsupported, leaving the user without an Open control. See [13.8]({{ '/office-kernel/part12-edit-product.html#ch-13-8' | relative_url }}).
+> **A representative failure:** Whether a file can be opened must be determined with `Openable()`, not `Integrated()`. Using the latter can cause formats such as Markdown, HTML and plain text—which are openable—to be reported as unsupported, leaving the user without an Open control. See [13.8]({{ '/en/office-kernel/part12-edit-product.html#ch-13-8' | relative_url }}).
 
 ### Engineering Analysis: Treat Format Capabilities as an Independent Module
 
