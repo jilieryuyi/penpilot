@@ -11,8 +11,8 @@ desc: "Covers transaction boundaries, rollback scope, byte-, structure- and pixe
 tags: ["Office", "Document Engine", "AI", "Transactions"]
 nav_prev: "/en/office-kernel/part15-agent-tools.html"
 nav_prev_title: "Chapter 16 — Agent Tool Interfaces and Execution Control"
-nav_next: "/office-kernel/part17-architecture-perf.html"
-nav_next_title: "Chapter 18 — Architecture Evolution and Performance Optimization (Chinese source)"
+nav_next: "/en/office-kernel/part17-architecture-perf.html"
+nav_next_title: "Chapter 18 — Architecture Evolution and Performance Optimization"
 level: "Advanced"
 prereq: "Chapter 16"
 goals:
