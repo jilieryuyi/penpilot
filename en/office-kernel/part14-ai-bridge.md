@@ -150,7 +150,7 @@ The operation receipt should therefore report the actual number of modifications
 
 ## 15.2 Immutable Identifiers and Cross-Turn Document-Element Addressing {#ch-15-2}
 
-![Figure 15-2]({{ '/office-kernel/assets/fig-15-2-three-addresses.svg' | relative_url }})
+![Figure 15-2]({{ '/en/office-kernel/assets/fig-15-2-three-addresses.svg' | relative_url }})
 
 *Figure 15-2. Three types of address information: content hash, semantic selector and geometry. A query's not-found, valid-value and empty states must be handled separately.*
 
@@ -266,7 +266,7 @@ Selector tests must include **a paragraph containing table-cell boundaries**, th
 
 ## 15.3 Markdown Intermediate Representation and Structured Reconstruction {#ch-15-3}
 
-![Figure 15-3]({{ '/office-kernel/assets/fig-15-3-read-write-split.svg' | relative_url }})
+![Figure 15-3]({{ '/en/office-kernel/assets/fig-15-3-read-write-split.svg' | relative_url }})
 
 *Figure 15-3. Dimensional reduction is used only for reading; reconstruction produces proposals only. Markdown is a reading view for the model, not a writable intermediate format.*
 
