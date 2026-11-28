@@ -23,18 +23,18 @@ goals:
 
 # Chapter 4 — OOXML Formats and Parsing: From Package to Semantics
 
-In the reference implementation used in this book, the OOXML abstract syntax tree (AST) is the primary internal representation for document semantics. Legacy Office binary formats are converted into corresponding internal structures after parsing; see [5.5]({{ '/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }}). The editor model is also based on this representation; see [10.1]({{ '/office-kernel/part09-model.html#ch-10-1' | relative_url }}). This is an architectural choice, not a requirement of the OOXML standard. Its rationale, alternatives and implementation costs are discussed in Section 10.1.
+In the reference implementation used in this book, the OOXML abstract syntax tree (AST) is the primary internal representation for document semantics. Legacy Office binary formats are converted into corresponding internal structures after parsing; see [5.5]({{ '/en/office-kernel/part04-binary-office.html#ch-5-5' | relative_url }}). The editor model is also based on this representation; see [10.1]({{ '/en/office-kernel/part09-model.html#ch-10-1' | relative_url }}). This is an architectural choice, not a requirement of the OOXML standard. Its rationale, alternatives and implementation costs are discussed in Section 10.1.
 
 OOXML package structure and relationship data affect both document reading and the write-back of modifications. Correct handling is essential to format compatibility and content integrity.
 
-> **Concept reference:** The composition of an OOXML package and the addressing of its parts are described in [Core Concept 1: OPC Package Structure and Part Relationships]({{ '/en/office-kernel/mental-models.html#mm-1' | relative_url }}). `[Content_Types].xml` declares part types, while files under `_rels` describe relationships between parts. These two forms of metadata must remain consistent. Section 4.9 and [Case 4: An Image Remains in the Package After Deletion]({{ '/office-kernel/postmortems.html#pm-4' | relative_url }}) examine related failure modes.
+> **Concept reference:** The composition of an OOXML package and the addressing of its parts are described in [Core Concept 1: OPC Package Structure and Part Relationships]({{ '/en/office-kernel/mental-models.html#mm-1' | relative_url }}). `[Content_Types].xml` declares part types, while files under `_rels` describe relationships between parts. These two forms of metadata must remain consistent. Section 4.9 and [Case 4: An Image Remains in the Package After Deletion]({{ '/en/office-kernel/postmortems.html#pm-4' | relative_url }}) examine related failure modes.
 
 ---
 
 ## 4.1 OOXML Package Parsing Workflow {#ch-4-1}
 
 > **Prerequisite:** [3.1 ZIP Containers and OPC Packages]({{ '/en/office-kernel/part02-foundation.html#ch-3-1' | relative_url }})
-> **Related:** [4.9 Relationship Management](#ch-4-9) · [13.2 Write-Back]({{ '/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})
+> **Related:** [4.9 Relationship Management](#ch-4-9) · [13.2 Write-Back]({{ '/en/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -137,7 +137,7 @@ Only these six namespace families are mapped because the scope is limited to par
 ## 4.2 DOCX Body Structure and Streaming Parsing {#ch-4-2}
 
 > **Prerequisite:** [4.1](#ch-4-1) · [3.4 XML Parsing]({{ '/en/office-kernel/part02-foundation.html#ch-3-4' | relative_url }})
-> **Related:** [4.3 Core Property Tables](#ch-4-3) · [10.2 Element Model]({{ '/office-kernel/part09-model.html#ch-10-2' | relative_url }}) · [11.5 Paragraph Layout and Line-Box Calculation]({{ '/office-kernel/part10-layout.html#ch-11-5' | relative_url }})
+> **Related:** [4.3 Core Property Tables](#ch-4-3) · [10.2 Element Model]({{ '/en/office-kernel/part09-model.html#ch-10-2' | relative_url }}) · [11.5 Paragraph Layout and Line-Box Calculation]({{ '/en/office-kernel/part10-layout.html#ch-11-5' | relative_url }})
 
 ![Figure 4-2]({{ '/office-kernel/assets/fig-04-2-docx-body-stream.svg' | relative_url }})
 
@@ -236,14 +236,14 @@ These limits and state fields control parsing granularity and have three princip
 2. When the upper rendering layer permits it, rows can be processed before the entire table has been parsed.
 3. Streaming parsers generally move forward only. Editing operations that require backtracking or changes across paragraphs—for example, splitting a paragraph and recalculating numbering—must first convert the relevant content into a block structure that supports random access.
 
-This is one of the trade-offs discussed again in [13.1, Structured Editing Models]({{ '/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }}).
+This is one of the trade-offs discussed again in [13.1, Structured Editing Models]({{ '/en/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }}).
 
 ---
 
 ## 4.3 DOCX Property Tables and Their Relationships {#ch-4-3}
 
 > **Prerequisite:** [4.2](#ch-4-2)
-> **Related:** [10.5 Styles and Colors]({{ '/office-kernel/part09-model.html#ch-10-5' | relative_url }}) · [10.6 Numbering Systems and Resolution]({{ '/office-kernel/part09-model.html#ch-10-6' | relative_url }}) · [11.5 Paragraph Layout]({{ '/office-kernel/part10-layout.html#ch-11-5' | relative_url }})
+> **Related:** [10.5 Styles and Colors]({{ '/en/office-kernel/part09-model.html#ch-10-5' | relative_url }}) · [10.6 Numbering Systems and Resolution]({{ '/en/office-kernel/part09-model.html#ch-10-6' | relative_url }}) · [11.5 Paragraph Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-5' | relative_url }})
 
 ### Engineering Problem
 
@@ -303,7 +303,7 @@ Complex cases in Chinese documents include the combination of Chinese sequence m
 ## 4.4 DOCX Block Content and Object Parsing {#ch-4-4}
 
 > **Prerequisite:** [4.2](#ch-4-2)
-> **Related:** [11.6 Table Layout and Dimension Calculation]({{ '/office-kernel/part10-layout.html#ch-11-6' | relative_url }}) · [11.7 Floating-Object Text Wrapping]({{ '/office-kernel/part10-layout.html#ch-11-7' | relative_url }}) · [11.10 Headers and Footers]({{ '/office-kernel/part10-layout.html#ch-11-10' | relative_url }})
+> **Related:** [11.6 Table Layout and Dimension Calculation]({{ '/en/office-kernel/part10-layout.html#ch-11-6' | relative_url }}) · [11.7 Floating-Object Text Wrapping]({{ '/en/office-kernel/part10-layout.html#ch-11-7' | relative_url }}) · [11.10 Headers and Footers]({{ '/en/office-kernel/part10-layout.html#ch-11-10' | relative_url }})
 
 ### Engineering Problem
 
@@ -316,7 +316,7 @@ Some block-level objects discussed in this section reference other parts through
 | **Table** | `w:tbl` → `w:tblPr` / `w:tblGrid` / `w:tr` → `w:tc` | `vMerge` values `continue` and `restart` must be paired; `gridSpan` must agree with the column structure in `tblGrid`. |
 | **Image** | `w:drawing` → `a:blip r:embed="rId5"` → `word/media/*` | **Recursive references:** one image may involve multiple parts, such as SVG with a PNG fallback or EMF with alternate content. |
 | **Header/footer** | `w:sectPr` → `w:headerReference r:id` | There are first-page, even-page and odd-page variants; `titlePg` determines whether the first page differs. |
-| **Field** | `w:fldSimple` or `fldChar begin/separate/end` plus `instrText` | `PAGE` and `NUMPAGES` require **two-pass evaluation**; see [11.10]({{ '/office-kernel/part10-layout.html#ch-11-10' | relative_url }}). |
+| **Field** | `w:fldSimple` or `fldChar begin/separate/end` plus `instrText` | `PAGE` and `NUMPAGES` require **two-pass evaluation**; see [11.10]({{ '/en/office-kernel/part10-layout.html#ch-11-10' | relative_url }}). |
 | **Comments/revisions** | `comments.xml` plus `commentRangeStart/End`; `w:ins` / `w:del` | Discontinuous range markers can become misaligned; text inside `w:del` must not be treated as current body text. |
 
 ### Recursive Image Relationships Through rId
@@ -350,7 +350,7 @@ Write-back must update both the SVG and its PNG fallback. If only one resource i
 ## 4.5 XLSX Core Parts and Workbook Structure {#ch-4-5}
 
 > **Prerequisite:** [4.1](#ch-4-1)
-> **Related:** [4.6 Styles and Formulas](#ch-4-6) · [11.12 Grid Layout]({{ '/office-kernel/part10-layout.html#ch-11-12' | relative_url }}) · [13.5 Spreadsheet Editing and Interaction]({{ '/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
+> **Related:** [4.6 Styles and Formulas](#ch-4-6) · [11.12 Grid Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-12' | relative_url }}) · [13.5 Spreadsheet Editing and Interaction]({{ '/en/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
 
 ![Figure 4-5]({{ '/office-kernel/assets/fig-04-5-xlsx-sparse.svg' | relative_url }})
 
@@ -394,7 +394,7 @@ XLSX worksheets use sparse storage. The file records only cells that actually ex
 ## 4.6 XLSX Styles and Formula Calculation {#ch-4-6}
 
 > **Prerequisite:** [4.5](#ch-4-5)
-> **Related:** [10.5 Colors]({{ '/office-kernel/part09-model.html#ch-10-5' | relative_url }}) · [5.3 XF Records in XLS]({{ '/office-kernel/part04-binary-office.html#ch-5-3' | relative_url }})
+> **Related:** [10.5 Colors]({{ '/en/office-kernel/part09-model.html#ch-10-5' | relative_url }}) · [5.3 XF Records in XLS]({{ '/en/office-kernel/part04-binary-office.html#ch-5-3' | relative_url }})
 
 ### Engineering Problem
 
@@ -457,7 +457,7 @@ type SharedFormulaOptions struct {
 
 Three implementation constraints follow from this comment.
 
-**1. “Group membership and numbering are not inferred here.”** The writer copies the supplied `Si` and `Reference`; it does not infer group membership from cell contents. The original shared-formula group often comes from a BIFF `ShrFmla` record; see [5.3, XF Records in XLS]({{ '/office-kernel/part04-binary-office.html#ch-5-3' | relative_url }}). Inferring the group independently could produce a structure that differs from the source.
+**1. “Group membership and numbering are not inferred here.”** The writer copies the supplied `Si` and `Reference`; it does not infer group membership from cell contents. The original shared-formula group often comes from a BIFF `ShrFmla` record; see [5.3, XF Records in XLS]({{ '/en/office-kernel/part04-binary-office.html#ch-5-3' | relative_url }}). Inferring the group independently could produce a structure that differs from the source.
 
 **2. An anchor without an expression body must not be written.**
 
@@ -478,7 +478,7 @@ If the anchor has no formula body, return an error and let the caller decide whe
 ## 4.7 XLSX Drawing Objects and Chart Structures {#ch-4-7}
 
 > **Prerequisite:** [4.5](#ch-4-5)
-> **Related:** [4.8 PPTX Inheritance](#ch-4-8) · [12.1 Display Lists and Drawing Instructions]({{ '/office-kernel/part11-render.html#ch-12-1' | relative_url }})
+> **Related:** [4.8 PPTX Inheritance](#ch-4-8) · [12.1 Display Lists and Drawing Instructions]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }})
 
 ### Engineering Problem
 
@@ -515,7 +515,7 @@ Rendering must consider both the anchor type and `editAs` when calculating posit
 ## 4.8 PPTX Style Inheritance and Property Resolution {#ch-4-8}
 
 > **Prerequisite:** [4.1](#ch-4-1)
-> **Related:** [11.12 Canvas Layout]({{ '/office-kernel/part10-layout.html#ch-11-12' | relative_url }}) · [12.2 Glyphs and Paths]({{ '/office-kernel/part11-render.html#ch-12-2' | relative_url }})
+> **Related:** [11.12 Canvas Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-12' | relative_url }}) · [12.2 Glyphs and Paths]({{ '/en/office-kernel/part11-render.html#ch-12-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -568,7 +568,7 @@ Both `idx` and `type` must match. Matching only `type` can associate the wrong p
 ## 4.9 OOXML Relationship Management and Document Write-Back {#ch-4-9}
 
 > **Prerequisite:** [4.1](#ch-4-1) · [3.4 XML Parsing]({{ '/en/office-kernel/part02-foundation.html#ch-3-4' | relative_url }})
-> **Related:** [13.2 OOXML Modification and Write-Back]({{ '/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }}) · [14.1 Document-Fidelity Testing]({{ '/office-kernel/part13-methodology.html#ch-14-1' | relative_url }})
+> **Related:** [13.2 OOXML Modification and Write-Back]({{ '/en/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }}) · [14.1 Document-Fidelity Testing]({{ '/en/office-kernel/part13-methodology.html#ch-14-1' | relative_url }})
 
 ### Engineering Problem
 
@@ -719,7 +719,7 @@ The response shown to the user should also state what was removed:
 
 > The part has been removed from the in-memory package. The corresponding `<Override>` in `[Content_Types].xml` and the `<Relationship>` entries in the affected `.rels` files have also been removed. Otherwise, the package would contain dangling references and Word could report that the content has a problem.
 
-Error messages and operation results should identify the affected relationship parts and the actual cleanup performed. [Case 4: A Residual Image]({{ '/office-kernel/postmortems.html#pm-4' | relative_url }}) demonstrates the failure caused by deleting resource data without synchronizing its declarations and relationships.
+Error messages and operation results should identify the affected relationship parts and the actual cleanup performed. [Case 4: A Residual Image]({{ '/en/office-kernel/postmortems.html#pm-4' | relative_url }}) demonstrates the failure caused by deleting resource data without synchronizing its declarations and relationships.
 
 ---
 
@@ -732,4 +732,4 @@ Error messages and operation results should identify the affected relationship p
 5. PPTX uses five layers of inheritance, and the element array determines z-order.
 6. The minimal-change write-back strategy is to **replace only modified parts and copy the rest unchanged**. Tests should use structural comparison.
 
-The next chapter turns to Office binary formats that do not use XML as their primary storage representation: [Chapter 5]({{ '/office-kernel/part04-binary-office.html' | relative_url }}).
+The next chapter turns to Office binary formats that do not use XML as their primary storage representation: [Chapter 5]({{ '/en/office-kernel/part04-binary-office.html' | relative_url }}).
