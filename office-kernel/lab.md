@@ -33,7 +33,7 @@ goals:
 |---|---|---|---|
 | **L1 文件包检查** | 能够解压 ZIP 文件 | 文件格式与包结构 | 识别 `[Content_Types].xml` 等关键部件及其作用 |
 | **L2 命令行验证** | 能够执行 `go test` | 引擎行为 | 通过测试断言验证或否定预期行为 |
-| **L3 运行时观测** | 能够编写基础 Python 脚本 | 前端运行时状态 | 分析页面冻结、白屏及键盘事件异常等问题 |
+| **L3 运行时观测** | 能够编写基础 Python 脚本 | 前端运行时状态 | 分析页面无响应、渲染异常及键盘事件处理异常等问题 |
 | **L4 工具扩展** | 能够修改相关代码 | 工具接口及架构契约 | 通过测试检查新增工具是否满足系统约束 |
 
 > **建议顺序**：依次完成 L1 至 L4。前一阶段建立的文件结构和处理机制知识，是开展后续运行时诊断与接口扩展的基础。
@@ -49,7 +49,7 @@ goals:
 ### 步骤
 
 ```powershell
-# 1. 复制原文件，并将副本扩展名改为 zip（保留原件不变）
+# 1. 复制原文件，并将副本扩展名改为 zip（原始文件保持不变）
 Copy-Item .\某文件.docx $env:TEMP\lab1.zip
 Expand-Archive $env:TEMP\lab1.zip -DestinationPath $env:TEMP\lab1 -Force
 
@@ -61,7 +61,7 @@ Get-ChildItem $env:TEMP\lab1 -Recurse -File |
 随后依次查看以下三个文件：
 
 ```powershell
-# ① 这是"目录"：每个扩展名由谁负责
+# ① 内容类型声明：定义各文件扩展名对应的内容类型
 Get-Content $env:TEMP\lab1\'[Content_Types].xml'
 # ② 这是"关系"：哪个部件引用哪个部件
 Get-Content $env:TEMP\lab1\word\_rels\document.xml.rels
@@ -108,7 +108,7 @@ Get-Content $env:TEMP\lab1\word\document.xml -TotalCount 20
 ### 步骤
 
 ```powershell
-# 1. 先看当前状态（要求全绿才往下走）
+# 1. 检查当前状态（所有测试通过后再继续）
 go build -o cmd\penpilot.exe ./cmd\
 go test ./docx -count=1
 go test ./emf  -count=1
@@ -252,7 +252,7 @@ if __name__ == "__main__":
    `pg.evaluate("document.querySelector('input').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))")`
    能够触发预期行为，而 `pg.keyboard.press("Escape")` 无法触发时，应进一步检查真实键盘事件的派发路径，而不能仅据此判断事件处理函数存在缺陷。
 
-### 注意事项（每条都真实踩过）
+### 常见问题及注意事项
 
 | 问题 | 表现及原因 |
 |---|---|
@@ -260,8 +260,8 @@ if __name__ == "__main__":
 | 用 `page.evaluate` 去取"刚点完"的同步状态 | 读到旧值（真实输入是异步派发的） |
 | `sync_api` 跨线程 | `Cannot switch to a different thread` |
 | 给 `page.evaluate` 传 `timeout=` | `TypeError`（这个 API 没有这个参数） |
-| 主线程冻结后还想 `evaluate` | 永久挂起，`Debugger.pause` 也没用 |
-| 静态服务器伺服 `dist` 白屏 | 先抓 `console`：Windows 下 `.js` 的 MIME 可能是 `text/plain` |
+| 页面主线程冻结后继续调用 `evaluate` | 调用可能持续阻塞，`Debugger.pause` 也无法恢复页面执行 |
+| 使用静态服务器提供 `dist` 后页面无法正常加载 | 应先检查 `console` 输出；Windows 环境下 `.js` 的 MIME 类型可能被识别为 `text/plain` |
 
 **关于最后一项的补充说明**：Python `http.server` 使用的 `mimetypes` 模块可能从 Windows 注册表读取 MIME 类型映射。在部分环境中，`.js` 可能被映射为 `text/plain`，导致浏览器拒绝执行 `<script type="module">`：
 
@@ -312,7 +312,7 @@ mimetypes.add_type("text/css", ".css")
 go test ./cmd -run TestAIToolRegistryShape -count=1
 ```
 
-### 验证标准：你应该看到它变红
+### 验证标准：确认预期的测试失败
 
 注册表包含一项用于校验工具数量的结构测试（当前数量为 137 个）。新增工具后，数量断言应当失败，提示需要同步更新相关契约及测试预期。
 
@@ -330,8 +330,8 @@ go test ./cmd -run TestAIToolRegistryShape -count=1
 
 ### L4 进阶练习
 
-1. **故意把 `ReadPath` 设成 `true` 而 `ReadOnly` 保持 `false`。**
-   看哪条测试红、报什么。→ 这条契约靠注释是守不住的，必须靠测试。
+1. **将 `ReadPath` 设置为 `true`，同时保持 `ReadOnly` 为 `false`。**
+   执行测试并记录失败的测试项及错误信息。该约束需要通过自动化测试验证，不能仅依赖代码注释。
 
 2. **故意在 `Description` 里写"请用 list_directory 找文件"。**
    随后分析：为什么这一描述属于**工具设计缺陷**，而不仅是文字表述问题？
