@@ -440,3 +440,233 @@ This corresponds to the multi-pass principle for floating objects in [11.7]({{ '
 
 The cost is that the open process may continue while the user scrolls. Entering a new page region may trigger another `feedNeedParts` request. Text may therefore appear before its images. This is a visible latency introduced by the on-demand loading strategy.
 
+## 18.3 Incremental Recalculation and Dirty-Region Propagation {#ch-18-3}
+
+> **Prerequisite:** [11.11 Incremental Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-11' | relative_url }}) · [13.1 Structured Editing Model]({{ '/en/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }})
+> **Related:** [17.1 Transaction Boundaries]({{ '/en/office-kernel/part16-sandbox-diff.html#ch-17-1' | relative_url }}) · [Case 2]({{ '/office-kernel/postmortems.html#pm-2' | relative_url }})
+
+### Engineering Problem
+
+The layout engine must determine which pages need to be recalculated after an editing operation. Recalculating the entire document after every modification is safe but expensive. Recalculating too small a region may leave later pages displaying stale content.
+
+The implementation therefore records the **origin and granularity of invalidation**. The invalidation state is attached to the AST and propagated from the editing operation to the layout layer.
+
+### Data Structure: Dirty State
+
+```go
+// ast/dirty.go
+type NodeID uint64
+
+type DirtyKind int
+const (
+    DirtyNone DirtyKind = iota
+    DirtyParagraph
+    DirtyTable
+    DirtyBody
+)
+
+type DirtyState struct {
+    Rev       int64
+    Kind      DirtyKind
+    BlockPath []int   // body block path; empty means whole body
+}
+```
+
+The three fields have separate responsibilities:
+
+| Field | Purpose | Consequence if omitted |
+|---|---|---|
+| `Rev` | Monotonically increasing revision number | The front end cannot tell whether a page is current or stale |
+| `Kind` | Granularity of invalidation | Changing one character's bold style may trigger full-document reflow |
+| `BlockPath` | Origin of invalidation | Reflow can start only from the first block |
+
+Before editing, `PrepareEdit` assigns stable `NodeID` values to top-level blocks (the code comment describes the relationship as “Layer 3 ↔ Layer 4”). A `[]int` path is positional: after an insertion or deletion, the same index may refer to a different block. Stable node identity is needed to avoid treating an array index as a persistent identity.
+
+### Implementation: The `DirtyImpactOf` Dispatch Table
+
+The invalidation rules are implemented in `edit/dirty.go` by `DirtyImpactOf`. Three cases illustrate the decision logic:
+
+```go
+case InsertTable:
+    // Inserting a table is a block-level operation. All body content
+    // after the insertion point must be reflowed because the table's
+    // height and its effect on pagination are known only after layout.
+    return blockDirty(o.Path, ast.DirtyBody)
+```
+
+```go
+case *SetTableBlock:
+    // A table rewrite may change row/column structure (and character-stream
+    // length) or only appearance (column widths, row heights or borders).
+    // Both are treated as body-level changes: if table height changes,
+    // later blocks must be reflowed. For appearance-only changes, the extra
+    // reflow is safer than leaving stale page content on screen.
+    return blockDirty(o.Path, ast.DirtyBody)
+```
+
+```go
+case *ReorderBlocks:
+    // The order of the whole body has changed, so reflow from block 0.
+    // Use []int{0}, not nil: markDirty treats nil as "no affected block".
+    // The result would be no reflow, leaving the old layout visible.
+    return DirtyImpact{Path: []int{0}, Kind: ast.DirtyBody}
+```
+
+The second example reflects an important risk decision: **the consequences of under-reporting and over-reporting invalidation are asymmetric**.
+
+| Error | Consequence | User-visible effect |
+|---|---|---|
+| A required reflow is not marked dirty | Old content remains displayed | The edit appears not to have taken effect |
+| An unnecessary reflow is marked dirty | Additional pages are recalculated | Slightly slower, but generally correct |
+
+For operations that may change height, the implementation therefore uses `DirtyBody`. This is a deliberate choice based on the asymmetry of error costs.
+
+### Implementation Risks and Verification
+
+| Pitfall | Symptom | Verification |
+|---|---|---|
+| A default value is also a valid business value | Silent invalidation failure; logs remain green | See the failure chain below |
+| Use array indexes as persistent block identities | Dirty region points to the wrong block after insertion | `NodeID` and `PrepareEdit` |
+| Mark only the current paragraph dirty | Later pagination becomes misaligned | Propagate `DirtyBody` forward |
+| Reflow the body for appearance-only table changes | Some unnecessary work | Deliberate safety trade-off |
+| Front end does not compare `Rev` | An old page overwrites a new page | Include `Rev` in the wire data |
+
+### Engineering Analysis: Silent Failure Caused by `nil` and `-1` Defaults
+
+A comment in `edit/dirty.go` records a representative silent invalidation failure:
+
+```go
+// Every operation in the table must include both value and pointer forms
+// (or use value receivers so callers can pass only values). An operation's
+// methods are also in the pointer method set, so both
+// ed.Apply(&edit.InsertText{...}) and ed.Apply(edit.InsertText{...})
+// are valid, but their runtime types differ. If one form is missing,
+// execution falls through to default: Path is nil, Editor.markDirty
+// silently does not advance dirtyFrom, the upper layer receives -1
+// ("no page affected"), and the text changes without a page refresh.
+// This was observed when cmd passed &edit.InsertText{}: dirtyFrom
+// remained -1 during ordinary typing.
+```
+
+The failure chain is:
+
+```
+One operation type is missing
+  → default branch
+  → Path = nil
+  → markDirty treats it as "no affected block"
+  → dirtyFrom = -1
+  → -1 means "no page affected"
+  → no page is fetched again
+  → the front end continues to display stale content
+```
+
+Every individual step can satisfy its local type or interface contract:
+
+- `nil` is a valid slice value.
+- `-1` is a valid sentinel.
+- The `default` branch is a valid control-flow path.
+- Returning HTTP 200 is valid.
+
+**No explicit error is raised because each layer follows its own local contract. The defect arises because different layers interpret the default values inconsistently.** This is a representative Go failure mode when a default value also has a valid business meaning. It has a similar diagnostic characteristic to [Case 2: PDF Text-Extraction Anomaly]({{ '/office-kernel/postmortems.html#pm-2' | relative_url }}): the contract definition and the visible failure occur in different layers of the call chain.
+
+Two safeguards are recommended:
+
+1. **Enumerate operation types in tests.** Do not test only a few operations. Use reflection to traverse every implementation of the `Op` interface, including both value and pointer forms, and assert that `DirtyImpactOf` never returns a nil path.
+2. **Make nil unreachable.** If `markDirty` receives a nil path, treat it as `DirtyBody` rather than “no impact.” Return to the asymmetric-cost principle: extra reflow costs time; missing reflow produces incorrect output.
+
+---
+
+## 18.4 Memory Optimization: Explaining the Reduction from 505 MB to 261 MB {#ch-18-4}
+
+> **Prerequisite:** [18.2](#ch-18-2) · [14.5 Zero-Copy and Cache Budgets]({{ '/en/office-kernel/part13-methodology.html#ch-14-5' | relative_url }})
+> **Related:** [14.3 Performance Benchmarks]({{ '/en/office-kernel/part13-methodology.html#ch-14-3' | relative_url }}) · [4.4 Block-Level Objects]({{ '/en/office-kernel/part03-ooxml.html#ch-4-4' | relative_url }})
+
+### Engineering Problem
+
+The benchmark in `docx_perf_report.md` uses a 121-page GPS thesis in DOCX format:
+
+- File size: 2.66 MB.
+- `word/document.xml`: 2.86 MB.
+- 121 `w:sectPr` elements.
+- 103 `headerReference` and 118 `footerReference` entries.
+- 42 media parts.
+
+The number that deserves particular attention is not the page count but the **221 header/footer references**. Headers and footers repeatedly refer to the same images and font metrics, so the same image resources and font measurements may be processed at multiple reference locations.
+
+### Data Structure: Three Caches with Three Different Keys
+
+The report records three caches, each with a different key:
+
+| Cache | Key | Value | Budget |
+|---|---|---|---|
+| `decodedImageCache` | `document.Image.PartPath` (OPC part path) | `image.Image` (decoded pixels) | `64 << 20` (64 MB LRU) |
+| `glyphcache` | Font + size shard | Glyph outlines/bitmaps | Per-font sharded ring FIFO |
+| `silentCmdsKeepPages` | Page-number window | Drawing instructions | 8 pages |
+
+```go
+// docx/layout_image_cache.go:37
+// defaultDecodedImageCacheLimit is the pixel-cache budget for one File.
+// docx/layout_image_cache.go:40
+const defaultDecodedImageCacheLimit = 64 << 20
+```
+
+Why must the key be `PartPath`, not `rId`? **The same `word/media/image2.jpeg` is referenced by 47 header/footer relationships.** If `rId` is used as the key, all 47 relationship IDs may cache identical pixels separately. The cache-hit rate may look high while memory usage grows by a factor of 47.
+
+### Experiment Design: Staged A/B Comparisons and Verification Targets
+
+| Metric | Baseline | opt1 (#1–#3) | opt2 (+#4) | opt3 (+#6) | opt4 (+#7) |
+|---|---:|---:|---:|---:|---:|
+| `total_alloc_mb` | 505.4 | 310.7 | 293.5 | 278.7 | **261.1** |
+| `mallocs` | 3,677,272 | 3,671,263 | 2,916,159 | 2,904,321 | **2,892,651** |
+| `peak_mb` | 434 | 312 | 307 | 290 | **273** |
+| `pages` | 121 | 121 | 121 | 121 | **121** |
+
+At opt1, `mallocs` remained almost unchanged (3.677M → 3.671M), while allocated bytes fell by 194 MB. This indicates that the first stage mainly reduced **large allocations**, without substantially changing the number of allocated objects.
+
+```go
+// docx/image_format.go:17
+func imageFormatByContent(data []byte) string
+```
+
+The earlier implementation called `image.Decode` to obtain a string such as `"png"` or `"jpeg"`, decoding the entire image into an `image.Image` and then discarding it. Replacing this with `image.DecodeConfig`, which reads the file header only, produced:
+
+```
+image.NewYCbCr   317.69 MB → 10.57 MB   (−96.7%)
+image.NewNRGBA    44.62 MB → 21.55 MB
+```
+
+**Obtaining a format identifier can therefore cause approximately 300 MB of allocations** if the entire image is decoded unnecessarily. Pprof helps locate this overhead, but without benchmark data it is difficult to determine whether resource consumption is abnormal even when functional results are correct.
+
+### Implementation Risks and Verification
+
+| Pitfall | Symptom | Verification |
+|---|---|---|
+| Use `_ms` as the main measure of gain | 784–1713 ms variation overwhelms the conclusion | Prefer `alloc`, `mallocs`, `peak` and `pages` |
+| Use `rId` as the cache key | High hit rate but memory grows many times over | Key by `PartPath` |
+| Cache has no upper bound | Memory grows as the user turns pages | `64 << 20` + LRU |
+| Do not verify page count after optimization | A missing page appears as a performance gain | Keep `pages = 121` as a gate |
+| Measure only average allocation | Peak usage is hidden | 5 ms sampling + atomic CAS for peak |
+
+### Engineering Analysis: Remaining Memory Costs and Rejected Alternatives
+
+Section 6 of the report explicitly lists the remaining major memory costs that are difficult to reduce through the current optimization strategy:
+
+| Remaining cost | Share | Nature |
+|---|---:|---|
+| DOM created by `document.LoadXml` | ~24.3% | **Architectural:** streaming requires a change to AST construction, not a micro-optimization |
+| Process-level font-file reads | ~9.5% | One-time cost; negligible when amortized |
+| Layout and drawing themselves | Remaining major share | Outside the scope of this change |
+
+The report also rejects an apparently attractive alternative:
+
+> Memory-mapping font files could reduce heap allocation by 82.8 MB, but the benefit-to-risk ratio is not worthwhile.
+
+Although mmap could reduce approximately 82.8 MB of heap allocation, the approach introduces constraints involving lifecycle management, cross-platform compatibility and long-lived font caches. **Performance gains must therefore be evaluated together with implementation complexity and runtime risk.**
+
+A footnote under opt2 records another rollback:
+
+> **The header/footer block cache in optimization #5 was implemented and later reverted**, so opt2 = 292.4 / 289.6 / …
+
+The report does not provide a further explanation for the rollback, so no technical defect should be inferred from it. The record does show why performance experiments should preserve results for rejected or reverted approaches, preventing the same experiment from being repeated without new evidence.
+
