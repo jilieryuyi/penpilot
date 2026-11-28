@@ -275,7 +275,7 @@ For high-resolution output, rasterize at the target resolution whenever possible
 ## 12.4 SVG Vector-Graphics Output {#ch-12-4}
 
 > **Prerequisite:** [12.1](#ch-12-1) · [12.2](#ch-12-2)
-> **Related:** [12.5 Bitmap Rendering](#ch-12-5) · [13.9 VS Code]({{ '/office-kernel/part12-edit-product.html#ch-13-9' | relative_url }})
+> **Related:** [12.5 Bitmap Rendering](#ch-12-5) · [13.9 VS Code]({{ '/en/office-kernel/part12-edit-product.html#ch-13-9' | relative_url }})
 
 ### Engineering Problem
 
@@ -416,8 +416,8 @@ PDF incremental updates generally retain data from previous revisions and append
 
 ## 12.7 HTML/Canvas Rendering and Front-End Interaction {#ch-12-7}
 
-> **Prerequisite:** [9.2 HTML Structure and Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }}) · [10.7 Index Spaces]({{ '/office-kernel/part09-model.html#ch-10-7' | relative_url }})
-> **Related:** [13.3 Front-End Kernel]({{ '/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}) · [13.4 Hit Testing]({{ '/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }})
+> **Prerequisite:** [9.2 HTML Structure and Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }}) · [10.7 Index Spaces]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }})
+> **Related:** [13.3 Front-End Kernel]({{ '/en/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}) · [13.4 Hit Testing]({{ '/en/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }})
 
 ![Figure 12-7]({{ '/office-kernel/assets/fig-12-7-canvas-hybrid.svg' | relative_url }})
 
@@ -462,7 +462,7 @@ Scrolling may originate from:
 
 `focus({ preventScroll: true })` prevents browser scrolling triggered by the focus operation. It does not prevent application code from calling `scroll()`, `scrollTo()` or changing `scrollTop`.
 
-The diagnostic method is described in the instrumentation criteria in [14.2]({{ '/office-kernel/part13-methodology.html#ch-14-2' | relative_url }}).
+The diagnostic method is described in the instrumentation criteria in [14.2]({{ '/en/office-kernel/part13-methodology.html#ch-14-2' | relative_url }}).
 
 ### Implementation Risks and Verification
 
@@ -477,8 +477,8 @@ The diagnostic method is described in the instrumentation criteria in [14.2]({{ 
 
 ## 12.8 Document Printing and Output Control {#ch-12-8}
 
-> **Prerequisite:** [12.6](#ch-12-6) · [11.8 Pagination]({{ '/office-kernel/part10-layout.html#ch-11-8' | relative_url }})
-> **Related:** [13.10 Build and Release]({{ '/office-kernel/part12-edit-product.html#ch-13-10' | relative_url }})
+> **Prerequisite:** [12.6](#ch-12-6) · [11.8 Pagination]({{ '/en/office-kernel/part10-layout.html#ch-11-8' | relative_url }})
+> **Related:** [13.10 Build and Release]({{ '/en/office-kernel/part12-edit-product.html#ch-13-10' | relative_url }})
 
 ### Engineering Problem
 
@@ -525,4 +525,4 @@ If the print path uses a separate simplified layout implementation, line breaks,
 5. A Canvas-based document interface must implement hit testing, caret and selection drawing, and coordinate the hidden input control with the IME candidate window.
 6. Printing should reuse the layout rules or results used by screen preview whenever possible, and verify pagination, clipping and color output for the target printer.
 
-The next chapter moves into editing and product engineering: [Chapter 13 — Document Editing System Design and Implementation]({{ '/office-kernel/part12-edit-product.html' | relative_url }}).
+The next chapter moves into editing and product engineering: [Chapter 13 — Document Editing System Design and Implementation]({{ '/en/office-kernel/part12-edit-product.html' | relative_url }}).
