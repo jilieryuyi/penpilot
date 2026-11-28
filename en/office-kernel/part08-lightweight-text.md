@@ -32,7 +32,7 @@ Real-world files may contain structures that do not conform to the specification
 ## 9.1 RTF Structure and Control-Word Parsing {#ch-9-1}
 
 > **Prerequisite:** [3.5 Character Encoding]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }})
-> **Related:** [10.3 Bidirectional Conversion]({{ '/office-kernel/part09-model.html#ch-10-3' | relative_url }}) · [11.5 Paragraph Layout and Line-Box Calculation]({{ '/office-kernel/part10-layout.html#ch-11-5' | relative_url }})
+> **Related:** [10.3 Bidirectional Conversion]({{ '/en/office-kernel/part09-model.html#ch-10-3' | relative_url }}) · [11.5 Paragraph Layout and Line-Box Calculation]({{ '/en/office-kernel/part10-layout.html#ch-11-5' | relative_url }})
 
 ### Format Structure and Parsing Requirements
 
@@ -102,7 +102,7 @@ For an `\\object` (OLE object), the current implementation does not yet support 
 ## 9.2 HTML Document Structure and Content Parsing {#ch-9-2}
 
 > **Prerequisite:** [9.3 Markdown Syntax and Parsing](#ch-9-3)
-> **Related:** [7.1 EPUB Structure and Content Organization]({{ '/en/office-kernel/part06-ebook.html#ch-7-1' | relative_url }}) · [7.6 CHM]({{ '/en/office-kernel/part06-ebook.html#ch-7-6' | relative_url }}) · [12.7 HTML Backend]({{ '/office-kernel/part11-render.html#ch-12-7' | relative_url }})
+> **Related:** [7.1 EPUB Structure and Content Organization]({{ '/en/office-kernel/part06-ebook.html#ch-7-1' | relative_url }}) · [7.6 CHM]({{ '/en/office-kernel/part06-ebook.html#ch-7-6' | relative_url }}) · [12.7 HTML Backend]({{ '/en/office-kernel/part11-render.html#ch-12-7' | relative_url }})
 
 ### Parsing Goals and Workflow
 
@@ -146,14 +146,14 @@ For CSS properties or selectors that are not implemented, the current implementa
 
 ### Automatic Table Layout
 
-Automatic HTML table layout calculates column widths from cell content, column constraints and row/column spans. This is similar to DOCX table layout; see [11.6]({{ '/office-kernel/part10-layout.html#ch-11-6' | relative_url }}). Some width-allocation algorithms can be reused, but HTML `colspan` and `rowspan` are not structurally equivalent to OOXML `gridSpan` and `vMerge`.
+Automatic HTML table layout calculates column widths from cell content, column constraints and row/column spans. This is similar to DOCX table layout; see [11.6]({{ '/en/office-kernel/part10-layout.html#ch-11-6' | relative_url }}). Some width-allocation algorithms can be reused, but HTML `colspan` and `rowspan` are not structurally equivalent to OOXML `gridSpan` and `vMerge`.
 
 ### Implementation Risks and Verification
 
 | Pitfall | Symptom | Verification |
 |---|---|---|
 | Do not implement implicit `<p>` closure | The entire document becomes one paragraph | Unit tests |
-| Do not support `colspan` / `rowspan` | Table cells are misaligned | Reuse relevant tests from [11.6]({{ '/office-kernel/part10-layout.html#ch-11-6' | relative_url }}) |
+| Do not support `colspan` / `rowspan` | Table cells are misaligned | Reuse relevant tests from [11.6]({{ '/en/office-kernel/part10-layout.html#ch-11-6' | relative_url }}) |
 | Return an error for unsupported CSS | Document cannot be opened | Ignore unsupported rules in a controlled manner |
 | Do not preserve whitespace in `<pre>` | Code blocks collapse | Apply `white-space: pre` |
 | Do not reserve space for an `<img>` without explicit dimensions | Layout shifts during loading | Reserve space using width and height when available |
@@ -163,7 +163,7 @@ Automatic HTML table layout calculates column widths from cell content, column c
 ## 9.3 Markdown Syntax and Parsing {#ch-9-3}
 
 > **Prerequisite:** [9.2 HTML Document Structure and Parsing](#ch-9-2)
-> **Related:** [13.3 Front-End Editor Kernel]({{ '/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}) · [8.5 WMF Metafile Records]({{ '/en/office-kernel/part07-comic-metafile.html#ch-8-5' | relative_url }})
+> **Related:** [13.3 Front-End Editor Kernel]({{ '/en/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}) · [8.5 WMF Metafile Records]({{ '/en/office-kernel/part07-comic-metafile.html#ch-8-5' | relative_url }})
 
 ![Figure 9-3]({{ '/office-kernel/assets/fig-09-1-md-two-pass.svg' | relative_url }})
 
@@ -218,7 +218,7 @@ function inline(s) {
 }
 ```
 
-This problem may not throw an exception; it can appear as an unresponsive page. React's repeated-render detection cannot identify an infinite loop that occurs entirely inside a computation, because the problem is not repeated component rendering. For diagnosis, progressively narrow the processing range and add observable progress markers at key stages. See [14.2]({{ '/office-kernel/part13-methodology.html#ch-14-2' | relative_url }}) for related diagnostic methods.
+This problem may not throw an exception; it can appear as an unresponsive page. React's repeated-render detection cannot identify an infinite loop that occurs entirely inside a computation, because the problem is not repeated component rendering. For diagnosis, progressively narrow the processing range and add observable progress markers at key stages. See [14.2]({{ '/en/office-kernel/part13-methodology.html#ch-14-2' | relative_url }}) for related diagnostic methods.
 
 ### Two Commonly Misunderstood CommonMark Rules
 
@@ -264,7 +264,7 @@ Three design points are important.
 
 This path avoids the HTML DOM parsing stage and allows nodes such as tables and images to map directly to `docx.ContentDoc`, reusing internal layout components. Its limitation is that HTML features not represented by Markdown cannot be fully preserved through this path. The parser and export interface should state the corresponding capability boundary.
 
-**3. Preserve the original source.** The `src` field stores the original UTF-8 Markdown document. After parsing into `ContentDoc`, some source syntax and formatting details may not be representable in the internal model. Retaining the source supports source editing and preserves the original text when needed. This is related to the issue discussed in [10.3, Accounting for Lossy Conversion]({{ '/office-kernel/part09-model.html#ch-10-3' | relative_url }}).
+**3. Preserve the original source.** The `src` field stores the original UTF-8 Markdown document. After parsing into `ContentDoc`, some source syntax and formatting details may not be representable in the internal model. Retaining the source supports source editing and preserves the original text when needed. This is related to the issue discussed in [10.3, Accounting for Lossy Conversion]({{ '/en/office-kernel/part09-model.html#ch-10-3' | relative_url }}).
 
 > **The front end and back end should interpret syntax consistently.** If the front-end preview and back-end export interpret the same Markdown source differently, the preview may not match the exported document. The project uses `markdown/canvas_html_parity_test.go` and `markdown/docx_parity_test.go` to verify some key behaviors. Such consistency requirements should be implemented as automated tests.
 
@@ -273,7 +273,7 @@ This path avoids the HTML DOM parsing stage and allows nodes such as tables and 
 ## 9.4 CSV and Plain-Text Processing {#ch-9-4}
 
 > **Prerequisite:** [3.5 Character Encoding]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }}) · [2.6 Format Sniffing]({{ '/en/office-kernel/ch01-format-map.html#ch-2-6' | relative_url }})
-> **Related:** [4.5 Sparse XLSX Storage]({{ '/en/office-kernel/part03-ooxml.html#ch-4-5' | relative_url }}) · [13.5 Spreadsheet Editing and Interaction]({{ '/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
+> **Related:** [4.5 Sparse XLSX Storage]({{ '/en/office-kernel/part03-ooxml.html#ch-4-5' | relative_url }}) · [13.5 Spreadsheet Editing and Interaction]({{ '/en/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
 
 ### Format Characteristics and Identification Requirements
 
@@ -346,4 +346,4 @@ When fixed-width or code-oriented layout is required, the renderer should use a 
 3. **Markdown:** separate block-level and inline syntax, avoid recursive parsing errors caused by shared mutable regular-expression state, and prefer a mature parser for specification-defined syntax.
 4. **CSV:** use delimiters, quoting rules and field structure for heuristic identification, and record the encoding decision. Plain-text processing must also preserve line endings and whitespace.
 
-The reading-oriented format chapters are now complete. The next chapter begins the central model used by the rest of the book: [Chapter 10 — Unified Document Model Design and Implementation]({{ '/office-kernel/part09-model.html' | relative_url }}).
+The reading-oriented format chapters are now complete. The next chapter begins the central model used by the rest of the book: [Chapter 10 — Unified Document Model Design and Implementation]({{ '/en/office-kernel/part09-model.html' | relative_url }}).
