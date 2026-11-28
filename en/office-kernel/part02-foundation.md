@@ -94,7 +94,7 @@ The initial scan is O(number of parts), because the package metadata must be rea
 
 | Condition | Handling |
 |---|---|
-| Missing central directory or incorrect offset (common in streaming-generated packages) | Reconstruct the directory by scanning local headers. This is another instance of the untrusted-index problem discussed in [14.2, Probes]({{ '/office-kernel/part13-methodology.html#ch-14-2' | relative_url }}). |
+| Missing central directory or incorrect offset (common in streaming-generated packages) | Reconstruct the directory by scanning local headers. This is another instance of the untrusted-index problem discussed in [14.2, Probes]({{ '/en/office-kernel/part13-methodology.html#ch-14-2' | relative_url }}). |
 | Data descriptor present (bit 3 set) | The size follows the data; the central directory is authoritative. |
 | Member name contains `../` or is an absolute path | Reject it to prevent ZIP Slip. |
 | Inconsistent capitalization, such as `Word/Document.xml` | OPC paths are **case-sensitive**; do not normalize them to accommodate the input. |
@@ -105,8 +105,8 @@ The initial scan is O(number of parts), because the package metadata must be rea
 | Pitfall | Symptom | Verification |
 |---|---|---|
 | Hard-code `word/document.xml` | Some documents with a different main-part name cannot be opened | Locate the part through `.rels` |
-| Omit a declaration in `[Content_Types].xml` | Word reports that the file is corrupted after write-back | [4.9, Relationships and Write-Back]({{ '/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }}) |
-| Compress the `mimetype` member | EPUB/ODT detection fails; `odt.IsOdtData` reads the first member as raw data | [7.2, ODT]({{ '/office-kernel/part06-ebook.html#ch-7-2' | relative_url }}) |
+| Omit a declaration in `[Content_Types].xml` | Word reports that the file is corrupted after write-back | [4.9, Relationships and Write-Back]({{ '/en/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }}) |
+| Compress the `mimetype` member | EPUB/ODT detection fails; `odt.IsOdtData` reads the first member as raw data | [7.2, ODT]({{ '/en/office-kernel/part06-ebook.html#ch-7-2' | relative_url }}) |
 | Identify a ZIP container only by extension | A file named `.docx` may actually be CBZ | [2.6, Detection Order]({{ '/en/office-kernel/ch01-format-map.html#ch-2-6' | relative_url }}) |
 
 ---
@@ -305,7 +305,7 @@ type Node struct {
 Two design choices are central:
 
 - **Ordered attributes:** use `[]Attr` rather than a map so that the original attribute order can be retained when required.
-- **Preserve original byte ranges:** serialize modified nodes again, but retain the original bytes for nodes that have not changed. This is central to the round-trip consistency described in [4.9]({{ '/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }}).
+- **Preserve original byte ranges:** serialize modified nodes again, but retain the original bytes for nodes that have not changed. This is central to the round-trip consistency described in [4.9]({{ '/en/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }}).
 
 ### Algorithm: Minimal Editing
 
@@ -371,7 +371,7 @@ The `fcCompressed` flag in a DOC body indicates a switch in character width; it 
 
 | Pitfall | Symptom | Verification |
 |---|---|---|
-| Treat `fcCompressed` as a compression algorithm | Text is garbled although the layout is correct | [5.2]({{ '/office-kernel/part04-binary-office.html#ch-5-2' | relative_url }}) |
+| Treat `fcCompressed` as a compression algorithm | Text is garbled although the layout is correct | [5.2]({{ '/en/office-kernel/part04-binary-office.html#ch-5-2' | relative_url }}) |
 | Decode GBK as UTF-8 without fallback | Broken characters or replacement sequences such as `锟斤拷` | Encoding detection with fallback |
 | Fail to implement LZX block type 3 | Only some CHM pages work | CHM tests covering all three block types |
 | Omit the ASCII85 `z` shorthand | Corrupted images | `pdf/filter_ASCII85Decoder.go` |
@@ -395,7 +395,7 @@ Office and related document formats use several length units. Their definitions 
 | 1/100 mm | Metric unit | ODF and some PDF fields |
 | 1/8 pt | Same numerical value as an eighth-point | Note that this may appear under a different name |
 
-Unit-conversion errors can shift or scale page elements globally, producing symptoms that resemble layout-engine defects. Fidelity tests in [14.1]({{ '/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}) should therefore verify unit definitions and conversions first.
+Unit-conversion errors can shift or scale page elements globally, producing symptoms that resemble layout-engine defects. Fidelity tests in [14.1]({{ '/en/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}) should therefore verify unit definitions and conversions first.
 
 ### Font Containers
 
@@ -414,7 +414,7 @@ Below baseline = descent * fontSize / unitsPerEm
 Default line height = (ascent + descent + lineGap) * fontSize / unitsPerEm
 ```
 
-**Metric differences in Chinese fonts.** Some Chinese fonts provide different ascent/descent values in the `OS/2` and `hhea` tables. Choosing one set of metrics rather than the other directly affects line-height calculations; see [11.2]({{ '/office-kernel/part10-layout.html#ch-11-2' | relative_url }}). The repository therefore maintains a separate font-metrics cache in `docx/glyphcache/` to avoid mixing fonts that share a family name.
+**Metric differences in Chinese fonts.** Some Chinese fonts provide different ascent/descent values in the `OS/2` and `hhea` tables. Choosing one set of metrics rather than the other directly affects line-height calculations; see [11.2]({{ '/en/office-kernel/part10-layout.html#ch-11-2' | relative_url }}). The repository therefore maintains a separate font-metrics cache in `docx/glyphcache/` to avoid mixing fonts that share a family name.
 
 ### Implementation Risks and Verification
 
@@ -458,7 +458,7 @@ good: px → pt → keep using pt → convert to px only at the final step
 
 This explains the recommendation to calculate consistently in pt/EMU and convert to px only at the end. The problem is not that px is inherently unsuitable; it is that **inexact conversion can introduce additional error on every round trip**.
 
-**4. Why do the conversion functions use `float64` rather than `int64`?** Inputs may already be fractional—for example, `w:sz` may contain `21.5`, representing a 10.75 pt font size. The upstream `CeNum` layer in [10.4]({{ '/office-kernel/part09-model.html#ch-10-4' | relative_url }}) has already handled fractional values from the front end. Numeric handling should therefore be layered explicitly: validate range and legality at input, retain the required precision during internal calculations, and round only at output according to the target format.
+**4. Why do the conversion functions use `float64` rather than `int64`?** Inputs may already be fractional—for example, `w:sz` may contain `21.5`, representing a 10.75 pt font size. The upstream `CeNum` layer in [10.4]({{ '/en/office-kernel/part09-model.html#ch-10-4' | relative_url }}) has already handled fractional values from the front end. Numeric handling should therefore be layered explicitly: validate range and legality at input, retain the required precision during internal calculations, and round only at output according to the target format.
 
 ---
 
