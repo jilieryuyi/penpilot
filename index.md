@@ -17,7 +17,8 @@ layout: default
   </div>
   <figure class="cover-art">
     <a href="{{ '/assets/img/cover.png' | relative_url }}" target="_blank" rel="noopener">
-      <img src="{{ '/assets/img/cover.png' | relative_url }}"
+      <img class="cover-img"
+           src="{{ '/assets/img/cover.png' | relative_url }}"
            width="1024" height="1536"
            alt="《{{ site.title }}》封面：{{ site.subtitle }}">
     </a>

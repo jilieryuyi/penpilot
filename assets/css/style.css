@@ -277,33 +277,41 @@ pre.mermaid-fallback { border-style: dashed; }
 
 /* 书名页 */
 .hero.cover {
-  display: flex; align-items: center; gap: 40px;
-  padding: 48px 0 40px; border-bottom: 2px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: clamp(24px, 3.4vw, 52px);
+  padding: 44px 0 40px; border-bottom: 2px solid var(--line);
   background: linear-gradient(180deg, #fbf8f1 0%, transparent 100%);
 }
-.hero.cover .hero-main { flex: 1 1 auto; min-width: 0; max-width: 760px; }
-.hero.cover .cover-art {
-  flex: 0 0 320px; margin: 0;
-}
+.hero.cover .hero-main { flex: 1 1 auto; min-width: 0; max-width: 620px; }
+
+/* ★ 封面的宽度上限写在 .cover-img 自身，而不是只写在 .cover-art 上：
+   一旦容器规则缺失或被旧 CSS 缓存覆盖，img 的 width="1024" 属性仍会让它
+   按 1024px 生效，在 flex 行里无法收缩，结果把左侧标题挤成竖排（实测过）。
+   写在 img 上则 max-width 始终生效，任何情况下都不会挤死文字。 */
+.hero.cover .cover-art { flex: 0 1 auto; min-width: 0; margin: 0; }
 .hero.cover .cover-art a { display: block; }
-.hero.cover .cover-art img {
+.hero.cover .cover-img {
   display: block; width: 100%; height: auto;
-  border: 1px solid var(--line); border-radius: 6px;
-  box-shadow: 0 10px 26px rgba(31, 42, 55, .16);
+  max-width: clamp(180px, 21vw, 320px);
+  border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(23, 56, 95, .18);
   transition: box-shadow .18s ease, transform .18s ease;
 }
-.hero.cover .cover-art a:hover img {
-  box-shadow: 0 14px 34px rgba(31, 42, 55, .24); transform: translateY(-2px);
+.hero.cover .cover-art a:hover .cover-img {
+  box-shadow: 0 18px 40px rgba(23, 56, 95, .26);
+  transform: translateY(-3px);
 }
 .hero.cover .series {
   font-size: 12px; letter-spacing: .18em; color: var(--ink-soft);
   text-transform: none; margin: 0 0 14px;
 }
 .hero.cover h1 {
-  font-size: 40px; line-height: 1.25; margin: 0 0 10px; letter-spacing: .02em;
+  font-size: clamp(32px, 4vw, 52px); line-height: 1.22;
+  margin: 0 0 14px; letter-spacing: .02em;
 }
 .hero.cover .subtitle {
-  font-size: 19px; color: var(--ink); margin: 0 0 8px; letter-spacing: .04em;
+  font-size: clamp(16px, 1.6vw, 20px); color: var(--ink);
+  margin: 0 0 12px; letter-spacing: .04em;
 }
 .hero.cover .tagline {
   font-size: 14px; color: var(--ink-soft); margin: 0 0 20px;
@@ -391,14 +399,14 @@ pre.mermaid-fallback { border-style: dashed; }
      写在前面的媒体查询会被基础规则覆盖（踩过一次）。 */
 @media (max-width: 900px) {
   .hero.cover {
-    flex-direction: column; align-items: flex-start; gap: 26px;
-    padding: 36px 0 32px;
+    flex-direction: column; align-items: flex-start; gap: 22px;
+    padding: 34px 0 30px;
   }
-  .hero.cover .cover-art { flex: 0 0 auto; width: 260px; }
+  .hero.cover .cover-img { max-width: 240px; }
   .hero.cover .hero-main { max-width: none; }
 }
 @media (max-width: 560px) {
-  .hero.cover .cover-art { width: 200px; }
+  .hero.cover .cover-img { max-width: 190px; }
   .hero.cover h1 { font-size: 30px; }
   .hero.cover .subtitle { font-size: 16px; }
 }

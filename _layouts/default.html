@@ -15,7 +15,7 @@
   <meta property="og:image:height" content="1536">
   <meta property="og:image:alt" content="《{{ site.title }}》封面：{{ site.subtitle }}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
   {% feed_meta %}
 </head>
 <body>
