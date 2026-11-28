@@ -6,7 +6,7 @@ vol_short: "第一卷 · 基础原理"
 order: 2
 book: true
 date: "2026-11-27"
-desc: "ZIP/OPC 与 OLE2/CFB 两类容器、文档加密、压缩与编码、XML 解析的取舍、单位与度量。"
+desc: "介绍 ZIP/OPC 与 OLE2/CFB 容器结构、Office 文档加密、压缩与字符编码、XML 解析策略，以及文档度量单位和字体文件结构。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/ch01-format-map.html"
 nav_prev_title: "第二章 文档格式体系与分类"
@@ -15,9 +15,9 @@ nav_next_title: "第四章 OOXML 文件格式体系与解析"
 level: "进阶"
 prereq: "第二章"
 goals:
-  - "完整拆开 ZIP/OPC 与 OLE2/CFB 两类容器"
-  - "处理文档加密、压缩与编码，避免依赖原生库的默认行为"
-  - "建立单位、度量与字体容器的统一口径"
+  - "掌握 ZIP/OPC 与 OLE2/CFB 两类容器的内部结构及解析方法"
+  - "理解文档加密、压缩和字符编码机制，并明确相关库的默认处理行为及其限制"
+  - "掌握文档度量单位的换算关系及字体文件的基本组织结构"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
@@ -27,11 +27,9 @@ goals:
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第二章 文档格式体系与分类](ch01-format-map.html) | **下一章**：[第四章 OOXML](part03-ooxml.html)
 
-本章处理各格式共用的基础层：ZIP/OPC 与 OLE2/CFB 两类容器、压缩、加密、XML 与单位换算。后续每一类格式的解析都建立在这一层上。
-这七个格式（docx / xlsx / pptx / epub / odt / cbz / pdg）的 L1 拆包建在同一层容器上，共用 ZIP 与 OPC。
-容器层处理不干净时，这七个格式会同时失败。此时现象通常是「文件打不开」，而原因往往在容器（中央目录、关系表、Content_Types），不在语义层。
+本章介绍多种文档格式共用的基础技术，包括 ZIP/OPC 与 OLE2/CFB 容器、压缩与加密机制、XML 解析策略，以及文档度量单位和字体文件结构。DOCX、XLSX、PPTX、EPUB、ODT、CBZ 和 PDG 等格式均涉及 ZIP 容器或相关包结构，其解析流程依赖本章所述的基础机制。容器结构或关系信息处理不当，可能导致多个格式的文件同时无法正常读取；此类问题应首先从中央目录、关系文件和内容类型声明等容器信息入手排查。
 
-> **概念对照**：容器与内容的关系见[核心概念 1](mental-models.html#mm-1)；容器、压缩、XML 为什么要分三层，见[核心概念 3](mental-models.html#mm-3)。本章处理的都是这一类“从容器中取出内容”的操作。
+> **概念对照**：容器与文档部件之间的关系见[核心概念 1](mental-models.html#mm-1)。容器组织、压缩编码与 XML 解析分别承担不同职责，相关内容将在本章各节中说明。
 
 ---
 
@@ -47,7 +45,7 @@ goals:
 
 ### 技术问题
 
-`unzip -l book.docx` 能列出成员，就以为 ZIP 部分完事了。实际会踩三处：
+仅凭 `unzip -l book.docx` 能够列出文件成员，并不能证明该 DOCX 包结构完整。还需检查以下三个方面：
 
 1. **`[Content_Types].xml` 里没登记的类型，Word 有权拒收**；
 2. **`_rels/.rels` 决定"哪个 part 是主文档"** —— 不是 `word/document.xml` 这个硬编码路径；
