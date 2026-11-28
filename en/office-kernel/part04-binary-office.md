@@ -74,7 +74,7 @@ The `fWhichTblStm` flag is in the FIB base area and selects the appropriate tabl
 ## 5.2 DOC Body Structure and Text Parsing {#ch-5-2}
 
 > **Prerequisite:** [5.1](#ch-5-1) · [3.5 `fcCompressed`]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }})
-> **Related:** [4.2 DOCX Body Structure]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }}) · [10.3 Bidirectional Conversion]({{ '/office-kernel/part09-model.html#ch-10-3' | relative_url }})
+> **Related:** [4.2 DOCX Body Structure]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }}) · [10.3 Bidirectional Conversion]({{ '/en/office-kernel/part09-model.html#ch-10-3' | relative_url }})
 
 ### Engineering Problem
 
@@ -167,14 +167,14 @@ For recursive references driven by file data—such as `basedOn`, parent-node in
 
 When `resolvePara` stops early, it returns `defaultParaProps()` rather than a zero-value struct. For paragraph properties, zero values may represent unintended layout settings, such as zero line spacing or an uninitialized alignment state.
 
-> This is the same failure described in [Case 9: A Cyclic Style Inheritance Chain]({{ '/office-kernel/postmortems.html#pm-9' | relative_url }}). The DOCX `basedOn` chain in [4.3]({{ '/en/office-kernel/part03-ooxml.html#ch-4-3' | relative_url }}) presents the same problem in another implementation.
+> This is the same failure described in [Case 9: A Cyclic Style Inheritance Chain]({{ '/en/office-kernel/postmortems.html#pm-9' | relative_url }}). The DOCX `basedOn` chain in [4.3]({{ '/en/office-kernel/part03-ooxml.html#ch-4-3' | relative_url }}) presents the same problem in another implementation.
 
 ---
 
 ## 5.3 XLS Workbook Structure and BIFF8 Parsing {#ch-5-3}
 
 > **Prerequisite:** [3.2 OLE2 Compound Files]({{ '/en/office-kernel/part02-foundation.html#ch-3-2' | relative_url }}) · [4.6 XLSX Styles]({{ '/en/office-kernel/part03-ooxml.html#ch-4-6' | relative_url }})
-> **Related:** [5.5 Format Normalization](#ch-5-5) · [13.5 Spreadsheet Editing and Interaction]({{ '/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
+> **Related:** [5.5 Format Normalization](#ch-5-5) · [13.5 Spreadsheet Editing and Interaction]({{ '/en/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }})
 
 ### Engineering Problem
 
@@ -234,7 +234,7 @@ Images and shapes in `.xls` use MS-ODRAW (OfficeArt). They are distributed acros
 ## 5.4 PPT Structure and Content Parsing {#ch-5-4}
 
 > **Prerequisite:** [3.2 OLE2 Compound Files]({{ '/en/office-kernel/part02-foundation.html#ch-3-2' | relative_url }})
-> **Related:** [4.8 PPTX Inheritance]({{ '/en/office-kernel/part03-ooxml.html#ch-4-8' | relative_url }}) · [11.12 Canvas Layout]({{ '/office-kernel/part10-layout.html#ch-11-12' | relative_url }})
+> **Related:** [4.8 PPTX Inheritance]({{ '/en/office-kernel/part03-ooxml.html#ch-4-8' | relative_url }}) · [11.12 Canvas Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-12' | relative_url }})
 
 ### Engineering Problem
 
@@ -284,7 +284,7 @@ The project therefore uses a read-only parsing strategy and exports content to P
 ## 5.5 A Unified Mapping Strategy for Multiple Document Models {#ch-5-5}
 
 > **Prerequisite:** [5.2](#ch-5-2) · [5.3](#ch-5-3) · [5.4](#ch-5-4) · [4.9 Write-Back]({{ '/en/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }})
-> **Related:** [10.1 Semantic Source of Truth]({{ '/office-kernel/part09-model.html#ch-10-1' | relative_url }}) · [1.3 Unified Abstract Model]({{ '/en/office-kernel/part00-intro.html#ch-1-3' | relative_url }})
+> **Related:** [10.1 Semantic Source of Truth]({{ '/en/office-kernel/part09-model.html#ch-10-1' | relative_url }}) · [1.3 Unified Abstract Model]({{ '/en/office-kernel/part00-intro.html#ch-1-3' | relative_url }})
 
 ![Figure 5-5]({{ '/office-kernel/assets/fig-05-1-normalize.svg' | relative_url }})
 
@@ -333,4 +333,4 @@ The conversion result should list the content that could not be preserved and ex
 3. **PPT:** Build the persistent-object table first; split text by runs within atoms. **Native in-place write-back is not implemented; export to PPTX instead.**
 4. For systems that support multiple input and output formats, a unified intermediate model can reduce pairwise conversion paths and allow rendering and export capabilities to be reused. Whether this strategy is appropriate depends on semantic differences among formats and the cost of conversion. Information that cannot be preserved must be reported explicitly.
 
-The next chapter examines PDF structure and content parsing: [Chapter 6]({{ '/office-kernel/part05-pdf.html' | relative_url }}).
+The next chapter examines PDF structure and content parsing: [Chapter 6]({{ '/en/office-kernel/part05-pdf.html' | relative_url }}).
