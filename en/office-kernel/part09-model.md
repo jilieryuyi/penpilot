@@ -11,8 +11,8 @@ desc: "Introduces document intermediate representations, semantic-model layering
 tags: ["Office", "Document Engine", "Document Models"]
 nav_prev: "/en/office-kernel/part08-lightweight-text.html"
 nav_prev_title: "Chapter 9 — Structured Text and Lightweight Document Formats"
-nav_next: "/office-kernel/part10-layout.html"
-nav_next_title: "Chapter 11 — Document Layout Engine Design and Implementation (Chinese source)"
+nav_next: "/en/office-kernel/part10-layout.html"
+nav_next_title: "Chapter 11 — Document Layout Engine Design and Implementation"
 level: "Advanced"
 prereq: "Any format-parsing chapter in Volume II"
 goals:
