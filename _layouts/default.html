@@ -53,6 +53,9 @@
           {% if page.url == '/' %}{% assign en_url = '/en/' %}{% else %}{% assign en_url = page.url | prepend: '/en' %}{% endif %}
           {% assign en_page = site.pages | where: 'url', en_url | first %}
         {% endif %}
+        <a class="download-button" href="https://github.com/jilieryuyi/penpilot/releases" target="_blank" rel="noopener noreferrer">
+          {% if current_lang == 'en' %}Download{% else %}下载{% endif %}
+        </a>
         <label class="language-switch">
           <span class="sr-only">{% if current_lang == 'en' %}Language{% else %}语言{% endif %}</span>
           <select aria-label="Language" onchange="if(this.value) window.location.href=this.value">
