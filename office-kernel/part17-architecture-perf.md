@@ -202,7 +202,7 @@ goals:
 
 - `cmd/cli.go` 的 `Open` 注释：已接入引擎的格式直接进编辑器，**其余回落 HTML 预览**（等价 `--cmd=open`）；
 - `render/device_htmlcanvas.go:71` 注释叫它 **"This is the unified HTML export backend for all formats (docx/pdf/pptx/…)"**；
-- 它自己的选择模型（model-B：canvas 画 + 几何命中，不做 DOM 文本）在 PDF 这类"无正文模型"格式上**至今是唯一的复制通道**。
+- 该选择模型（model-B：通过 canvas 绘制并以几何方式命中，不使用 DOM 文本）仍承担 PDF 等缺少结构化正文模型格式的复制功能，是当前实现中的一条专用路径。
 
 因此，架构演进并非简单替换，而是逐步形成分层兼容结构：不同阶段的实现可能继续承担特定格式的只读处理职责。删除旧代码前，必须确认其是否仍是某类格式的唯一处理路径。
 
@@ -249,7 +249,7 @@ goals:
 2. **大文件**：500 页 docx、30 MB 的 pptx 要能开；
 3. **可改可存**：不只是看，要能编辑并写回原格式。
 
-第一代选择了"把内核编译成 WASM 塞进浏览器"。这个选择在当时是**唯一**能满足第 1 条的：
+第一代采用将内核编译为 WASM 并运行于浏览器的方案，以满足当时对免安装和本地处理的要求：
 不用装、不用起服务、文件根本不离开本机。
 
 但该方案无法满足第二项要求。
@@ -283,7 +283,7 @@ Go WASM（wasm/editor + docx/）
 | 协议 | 全称语义 | 传什么 | 为什么必须二进制 |
 |---|---|---|---|
 | **LDC1** | Layer-Doc-CElement v1 | CE 模型（SoA 数组）流式分块 | 20 万个元素走 JSON 会先炸 CPU 再炸内存 |
-| **LDL2** | Layer-Display v2 | 绘制指令（`display.Op`）+ 页盒 | 每帧都要整批回放，JSON 解析在 60 fps 下不可能 |
+| **LDL2** | Layer-Display v2 | 绘制指令（`display.Op`）+ 页盒 | 高频回放场景下，批量 JSON 解析会增加主线程处理开销 |
 
 `display/silent_wire.go:132` 的 `const SilentWireVersion = silentWireVersion` 是这两条协议的
 **版本闸**——它随 `/api/editor/info` 下发（`editorDocInfo.WireVersion`），
@@ -910,9 +910,9 @@ DisableFormula(true) → 写 2000 行 → SetDisableFormula(false) → 逐格求
 若重复使用同一文档对象，从第二轮开始便可能大量命中缓存，使测量结果失去可比性。
 配套的护栏是 `fingerprint` 跨轮校验：`ok` 数与 `alloc` 不一致就直接报错。
 
-**③ 只信 alloc / mallocs**
+**③ 将内存分配量作为主要稳定指标**
 
-> **只有 alloc / mallocs 是硬指标** —— 这两个逐位稳定
+> 在该组实验环境中，`alloc` / `mallocs` 的重复测量结果较为稳定，
 > （例如 `lookup` 三次实测 1740.10 / 1740.11 / 1740.12 MB）。
 
 把三个数字摆在一起就很清楚：
