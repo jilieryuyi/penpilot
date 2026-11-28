@@ -8,12 +8,14 @@ permalink: /catalog.html
 # 章节表
 
 {%- assign books = site.pages | where_exp: "p", "p.book == true" | sort: "order" %}
-{%- assign vols = books | group_by: "vol" %}
+{%- assign chapters = books | where_exp: "p", "p.vol contains '卷'" %}
+{%- assign appendix = books | where_exp: "p", "p.vol contains '附录'" %}
+{%- assign vols = chapters | group_by: "vol" %}
 
-全书共 {{ books.size }} 篇，按六卷排列。每章开篇给出「本章目标」「前置」「相关」三项元数据——前者说明读完能做什么，后两者是同一条机制在别处的出现位置，用于按依赖跳读而非按页码顺序读。
+全书共 {{ chapters.size }} 章，分 {{ vols.size }} 卷；另附前言速读与附录 {{ appendix.size }} 篇。每章开篇给出「本章目标」「前置」「相关」三项元数据——前者说明读完能做什么，后两者是同一条机制在别处的出现位置，用于按依赖跳读而非按页码顺序读。
 
 {%- for v in vols %}
-## {{ v.name }}{% if v.name contains "卷" %} · {{ v.items.size }} 篇{% endif %}
+## {{ v.name }} · {{ v.items.size }} {% if v.name contains "卷" %}章{% else %}篇{% endif %}
 
 <table class="vol-map">
   <thead>

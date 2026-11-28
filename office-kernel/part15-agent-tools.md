@@ -1,8 +1,8 @@
 ---
 title: "第十六章 Agent 原子工具设计学"
 sub: "16"
-vol: "第六卷 · AI 原生文档内核"
-vol_short: "第六卷 · AI 内核"
+vol: "第五卷 · AI 原生文档内核"
+vol_short: "第五卷 · AI 内核"
 order: 15
 book: true
 date: "2026-11-27"

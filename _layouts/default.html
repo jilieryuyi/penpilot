@@ -20,6 +20,8 @@
 </head>
 <body>
   {%- assign books = site.pages | where_exp: "p", "p.book == true" -%}
+  {%- assign chapters = books | where_exp: "p", "p.vol contains '卷'" -%}
+  {%- assign vols = chapters | group_by: "vol" -%}
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="{{ '/' | relative_url }}">
@@ -48,7 +50,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>{{ site.title }} · 共 {{ books.size }} 篇 · 内容仅供查阅与学习</p>
+      <p>{{ site.title }} · {{ chapters.size }} 章 {{ vols.size }} 卷 · 内容仅供查阅与学习</p>
       <p class="muted">{{ site.author }} · 由 GitHub Pages + Jekyll 生成</p>
     </div>
   </footer>

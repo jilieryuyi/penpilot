@@ -1,8 +1,8 @@
 ---
 title: "第十七章 事务、Diff 与人机回环"
 sub: "17"
-vol: "第六卷 · AI 原生文档内核"
-vol_short: "第六卷 · AI 内核"
+vol: "第五卷 · AI 原生文档内核"
+vol_short: "第五卷 · AI 内核"
 order: 16
 book: true
 date: "2026-11-27"

@@ -1,8 +1,8 @@
 ---
 title: "第十二章 渲染后端"
 sub: "12"
-vol: "第四卷 · 排版与渲染引擎"
-vol_short: "第四卷 · 排版渲染"
+vol: "第三卷 · 统一模型与排版渲染"
+vol_short: "第三卷 · 模型与排版"
 order: 11
 book: true
 date: "2026-11-27"

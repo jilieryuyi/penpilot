@@ -1,8 +1,8 @@
 ---
 title: "第十五章 确定性内核 × 概率性模型"
 sub: "15"
-vol: "第六卷 · AI 原生文档内核"
-vol_short: "第六卷 · AI 内核"
+vol: "第五卷 · AI 原生文档内核"
+vol_short: "第五卷 · AI 内核"
 order: 14
 book: true
 date: "2026-11-27"
