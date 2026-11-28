@@ -165,7 +165,7 @@ Automatic HTML table layout calculates column widths from cell content, column c
 > **Prerequisite:** [9.2 HTML Document Structure and Parsing](#ch-9-2)
 > **Related:** [13.3 Front-End Editor Kernel]({{ '/en/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}) · [8.5 WMF Metafile Records]({{ '/en/office-kernel/part07-comic-metafile.html#ch-8-5' | relative_url }})
 
-![Figure 9-3]({{ '/office-kernel/assets/fig-09-1-md-two-pass.svg' | relative_url }})
+![Figure 9-3]({{ '/en/office-kernel/assets/fig-09-1-md-two-pass.svg' | relative_url }})
 
 *Figure 9-3. Two-stage Markdown parsing and a possible non-progress loop when a global regular expression with mutable `lastIndex` state is reused during recursive calls.*
 
