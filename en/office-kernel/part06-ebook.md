@@ -23,14 +23,14 @@ goals:
 
 # Chapter 7 — E-book and Help-Document Formats
 
-E-books are a typical application of reflowable layout. Unlike fixed-layout documents, reflowable e-books consist primarily of structured content, style rules and resource references. Their page count and page boundaries change with the display area, fonts and layout parameters. Page boundaries are calculated by the layout engine for the current display conditions; they are not fixed in advance in the file. See [11.8]({{ '/office-kernel/part10-layout.html#ch-11-8' | relative_url }}).
+E-books are a typical application of reflowable layout. Unlike fixed-layout documents, reflowable e-books consist primarily of structured content, style rules and resource references. Their page count and page boundaries change with the display area, fonts and layout parameters. Page boundaries are calculated by the layout engine for the current display conditions; they are not fixed in advance in the file. See [11.8]({{ '/en/office-kernel/part10-layout.html#ch-11-8' | relative_url }}).
 
 ---
 
 ## 7.1 EPUB File Structure and Content Organization {#ch-7-1}
 
-> **Prerequisite:** [3.1 ZIP and OPC]({{ '/en/office-kernel/part02-foundation.html#ch-3-1' | relative_url }}) · [9.2 HTML Document Structure and Parsing]({{ '/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }})
-> **Related:** [9.3 Markdown Syntax and Parsing]({{ '/office-kernel/part08-lightweight-text.html#ch-9-3' | relative_url }}) · [13.3 Editor Kernel]({{ '/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }})
+> **Prerequisite:** [3.1 ZIP and OPC]({{ '/en/office-kernel/part02-foundation.html#ch-3-1' | relative_url }}) · [9.2 HTML Document Structure and Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }})
+> **Related:** [9.3 Markdown Syntax and Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-3' | relative_url }}) · [13.3 Editor Kernel]({{ '/en/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }})
 
 ### Engineering Problem
 
@@ -71,7 +71,7 @@ The mere presence of a navigation file does not establish that it is the active 
 
 ### Rendering Pipeline
 
-EPUB body content is generally organized as XHTML or constrained HTML. The rendering pipeline parses the document structure and styles, then converts them into an internal flow-document model. This model allows pagination, page numbering, headers and footers to follow a common layout pipeline; see [11.8]({{ '/office-kernel/part10-layout.html#ch-11-8' | relative_url }}).
+EPUB body content is generally organized as XHTML or constrained HTML. The rendering pipeline parses the document structure and styles, then converts them into an internal flow-document model. This model allows pagination, page numbering, headers and footers to follow a common layout pipeline; see [11.8]({{ '/en/office-kernel/part10-layout.html#ch-11-8' | relative_url }}).
 
 ### Implementation Risks and Verification
 
@@ -88,7 +88,7 @@ EPUB body content is generally organized as XHTML or constrained HTML. The rende
 ## 7.2 Parsing OpenDocument Text (ODT) {#ch-7-2}
 
 > **Prerequisite:** [3.1 ZIP and OPC]({{ '/en/office-kernel/part02-foundation.html#ch-3-1' | relative_url }})
-> **Related:** [4.2 DOCX Body Structure]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }}) · [10.3 Bidirectional Conversion]({{ '/office-kernel/part09-model.html#ch-10-3' | relative_url }})
+> **Related:** [4.2 DOCX Body Structure]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }}) · [10.3 Bidirectional Conversion]({{ '/en/office-kernel/part09-model.html#ch-10-3' | relative_url }})
 
 ### Engineering Problem
 
@@ -271,7 +271,7 @@ Together with `textLength` validation, this approach reduces the chance that pad
 
 ## 7.5 KF8 / AZW3 Structure and Content Parsing {#ch-7-5}
 
-> **Prerequisite:** [7.4](#ch-7-4) · [9.2 HTML Document Structure and Parsing]({{ '/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }})
+> **Prerequisite:** [7.4](#ch-7-4) · [9.2 HTML Document Structure and Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }})
 > **Related:** [2.4 Detection Order]({{ '/en/office-kernel/ch01-format-map.html#ch-2-4' | relative_url }}) · [7.6 LIT/CHM](#ch-7-6)
 
 ![Figure 7-5]({{ '/office-kernel/assets/fig-07-1-kf8-combo.svg' | relative_url }})
@@ -305,7 +305,7 @@ The Frag/Skeleton mechanism splits the body into skeleton content and fragments,
 
 ### Relationship to EPUB
 
-KF8 body content uses HTML/XHTML-based structures and supports a corresponding CSS subset and some proprietary markers. The parser should preserve the original semantics while handling proprietary elements, then map the content into the internal flow-document model. The HTML parsing foundations are discussed in [9.2]({{ '/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }}).
+KF8 body content uses HTML/XHTML-based structures and supports a corresponding CSS subset and some proprietary markers. The parser should preserve the original semantics while handling proprietary elements, then map the content into the internal flow-document model. The HTML parsing foundations are discussed in [9.2]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }}).
 
 ### Implementation Risks and Verification
 
@@ -321,7 +321,7 @@ KF8 body content uses HTML/XHTML-based structures and supports a corresponding C
 ## 7.6 Parsing LIT and CHM Formats {#ch-7-6}
 
 > **Prerequisite:** [3.5 LZX]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }})
-> **Related:** [9.2 HTML Document Structure and Parsing]({{ '/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }}) · [8.4 WMF/EMF]({{ '/office-kernel/part07-comic-metafile.html#ch-8-4' | relative_url }})
+> **Related:** [9.2 HTML Document Structure and Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }}) · [8.4 WMF/EMF]({{ '/en/office-kernel/part07-comic-metafile.html#ch-8-4' | relative_url }})
 
 ### Engineering Problem
 
@@ -379,4 +379,4 @@ A `.chw` file is commonly used as a merged index file associated with CHM help f
 4. KF8 detection requires checking the version field, boundary record and information such as EXTH 121, then validating the corresponding data structures.
 5. LIT and CHM both involve containers, indexes and HTML content, but their container structures and compression mechanisms differ. Their extraction pipelines must be implemented separately.
 
-The next chapter turns from text to comic-book documents and graphics metafiles: [Chapter 8]({{ '/office-kernel/part07-comic-metafile.html' | relative_url }}).
+The next chapter turns from text to comic-book documents and graphics metafiles: [Chapter 8]({{ '/en/office-kernel/part07-comic-metafile.html' | relative_url }}).
