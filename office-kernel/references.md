@@ -2,7 +2,7 @@
 title: "附录 H 参考文献与规范清单"
 sub: "附H"
 vol: "附录"
-vol_short: "附录 A–H"
+vol_short: "附录"
 order: 20
 book: true
 date: "2026-11-28"

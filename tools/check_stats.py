@@ -330,8 +330,8 @@ def main() -> int:
     for frag in (
         f"{now.get('chapters')} 章",
         f"{now.get('volumes')} 卷",
-        f"心智模型 {now.get('mental_models')}",
-        f"事故解剖 {now.get('postmortems')}",
+        f"基本概念 {now.get('mental_models')}",
+        f"开发案例 {now.get('postmortems')}",
         want_appx,
     ):
         if want_appx and frag not in stats_txt:
@@ -385,7 +385,7 @@ def main() -> int:
         print(f"真源：{DATA.relative_to(ROOT)}")
         print(
             f"  现状：{now.get('chapters')} 章 / {now.get('volumes')} 卷 / "
-            f"心智模型 {now.get('mental_models')} / 事故 {now.get('postmortems')} / "
+            f"基本概念 {now.get('mental_models')} / 开发案例 {now.get('postmortems')} / "
             f"{labels.get('appendix')}（{now.get('appendix_pages')} 页 {now.get('appendix_sections')} 节）"
         )
         print(f"  页面：book:true {len(book_pages)} / .md 共 {md_files}")

@@ -1,6 +1,6 @@
 # penpilot
 
-《手搓 Office 内核》——从字节到像素，用 Go 实现一个能打开、能排版、能编辑、能回写的文档引擎。
+《文档引擎：从文件解析到排版渲染与智能编辑》——用 Go 实现一个能解析、能排版、能编辑、能回写的文档引擎。在线阅读版位于 `books/`。
 
 在线阅读：<https://jilieryuyi.github.io/penpilot/>
 
@@ -16,7 +16,7 @@ assets/css/style.css   全站样式
 assets/js/reader.js    左侧点击就地换页、小节锚点、目录搜索
 resources/wechat.png   二维码图片
 index.md               首页（按上/中/下卷分组的章节卡片）
-catalog.md             章节表（Liquid 自动生成）
+catalog.md             目录（Liquid 自动生成）
 about.md / 404.md      关于页与 404 页
 office-kernel/         正文：README（怎么读）· OUTLINE（总大纲）· part00–part13 · appendix
 ```
@@ -34,7 +34,7 @@ jekyll serve --baseurl ""
 
 ## 说明
 
-正文只有 Markdown，页面上的卡片、导航、章节表都由 front matter 汇总生成；加一篇只需补 front matter 和首行二维码。
+正文只有 Markdown，页面上的卡片、导航、目录都由 front matter 汇总生成；加一篇只需补 front matter 和首行二维码。
 
 ## 联系作者
 

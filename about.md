@@ -10,7 +10,7 @@ permalink: /about.html
 
 # 关于本站
 
-《手搓 Office 内核》的在线阅读版，用 **GitHub Pages + Jekyll** 生成，没有后端，全部内容都是仓库里的 Markdown。
+《文档引擎：从文件解析到排版渲染与智能编辑》的在线阅读版，用 **GitHub Pages + Jekyll** 生成，没有后端，内容全部来自仓库中的 Markdown。
 
 ## 内容结构
 

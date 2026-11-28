@@ -3,22 +3,16 @@ layout: default
 ---
 {%- comment -%}
   统计数字一律读 _data/book.yml（唯一真源），页面里不现算、不写死。
-  需要改数字时只改 _data/book.yml，然后 python tools/check_stats.py 校验一致性。
 {%- endcomment -%}
 {%- assign book = site.data.book.now -%}
 
 <section class="hero cover">
   <div class="hero-main">
-    <p class="series">{{ site.series }}</p>
     <h1>{{ site.title }}</h1>
     <p class="subtitle">{{ site.subtitle }}</p>
     <p class="tagline">{{ site.tagline }}</p>
-    <div class="stats">
-      <span><strong>{{ book.chapters }}</strong> 章正文 · <strong>{{ book.volumes }}</strong> 卷</span>
-      <span>心智模型 {{ book.mental_models }} · 事故案例 {{ book.postmortems }}</span>
-      <span>{{ book.labels.appendix }} · 持续更新中</span>
-    </div>
-    <p class="muted pages-note">共 {{ book.pages }} 篇可读页面：{{ book.labels.pages_breakdown }}</p>
+    <p class="muted">{{ book.labels.stats }}</p>
+    <p class="muted pages-note">{{ book.pages }} 篇可读内容：{{ book.labels.pages_breakdown }}</p>
   </div>
   <figure class="cover-art">
     <a href="{{ '/assets/img/cover.png' | relative_url }}" target="_blank" rel="noopener">
@@ -31,51 +25,25 @@ layout: default
 </section>
 
 <div class="prose overview">
-  <h2>这本书讲什么</h2>
-  <p>文档处理是现代软件里看似普通、实际极其复杂的一项基础能力。打开一个 Word 文件，要识别容器、解析内部 XML、还原样式与段落结构；把它准确画到屏幕上，还要处理字体度量、字符断行、段落布局、表格排版、分页与图形渲染；要再支持编辑保存，则必须解决结构寻址、格式保真、局部修改、事务回滚与文件重写。</p>
-  <p>本书从文件最底层的字节结构出发，围绕五个问题展开：<strong>如何读懂文档</strong>（ZIP、OLE2、OOXML、PDF、电子书与其他常见格式）、<strong>如何统一文档</strong>（统一文档模型与格式间的语义映射）、<strong>如何准确呈现</strong>（字体、断行、布局、分页）、<strong>如何真正编辑</strong>（结构化编辑、回写、Diff 与保真验证）、<strong>如何让 AI 安全地操作文档</strong>（确定性内核与概率性模型的协作）。</p>
-  <p>本书不满足于介绍格式“是什么”，而是回答“怎么从零建起一套能理解、能呈现、能编辑、能保存、能验证的系统”。每条结论背后都有代码、测试，或一次真实的“打不开”事故。</p>
+  <h2>内容简介</h2>
+  <p>文档文件并不是简单的文本和图片集合。Word、Excel、PowerPoint 和 PDF 使用不同的文件结构、对象模型和排版规则。要正确读取一个文件，需要理解它的容器、编码、内部对象及其相互关系；要在屏幕上准确显示，还需要处理字体、文本整形、断行、分页和图形绘制；如果允许用户修改内容并保存，则还要考虑格式保留、对象关系、结构重写和修改验证。</p>
+  <p>本书介绍这些工作的实现方法。内容从 ZIP、OLE2、XML 等基础结构开始，逐步讨论 OOXML、PDF、电子书等格式的解析，再介绍统一文档模型、排版、渲染、编辑和文件回写。后半部分讨论文档内核与 AI 工具的协作，以及大文档处理、增量计算和性能优化。</p>
+  <p>书中以 Go 语言作为主要实现语言。重要的技术结论尽量对应到规范、源码、测试或实际问题，并说明实现过程中的限制和取舍。</p>
 
-  <h2>技术路线图</h2>
-  <p class="muted">六卷不是并列的六个专题，而是一条逐层加深的工程链路：先建立字节与格式认知，再逐个格式打通解析，随后收敛到统一模型并向上生长出排版与渲染，接着闭合编辑回写与保真验证，最后交付给 AI 协作，并以一场架构与性能复盘收束全书。</p>
-  <div class="roadmap">
-    {%- comment -%} 六卷路线图从 _data/book.yml 派生：卷名与关键词都不在这里手抄 {%- endcomment -%}
+  <h2>阅读说明</h2>
+  <p>本书按技术内容分为{{ book.labels.volumes_cn }}，共 {{ book.chapters }} 章。各卷之间有先后关系，但不要求所有读者都按顺序阅读。</p>
+  <ul class="vol-list">
+    {%- comment -%} 卷名与章数来自 _data/book.yml，正文不再抄写数字 {%- endcomment -%}
     {%- for v in site.data.book.volumes %}
-    <div class="rm-step"><span class="rm-no">第{{ v.cn }}卷</span><strong>{{ v.name }}</strong><em>{{ v.keys }}</em></div>
+    <li><strong>第{{ v.cn }}卷 · {{ v.name }}</strong>（{{ v.chapters }} 章）{{ v.keys }}</li>
     {%- endfor %}
-  </div>
-
-  <h2>三条阅读路线</h2>
-  <p>不同背景的读者不必从头读到尾，按目标选一条即可。</p>
-  <ul class="routes">
-    <li><strong>初学者路线（先建立认知）</strong>：第一章 导读 → 第二章 格式全景（2.5 格式身份证表）→ 第三章 通用地基 → 选一族格式读到“能拆开”。目标是看见一个文件就知道它由什么构成、难点在哪。</li>
-    <li><strong>开发者路线（要动手实现）</strong>：第二卷任选目标格式 → 第十章 统一模型 → 第十一章 排版 → 第十二章 渲染 → 第十三章 编辑与回写。目标是跑通“读入 → 建模 → 修改 → 校验 → 写回 → 再打开”。</li>
-    <li><strong>架构师路线（要设计系统）</strong>：第十章（真源与派生物的分层）→ 第十一章（排版流水线与代价）→ 第十二章（渲染后端差异）→ 第十三章（编辑与回写边界）→ 第十四章（质量体系）→ 第五卷（AI 协作的契约与安全）→ 第六卷（运行形态与性能战役）。目标是判断“这套架构能做什么、不能做什么、代价是什么”。</li>
   </ul>
+  <p>如果主要关注某一种文件格式，可以从第二卷相应章节开始；如果准备实现排版或渲染模块，可以重点阅读第四卷；如果需要研究文档编辑和保存，则应结合第五卷阅读。第六卷假设读者已经了解前面的模型与回写流程。</p>
+  <p>具备基本编程能力即可阅读；熟悉 Go 更容易跟上代码，但原理部分不依赖具体语言。读者不需要预先熟悉 Office 文件的内部结构。</p>
+  <p class="muted">完整目录见左侧树或 <a href="{{ '/catalog.html' | relative_url }}">目录</a>；术语约定与链接总表见 <a href="{{ '/office-kernel/README.html' | relative_url }}">阅读说明</a>；目标目录与当前进度的对照见 <a href="{{ '/office-kernel/OUTLINE.html' | relative_url }}">全书大纲</a>。</p>
 
-  <h2>读者基础要求</h2>
-  <ul>
-    <li>具备基本编程能力；<strong>熟悉 Go 更容易跟上代码</strong>，但原理章节不依赖语言。</li>
-    <li>具备 XML、数据结构与算法的基本知识；了解 ZIP 与二进制读写会有帮助。</li>
-    <li><strong>不要求</strong>预先熟悉 Office 文件的内部结构，也不要求用过本书的参考实现。</li>
-  </ul>
-
-  <h2>{{ book.labels.volumes_cn }}导读</h2>
-  <table class="vol-table">
-    <thead><tr><th>卷</th><th>解决的问题</th><th>篇幅</th></tr></thead>
-    <tbody>
-      {%- comment -%} 卷名、篇幅、一句话全部来自 _data/book.yml，正文不再抄一遍数字 {%- endcomment -%}
-      {%- for v in site.data.book.volumes %}
-      <tr><td><strong>第{{ v.cn }}卷 · {{ v.name }}</strong></td><td>{{ v.promise }}</td><td>{{ v.chapters }} 章</td></tr>
-      {%- endfor %}
-      <tr><td><strong>{{ book.labels.appendix }}</strong></td><td>速查与实验：术语、单位、嗅探树、踩坑、包结构、症状、实验台、文献出处</td><td>{{ book.appendix_pages }} 篇 · {{ book.appendix_sections }} 节</td></tr>
-    </tbody>
-  </table>
-
-  <p class="muted">完整目录见左侧树或 <a href="{{ '/catalog.html' | relative_url }}">章节表</a>；阅读方法与术语约定见 <a href="{{ '/office-kernel/README.html' | relative_url }}">怎么读这本书</a>；出版版目标目录与当前进度对照见 <a href="{{ '/office-kernel/OUTLINE.html' | relative_url }}">全书大纲</a>。</p>
-
-  <h2 id="resources">作者与资源</h2>
-  <p>本书署名<strong>黄药师</strong>。参考实现与实验文件随书仓库发布，网页内容持续更新；正式出版版本（PDF / EPUB）另行制作。</p>
+  <h2 id="resources">作者与代码</h2>
+  <p>本书署名<strong>黄药师</strong>。代码、测试和实验资料随参考实现仓库维护。网站内容会继续修订，正式出版版本将另行整理。</p>
 </div>
 
 <div class="about-author">

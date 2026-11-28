@@ -1,7 +1,7 @@
 ---
-title: "第十八章 架构演进与性能硬仗"
+title: "第十八章 架构演进与性能"
 sub: "18"
-vol: "第六卷 · 架构演进与性能硬仗"
+vol: "第六卷 · 架构演进与性能"
 vol_short: "第六卷 · 架构与性能"
 order: 17
 book: true
@@ -22,16 +22,16 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第十八章 架构演进与性能硬仗
+# 第十八章 架构演进与性能
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第十七章 事务、Diff 与人机回环](part16-sandbox-diff.html)　|　**下一章**：[附录](appendix.html)
 
 ---
 
-前面的章节讲「**这套东西长什么样**」，本章讲「**它是怎么变成现在这样的**」——也就是一次**架构考古（architecture archaeology）**：从留存的入口、注释与性能报告，复原每一次结构决策的触发条件。
+前面的章节说明这套实现的结构，本章说明它是如何演变成现在的结构：从留存的入口、注释与性能报告，复原每一次结构调整的触发条件。
 
-这两件事的差别很大。一份设计文档能告诉你"内核分三层"，
+两者的差别很明显。一份设计文档能说明内核分三层，
 但不会告诉你三层最初是挤在一起的、后来被一次 4 GiB 的 OOM 撞开的。
 同样，任何教科书都会说"要增量重排"，
 但不会说"增量重排的失效默认值恰好是一个合法值，于是它静默失效了三个月"。
@@ -43,11 +43,11 @@ goals:
 | [`LARGE_DOCX_STREAM_ARCHITECTURE.md`](../../LARGE_DOCX_STREAM_ARCHITECTURE.md) | **WASM 时代**的完整架构（主线程 / WASM Worker / Go WASM 三层）与内存约束 |
 | [`editor/README.md`](../../editor/README.md) | **服务端时代**的架构宣告："前端已无 WASM 运行时" |
 | `docx_perf_report.md` · `office_perf_report.md` · `xlsx_formula_perf_report.md` · `pdf_perf_report.md` | 四场可复现的性能战役，含 pprof 证据与 A/B 表 |
-| `ast/dirty.go` · `edit/dirty.go` | 增量重算的**真实**失效表，注释里记着踩坑现场 |
-| [`capability/format.go`](../../capability/format.go) | **十二段能力的化石层**：四种世界、四档能力、三种打开通路压在同一张表里 |
+| `ast/dirty.go` · `edit/dirty.go` | 增量重算的**真实**失效表，注释里记着故障现场 |
+| [`capability/format.go`](../../capability/format.go) | **十二段能力的化石层**：四种版式、四档能力、三种打开通路压在同一张表里 |
 | `cmd/debug.go` · `cmd/open.go` · `examples/wasm/` | 每一代运行形态的入口，大多还在服役（[18.0](#ch-18-0) 逐个看） |
 
-> 🧠 **一分钟心智模型**：一栋楼的三次改建。
+>  **基本概念**：一栋楼的三次改建。
 > 第一次把地下室做成仓库（WASM 塞进浏览器），第二次把仓库搬到隔壁厂房（服务端），
 > 第三次才开始给每个房间装独立电闸（增量失效）。
 > 每次改建都不是"因为新技术更好"，而是"**旧的撑不住了，而且撑不住的位置很具体**"。
@@ -55,7 +55,7 @@ goals:
 
 ---
 
-## 18.0 演进谱系：能力顺序决定了架构顺序 {#ch-18-0}
+## 18.0 架构演进的顺序与能力顺序 {#ch-18-0}
 
 > **相关**：[18.1 三代运行形态](#ch-18-1) · [18.2 大文档 cliff](#ch-18-2) · [模型 2：四种房子](mental-models.html#mm-2)
 
@@ -69,7 +69,7 @@ goals:
 这一章开头说过：这份内核不是设计出来的，是被推着走出来的。
 把十五段摊开看，会发现它们其实是**两条互相独立的轴**：
 
-- **能力轴**（能读什么 → 能不能改）：docx → pdf → xlsx → xls 家族 → 写 → 编辑 → AI；
+- **能力轴**（能读什么 → 能不能改）：docx → pdf → xlsx → xls 格式 → 写 → 编辑 → AI；
 - **运行形态轴**（谁在算）：服务端静态渲染 → 纯前端 JS → WASM → 服务端 Go + 指令回放 → **借给别人的壳**。
 
 最后那个形态值得单独标出来：前十二段里，用户要么用我们的 UI（桌面壳 / `--editor`），
@@ -84,17 +84,17 @@ goals:
 
 | # | 阶段 | 那一刻的诉求 | 结束它的判据 | 现役遗迹（可查） |
 |---|---|---|---|---|
-| 1 | 只读 docx | 把 Word 文档读出来、画出页面 | 用户拿 PDF 来问"为什么打不开" | `capability/format.go` docx 行自称"流式世界的参考引擎（CE 可编辑模型 + OOXML 写回）" |
+| 1 | 只读 docx | 把 Word 文档读出来、画出页面 | 用户拿 PDF 来问"为什么打不开" | `capability/format.go` docx 行自称"流式版式的参考引擎（CE 可编辑模型 + OOXML 写回）" |
 | 2 | + PDF | 固定页也要能看 | PDF 没有正文模型 ⇒ 一个"页"里没有段落可选中 | `capability/format.go` 的 `WorldFixed` + `TierInkAnnotation` 两值 |
 | 3 | + XLSX | 网格也是文档 | 网格的"页"由工作表与滚动决定，不是排版分页 | `render/html_export.go:29` `SinglePage bool // disables virtual scrolling (used by xlsx: tabbed sheet view)` |
-| 4 | + 老格式（doc/xls/ppt） | 存量文件太多，不能只支持新格式 | 每种老格式单写一套引擎 = 工作量按格式数爆炸 | `capability/format.go` xls 行原话："打开时先转 OOXML 工作簿，再走 xlsx 的网格引擎" |
+| 4 | + 老格式（doc/xls/ppt） | 存量文件太多，不能只支持新格式 | 每种老格式单写一套引擎 = 工作量随格式数量成倍增长 | `capability/format.go` xls 行原话："打开时先转 OOXML 工作簿，再走 xlsx 的网格引擎" |
 | 5 | + 写能力 | 只读不够，要能存 | 读是单向、写是双向 ⇒ 立刻撞上"原格式写不回去"（`.doc` / `.ppt` / `.mobi` / `.chm` 只能另存 `.docx`） | `capability/format.go` 里那些 `Note` 的句式："写回产出 .docx（仓库没有 XXX 序列化器）" |
 | 6 | `--debug` 对拍 WPS | "看起来对"不够，要能量出差异 | 没人说得清"这一页差在哪" ⇒ 修渲染全靠肉眼 | `cmd/debug.go:28` 注释；`wpsCompareSupported`；`wpsXLSXExportRev = "xlsx-snap-v8"` |
 | 7 | `--cmd=open` 服务端渲染 HTML（view） | 要给别人看，对方不装客户端 | 静态 HTML 只能看不能改；大文档全量转 HTML 慢 | `cmd/open.go:19` + `render/html_*.go` 共 15 个文件 |
 | 8 | 纯前端 JS 解析 | 不想装服务端，全部在浏览器里做 | **性能不行 + 前后端渲染不一致** | 已全部删除；只剩"缺席"可查（`ui/package.json` 无任何解析库） |
 | 9 | WASM | 把 Go 内核**原样**搬进浏览器，避免两份实现 | **性能还是不行**（4 GiB 墙 / SAB 需 COI / 无 sysfont），且同协议仍是两份实现 | `examples/wasm/main.go`（`syscall/js`）；`LARGE_DOCX_STREAM_ARCHITECTURE.md` |
 | 10 | `--editor`：服务端 Go 排版 + LDL2 回放 | 把"算"搬回服务端，但交互必须留在浏览器 | ——（这一代还在服役） | `editor/README.md:5-7` |
-| 11 | 补齐编辑能力 | 从"能看"到"能改" | 四种世界不能用同一档能力，一套工具条服务不了四种文档 | `capability/capability.go:23` 的 `Tier` 四档 |
+| 11 | 补齐编辑能力 | 从"能看"到"能改" | 四种版式不能用同一档能力，一套工具条服务不了四种文档 | `capability/capability.go:23` 的 `Tier` 四档 |
 | 12 | AI 编辑（模型在文档里） | 让模型直接改文档 | 模型不能直接改文件 ⇒ 必须夹一层工具与回执 | `cmd/editor_ai_tool_*.go`（**143 个文件**，工具表 138 条）；`editor/js/ai-drawer.js` |
 | 13 | + DeepSeek Harness 插件（dsh） | 用户的工作台不是我们的壳，但他要**在我们的内核上**改文档 | 宿主是被热重载的 TS 插件，后端不是 ⇒ 进程生命周期没人管 | `cmd/dsh_bridge*.go`（4 个）+ `--dsh-bridge` 旗标；`dsh/plugin/` |
 | 14 | + VS Code 插件 | IDE 里的 `.docx` 双击能看、Copilot 能改 | `.docx` 走 `customEditors` ⇒ **不是 `TextDocument`**，模型在任何机器上都看不见内容 | `vscode/src/`（15 个文件）+ `contributes.customEditors` + `languageModelTools` |
@@ -176,7 +176,7 @@ goals:
 
 | 字段 | 对应第几段 | 说明 |
 |---|---|---|
-| `World` 四值（`flow`/`grid`/`canvas`/`fixed`） | 1~4 | 四种世界就是四种格式族的入侵顺序 |
+| `World` 四值（`flow`/`grid`/`canvas`/`fixed`） | 1~4 | 四种版式就是四类格式的引入顺序 |
 | `Engine` 三值 + `StaticPreview` | 5~7 | 三种"能打开"通路：真引擎 / HTML 预览 / 都不行 |
 | `Tier` 四档 | 11 | "能力不是一套"这件事被写成了类型 |
 | `Note` 字段 | 全部 | 几乎每条都在写"当初为什么这么选" |
@@ -237,7 +237,7 @@ goals:
 | 层 | 文件数 | 它现在是干什么的 |
 |---|---:|---|
 | `cmd/*.go` | **501** | 全部入口 + 引擎注册 + HTTP 层 + AI 工具 |
-| `editor/js/*.js` | **66** | 只做回放与交互（`canvas-replay.js` 一族） |
+| `editor/js/*.js` | **66** | 只做回放与交互（`canvas-replay.js` 一组） |
 | `ui/src/**` | **38** | 外壳：面板、最近文件、AI 抽屉、Markdown 渲染 |
 
 十五段演进之后，**前端只剩 38 个文件，而且没有一个在做格式解析**。
@@ -255,7 +255,7 @@ goals:
 
 ## 18.1 三代运行形态：WASM → 服务端 {#ch-18-1}
 
-> **前置**：[2.2 四种世界](ch01-format-map.html#ch-2-2) · [12.1 Display list](part11-render.html#ch-12-1)
+> **前置**：[2.2 四种版式](ch01-format-map.html#ch-2-2) · [12.1 Display list](part11-render.html#ch-12-1)
 > **相关**：[14.6 多端宿主隔离](part13-methodology.html#ch-14-6) · [13.3 浏览器端编辑器内核](part12-edit-product.html#ch-13-3)
 
 ### 问题
@@ -379,7 +379,7 @@ Go 侧导出 HTML 时又内嵌了一份。
 `openspec/changes/add-editor-pdf-support/tasks.md` 把这件事记成了一条施工纪律：
 
 > 实测同源实现共四份：任务点名的两份之外，`editor/js/canvas-replay.js`（`--editor` 模式的物化回放）
-> 也在同一实现族内，故一并同步……第四份 `render/html_viewer_assets.go::htmlViewerJS`
+> 也在同一实现范围内，故一并同步……第四份 `render/html_viewer_assets.go::htmlViewerJS`
 > 是 Go raw string 内嵌且**结构不同**（对未知 op 名是「跳过」语义），按该文件既有注释单独维护。
 
 两件事值得学：
@@ -393,10 +393,10 @@ Go 侧导出 HTML 时又内嵌了一份。
 
 ---
 
-## 18.2 大文档的 cliff：从"一次解析完"到"边排边给" {#ch-18-2}
+## 18.2 大文档的分段解析与渐进布局 {#ch-18-2}
 
 > **前置**：[18.1](#ch-18-1) · [11.13 性能工程](part10-layout.html#ch-11-13)
-> **相关**：[4.2 正文流](part03-ooxml.html#ch-4-2) · [事故 1](postmortems.html#pm-1)
+> **相关**：[4.2 正文流](part03-ooxml.html#ch-4-2) · [案例 1](postmortems.html#pm-1)
 
 
 ![图 18-2](assets/fig-18-2-three-stage-pipeline.svg)
@@ -420,7 +420,7 @@ Go 侧导出 HTML 时又内嵌了一份。
 |---|---|
 | **首屏快** | Parse 后立刻 `layoutDocument` → 静默首窗 display；**不等**全书 IElement |
 | **峰值内存可控** | 整包 ZIP 留在 JS `File`/`Blob`；WASM **禁止**全书 `parseBegin`（OLE2 除外） |
-| **滚动台面真高** | 仅已排 `PageBox` 增高；**禁止密度估计幽灵页**撑滚动条 |
+| **滚动台面真高** | 仅已排 `PageBox` 增高；**禁止密度估计空白页**撑滚动条 |
 | **媒体按需** | `word/media/*` 打开时只记中央目录；点到 `a:blip` 再 `NeedParts` 喂入 |
 | **字体不挡首屏** | 打开只抽 `fontTable` 嵌入面；系统字体懒装；**全书 walk fontlist 不挡静默** |
 
@@ -453,7 +453,7 @@ Go 侧导出 HTML 时又内嵌了一份。
                               （否则第 1 页反复重绘）
 ```
 
-而"**禁止密度估计幽灵页**"是这份文档里最像血泪的一条。幽灵页指：
+而"**禁止密度估计空白页**"是这份文档里最像实测记录的一条。空白页指：
 为了让滚动条看起来像 500 页，用 `总字符数 / 平均每页字符数` 估一个高度。
 用户拖到第 300 页，发现是空白 —— 因为那页根本没排过。
 
@@ -495,7 +495,7 @@ silentLayout(0..1) → { NeedParts? }
 ## 18.3 增量重算：失效表长什么样 {#ch-18-3}
 
 > **前置**：[11.11 增量排版](part10-layout.html#ch-11-11) · [10.2 `celement.Element`](part09-model.html#ch-10-2)
-> **相关**：[13.1 编辑模型](part12-edit-product.html#ch-13-1) · [事故 9](postmortems.html#pm-9)
+> **相关**：[13.1 编辑模型](part12-edit-product.html#ch-13-1) · [案例 9](postmortems.html#pm-9)
 
 ### 问题
 
@@ -627,7 +627,7 @@ case *ReorderBlocks:
 
 **没有任何一环会报错，因为它们全都按各自的契约正确执行了。**
 这就是 Go 里"默认值恰好是个合法值"这类 bug 的共同形态 —— 与
-[事故 2 的 PDF 天书](postmortems.html#pm-2) 同源：**契约在对方代码里，症状隔两层**。
+[案例 2 的 PDF 无法正确提取的文本](postmortems.html#pm-2) 同源：**契约在对方代码里，症状隔两层**。
 
 两条防法：
 
@@ -638,7 +638,7 @@ case *ReorderBlocks:
 
 ---
 
-## 18.4 内存战役：505 MB → 261 MB 的归因 {#ch-18-4}
+## 18.4 内存占用从 505 MB 降到 261 MB 的原因 {#ch-18-4}
 
 > **前置**：[18.2](#ch-18-2) · [14.5 零拷贝与缓存预算](part13-methodology.html#ch-14-5)
 > **相关**：[14.3 基准与回归](part13-methodology.html#ch-14-3) · [4.4 块级对象](part03-ooxml.html#ch-4-4)
@@ -737,7 +737,7 @@ image.NewNRGBA    44.62 MB → 21.55 MB
 
 ---
 
-## 18.5 病态基线：pptx 的 121 倍不是优化出来的 {#ch-18-5}
+## 18.5 PPTX 性能对比中的基线问题 {#ch-18-5}
 
 > **前置**：[18.4](#ch-18-4) · [12.1 Display list](part11-render.html#ch-12-1)
 > **相关**：[4.7 绘图与图表](part03-ooxml.html#ch-4-7) · [14.3 基准](part13-methodology.html#ch-14-3)
@@ -753,7 +753,7 @@ image.NewNRGBA    44.62 MB → 21.55 MB
 
 ### 数据结构：一个"病态"的度量
 
-| 包 | 样本 | 字节数 | 基线 wall | 基线 alloc | 
+| 包 | 样本 | 字节数 | 基线 wall | 基线 alloc |
 |---|---|---:|---:|---:|
 | `pptx` | `.ppsx` | 27,324,659 | 29,979 ms | 1,331 MB |
 | `ppt` | `.ppt` | 25,340,416 | 534 ms | 1,473.8 MB |
@@ -765,7 +765,7 @@ image.NewNRGBA    44.62 MB → 21.55 MB
 正常的解析器分配量通常是输入的 3~10 倍（DOM/AST 的固有开销），
 58 倍只能意味着"有东西被放大了"。
 
-### 算法：两个放大器的解剖
+### 算法：两个放大器的分析
 
 **① ppt：`make([]byte, 荒谬长度)`**
 
@@ -798,7 +798,7 @@ pprof 证据（`build/zz_perf/pptx_prof1/`）：
 
 ⇒ 15 页 56 张图 → 1.3 GB。这不是"图片处理慢"，是**把无损中转做成了有损中转**：
 浏览器能解 JPEG，服务端却先把 JPEG 解成像素、再压成 PNG、再 base64 ——
-体积变大、质量下降、CPU 爆炸，三输。
+体积变大、质量下降、CPU 占用急剧上升，三输。
 
 ### 陷阱与验证
 
@@ -872,7 +872,7 @@ func slideEditorImageRef(ab *display.AssetBuilder, img image.Image) string {
 
 ---
 
-## 18.6 一字之差 8.8 倍：xlsx 公式引擎的对照实验 {#ch-18-6}
+## 18.6 一处公式引用错误造成的 8.8 倍差异 {#ch-18-6}
 
 > **前置**：[4.6 样式与公式](part03-ooxml.html#ch-4-6) · [18.5](#ch-18-5)
 > **相关**：[14.3 基准与回归](part13-methodology.html#ch-14-3)
@@ -907,7 +907,7 @@ rangesheet （=SUM(Data!$A$1:$A$2000)）   →    17.35 ms /   4.14 MB
 > 两档差值 = 「把本地区间也缓存起来」能拿到的**收益上限**。
 > 这条注释已写进探针源码，**避免后来人删掉它**。
 
-⇒ 这是全书最干净的一个"**把假设变成基准**"的例子：
+⇒ 这是一个把假设转成基准的干净例子：
 没有对照组，`range` 的 1.16 s 会被当成"SUM 就是这么慢"而长期存在。
 
 ### 算法：七项改动，收益各归各的档
@@ -977,7 +977,7 @@ wall         1,111.3 / 1,162.7 / 1,177.6 ms   ← 抖动 6%
 
 ---
 
-## 18.7 PDF：三种"自以为在省"的优化 {#ch-18-7}
+## 18.7 PDF 渲染中三项看似节省的优化 {#ch-18-7}
 
 > **前置**：[18.5](#ch-18-5) · [12.2 光栅与矢量后端](part11-render.html#ch-12-2)
 > **相关**：[6.4 JBIG2 / JPX](part05-pdf.html#ch-6-4) · [14.5 缓存预算](part13-methodology.html#ch-14-5)
@@ -1127,7 +1127,7 @@ image.(*NRGBA).At   388 MB 分配，约 10% CPU
 
 ### 保真门禁
 
-四场战役共用同一条底线：**字节级不变**。
+四组基准共用同一条底线：**字节级不变**。
 
 ```
 render_bytes 恒 8,527,287
@@ -1139,7 +1139,7 @@ pages        恒 178
 
 ---
 
-## 18.8 把内核借出去：dsh、VS Code 与外部 AI 的三笔债 {#ch-18-8}
+## 18.8 文档内核的外部集成 {#ch-18-8}
 
 > **相关**：[18.0 演进谱系](#ch-18-0) · [18.1 三代运行形态](#ch-18-1) · [18.3 增量重算](#ch-18-3) · [14.6 多端宿主隔离](part13-methodology.html#ch-14-6)
 >
@@ -1239,7 +1239,7 @@ POST /api/editor/ai/tool                             → 点名一个工具，�
 | `reload` | 整源已换 | 整篇重来（其它字段失去意义） |
 | `pageCount` | 当前页数（0 = 还没排完 / 未知） | — |
 
-### 算法：三笔债，每笔都是上一版没被检验的假设
+### 算法：三类成本，每笔都是上一版没被检验的假设
 
 #### 债一 · 进程债：宿主会被热重载，你的后端不会
 
@@ -1317,7 +1317,7 @@ POST /api/editor/ai/tool                             → 点名一个工具，�
 
 #### 债三 · 刷新债：改完文档，UI 怎么知道
 
-这是三笔债里唯一**试错了三次**的。三次都被记在代码注释里，正好构成一条完整的失败链。
+这是三类成本里唯一**试错了三次**的。三次都被记在代码注释里，正好构成一条完整的失败链。
 
 **尝试一：换 iframe 的 `src`（`v=<hash>@<revision>`）**
 
@@ -1383,7 +1383,7 @@ dirtyFrom >= 0   → 页内改动                                    ⇒ 只重�
 dirtyFrom == -1  → 无页影响（清单 / 元信息）                   ⇒ 只刷新面板
 ```
 
-⇒ 三笔债合起来一句话：
+⇒ 三类成本合起来可以这样表述：
 
 **工具协议问"我能做什么"（同步、一次性、必须唯一真源）；
 刷新协议问"现在是什么样"（异步、可合并、必须带粒度）。
@@ -1551,7 +1551,7 @@ VS Code 不需要（它只要一个编辑器）。这就是 [18.0](#ch-18-0) 里
    三份拷贝 / 4 GiB 硬顶 / 无 sysfont / SAB 需 COI / **同一协议两份实现**。
 3. 大文档的五个目标是**可分别观测**的：首屏、内存、台面、媒体、字体。
    指标不可独立观测，写法上就会互相打结。
-4. **禁止密度估计的幽灵页**：滚动条变长是可接受的代价，滚到空白页不是。
+4. **禁止密度估计的空白页**：滚动条变长是可接受的代价，滚到空白页不是。
 5. 增量失效是**操作自己声明的性质**，不是事后算出来的；`Kind` 与 `BlockPath` 缺一不可。
 6. 失效的默认值（`nil` / `-1`）恰好是合法值时，会出现**四跳静默故障**，
    每个环节都"按契约正确执行"。

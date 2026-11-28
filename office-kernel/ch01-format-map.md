@@ -1,12 +1,12 @@
 ---
-title: "第二章 格式全景"
+title: "第二章 格式分类"
 sub: "2"
-vol: "第一卷 · 文档世界与基础原理"
+vol: "第一卷 · 文档格式与基础原理"
 vol_short: "第一卷 · 基础原理"
 order: 1
 book: true
 date: "2026-11-27"
-desc: "先画地图再动铲子：字节形态、格式身份证与规范参考。"
+desc: "字节形态、格式识别与规范索引：从字节流到结构化文档的取用顺序。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part00-intro.html"
 nav_prev_title: "第一章 导读"
@@ -16,16 +16,16 @@ level: "入门"
 prereq: "第一章；会用命令行查看文件头"
 goals:
   - "按字节形态把常见文档格式归入三种形态"
-  - "建立「格式身份证表」：魔数、容器、文档世界、难度、能否写回"
+  - "建立「格式识别表」：魔数、容器、文档版式、难度、能否写回"
   - "理解判定顺序为什么不能随意排列，并能在真实文件上验证"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第二章 格式全景：先画地图，再动铲子
+# 第二章 格式分类：从字节流到结构化文档
 
 > 本章不解析任何格式的语义，只做三件事：
-> ① 按**字节形态**给文件分类（容器型 / 记录型 / 文本型）；② 指明每一族该读哪份规范，包括几族**没有公开规范**、只能依赖逆向文档的；③ 定一张「格式身份证表」——魔数、容器、文档世界、解析难度、能否写回。
+> ① 按**字节形态**给文件分类（容器型 / 记录型 / 文本型）；② 指明每一类该读哪份规范，包括几类**没有公开规范**、只能依赖逆向文档的；③ 定一张「格式识别表」——魔数、容器、文档版式、解析难度、能否写回。
 > 后面每一章只展开这张表里的一行。
 
 ---
@@ -79,10 +79,10 @@ goals:
 
 字节本身就是可读字符，语法由规范定义。
 
-- XML 家族：docx 里的各个 part、odt 的 `content.xml`、fb2、SVG
-- 标记家族：HTML、Markdown
-- 表格家族：CSV
-- 控制字家族：RTF（形态 B 与 C 的交叉）
+- XML 类格式：docx 里的各个 part、odt 的 `content.xml`、fb2、SVG
+- 标记语言类：HTML、Markdown
+- 表格类：CSV
+- 控制字类：RTF（形态 B 与 C 的交叉）
 
 文本型看起来最好啃，实际上**最容易埋暗雷**：
 
@@ -91,7 +91,7 @@ goals:
 - 命名空间前缀可以任意（`w:` 与 `ns0:` 是同一件事）；
 - 空白与自闭合写法在字节层面不等价，但在语义上等价。
 
-这四条直接决定了：**不能拿 `encoding/xml` 一把梭**（详见 3.4）。
+这四条直接决定了：**不能用一个通用 XML 库代替**（详见 3.4）。
 
 ### 形态可以叠加
 
@@ -108,16 +108,16 @@ docx = 容器（ZIP）+ XML + 图片二进制
 
 ---
 
-## 2.2 四种文档世界 {#ch-2-2}
+## 2.2 四种文档版式 {#ch-2-2}
 
-格式回答"字节怎么排"，**世界**回答"页从哪来、什么操作在语义上成立"。
-本仓库把世界固定为四个（`capability` 包），这是全书的第二根轴：
+格式回答"字节怎么排"，**版式**回答"页从哪来、什么操作在语义上成立"。
+本仓库把版式固定为四类（`capability` 包），这是全书的第二根轴：
 
 ![图 2-2](assets/fig-02-2-four-worlds.svg)
 
-*图 2-2　四种文档世界：固定页、容器包、网格表、文本流。世界决定入口，入口决定后面的全部难度*
+*图 2-2　四种文档版式：固定页、容器包、网格表、文本流。版式决定入口，入口决定后面的全部难度*
 
-| 世界 | 页从哪来 | 编辑的最小原子 | 典型误判 |
+| 版式 | 页从哪来 | 编辑的最小原子 | 典型误判 |
 |---|---|---|---|
 | **flow** 流式 | 排版引擎算出来（内容多则页多） | 段落 / run | 以为改一个字只影响一行 |
 | **grid** 网格 | 工作表固定，靠滚动而非翻页 | 单元格 | 以为能"重排"表格 |
@@ -127,28 +127,28 @@ docx = 容器（ZIP）+ XML + 图片二进制
 这一层为什么必须先确定？因为它决定三件互相牵连的事：
 
 1. **引擎**：flow 用排版引擎，grid 用单元格绘制，canvas 用绝对定位，fixed 用页位图 + 内容流解释；
-2. **能力上限**：fixed 世界最多到"只读 + 批注"（PDF 的增量修订只能追加对象，
-   改不了原内容流的排版结果）；canvas 世界到"对象编辑"；grid 到"单元格编辑"；
+2. **能力上限**：fixed 版式最多到"只读 + 批注"（PDF 的增量修订只能追加对象，
+   改不了原内容流的排版结果）；canvas 版式到"对象编辑"；grid 到"单元格编辑"；
    只有 flow 能做到"完全编辑"。
 3. **操作集的包含关系**：`cellEdit` 与 `objectEdit` 互不包含，但都严格包含于 `fullEdit`。
    前端拿到的是 `allowedOps` 列表，而不是等级名 —— 否则每加一个端点就要在三个地方推导一次。
 
-**世界 ≠ 格式家族**，这是初学者最常混的一处：
+**版式 ≠ 格式类别**，这是初学者最常混的一处：
 
 - `.docx` 与 `.pdf` 都能存文字，但前者是 flow（页是排版产物），后者是 fixed（页是既定事实）；
-- `.docx` 里的表格**不是** grid 世界 —— 它是流式内容里的一种块级盒；
-- `.xlsx` 里也能插图、画文本框，但它仍然是 grid 世界，因为**坐标的主语是单元格**。
+- `.docx` 里的表格**不是** grid 版式 —— 它是流式内容里的一种块级盒；
+- `.xlsx` 里也能插图、画文本框，但它仍然是 grid 版式，因为**坐标的主语是单元格**。
 
 ---
 
-## 2.3 家族树与亲缘关系 {#ch-2-3}
+## 2.3 格式类别与派生关系 {#ch-2-3}
 
 ```mermaid
 graph LR
   A[字节] --> B{最外层形态}
-  B -->|ZIP| C["OCF / OPC 包族<br/>docx · xlsx · pptx · epub<br/>odt · ott · cbz · pdg"]
-  B -->|CFB| D["OLE2 族<br/>doc · dot · xls · ppt<br/>加密的 OOXML"]
-  B -->|PalmDB| E["Kindle 族<br/>mobi · azw · prc · azw3 / KF8"]
+  B -->|ZIP| C["OCF / OPC 包<br/>docx · xlsx · pptx · epub<br/>odt · ott · cbz · pdg"]
+  B -->|CFB| D["OLE2 容器<br/>doc · dot · xls · ppt<br/>加密的 OOXML"]
+  B -->|PalmDB| E["Kindle 格式<br/>mobi · azw · prc · azw3 / KF8"]
   B -->|ITSF / ITOLITLS| F["Windows 帮助与 Reader<br/>chm · chw · lit"]
   B -->|IFF FORM| G["DjVu"]
   B -->|记录流| H["BIFF / Escher / EMF / WMF"]
@@ -167,7 +167,7 @@ graph LR
 
 这意味着一半的工作量可以复用：先把旧壳转成新壳，再走同一条引擎（见 [5.5 归一化策略](part04-binary-office.html#ch-5-5)）。
 
-**② 同壳、不同族（都在 ZIP 里，语义毫无关系）**
+**② 同容器、不同类别（都在 ZIP 里，语义毫无关系）**
 
 docx / xlsx / pptx / epub / odt / cbz / pdg 全都是 ZIP，字节层面**看不出区别**。
 必须靠"成员表"或"首个成员的 MIME"分家：
@@ -178,7 +178,7 @@ docx / xlsx / pptx / epub / odt / cbz / pdg 全都是 ZIP，字节层面**看不
 - 成员里 `.pdg` 数量不少于其它图片 → pdg
 - **以上都不满足** → 只能是 cbz（漫画包没有任何标记，只能看扩展名）
 
-**③ 同壳、同族、不同变体**
+**③ 同容器、同类别、不同变体**
 
 | 变体对 | 判别信号 | 处理方式 |
 |---|---|---|
@@ -189,9 +189,9 @@ docx / xlsx / pptx / epub / odt / cbz / pdg 全都是 ZIP，字节层面**看不
 
 ---
 
-## 2.4 规范参考地图 {#ch-2-4}
+## 2.4 规范索引 {#ch-2-4}
 
-> 这一节是全书最重要的"工具书索引"。**不要通读规范**，按表查章节。
+> 这一节是速查入口，用于按需定位章节，不需要通读规范。
 
 | 规范 | 管什么 | 本仓库对应 | 读法建议 |
 |---|---|---|---|
@@ -206,7 +206,7 @@ docx / xlsx / pptx / epub / odt / cbz / pdg 全都是 ZIP，字节层面**看不
 | **[MS-XLS]** | BIFF8 | `xls` | 记录 ID 表当字典 |
 | **[MS-PPT]** | PowerPoint 97-2003 | `ppt` | persist 对象图是唯一难点 |
 | **[MS-EMF]** / **[MS-WMF]** | 元文件记录流 | `emf` `wmf` | 记录表当字典，重点是坐标与状态栈 |
-| **[MS-CAB]** | LZX 压缩 | `chm` `lit` | LZX 只出现在 CAB 与这两族里 |
+| **[MS-CAB]** | LZX 压缩 | `chm` `lit` | LZX 只出现在 CAB 与这两类格式里 |
 | **PKWARE APPNOTE** | ZIP | 标准库 + `archive/zip` | 只需知道中央目录与数据描述符 |
 | **RFC 4180** | CSV | `csv` | 一页读完，重点是引号转义 |
 | **CommonMark 0.31.2 + GFM** | Markdown | `markdown` | 先读"块级优先、行内其次"的两段式 |
@@ -229,43 +229,43 @@ docx / xlsx / pptx / epub / odt / cbz / pdg 全都是 ZIP，字节层面**看不
 
 ---
 
-## 2.5 格式身份证表 {#ch-2-5}
+## 2.5 格式识别表 {#ch-2-5}
 
 > 这张表是全书的目录骨架。**每一行对应后面某一章的 L0/L1 内容。**
 > 难度按"从零实现到 L3"评估；`L3` 列写"能否写回原容器"。
 
-| 格式 | 判据（魔数 / 结构） | 容器 | 压缩 / 编码 | 加密 | 文本层 | 世界 | 难度 | L3 |
+| 格式 | 判据（魔数 / 结构） | 容器 | 压缩 / 编码 | 加密 | 文本层 | 版式 | 难度 | L3 |
 |---|---|---|---|---|:--:|---|:--:|:--:|
-| **docx** | ZIP + `word/` 成员（无魔数） | ZIP/OPC | DEFLATE | Standard/Agile | ✓ | flow | ★★☆ | ✓ |
-| **doc** | `D0 CF 11 E0 A1 B1 1A E1` | CFB | 无（正文未压缩） | RC4/XOR | ✓ | flow | ★★★★ | ✗→docx |
-| **xlsx** | ZIP + `xl/` 成员 | ZIP/OPC | DEFLATE | Agile | ✓ | grid | ★★★ | ✓ |
-| **xls** | CFB + `Workbook`/`Book` 流 | CFB | 无 | RC4/XOR | ✓ | grid | ★★★★ | ✓（增量） |
-| **pptx** | ZIP + `ppt/` 成员 | ZIP/OPC | DEFLATE | Agile | ✓ | canvas | ★★★ | ✓ |
-| **ppt** | CFB + `PowerPoint Document` | CFB | 无 | RC4/XOR | ✓ | canvas | ★★★★ | ✗→pptx |
-| **pdf** | `%PDF-`（允许前缀换行/BOM） | 自身语法 | Flate/LZW/DCT/JPX/JBIG2/CCITT | RC4/AES | ✓ | fixed | ★★★★★ | ✓（增量） |
-| **djvu** | `AT&T` + `FORM` + `DJVU`/`DJVM` | IFF | BZZ/IW44/JB2 | — | 可选 | fixed | ★★★★ | ✗ |
-| **cbz** | ZIP（**只能看扩展名**） | ZIP | DEFLATE | — | ✗ | fixed | ★ | ✗ |
-| **cbr** | `Rar!\x1a\x07` | RAR | RAR 专有 | `-hp` 头加密 | ✗ | fixed | ★★ | ✗ |
-| **pdg** | ZIP/RAR 里 `.pdg` 占多数，或单页位图 | ZIP/RAR | 页本身是标准位图 | — | ✗ | fixed | ★★ | ✗ |
-| **epub** | ZIP + `META-INF/container.xml` 或 `mimetype` | ZIP/OCF | DEFLATE | 字体混淆 | ✓ | flow | ★★ | ✓ |
-| **odt / ott** | ZIP 首成员 `mimetype` 前缀 | ZIP/OCF | DEFLATE | — | ✓ | flow | ★★ | ✓ |
-| **mobi** | PDB：`BOOK`@60 + `MOBI`@64，且非 KF8 | PalmDB | PalmDOC / HUFF-CDIC | DRM（不支持） | ✓ | flow | ★★★★ | ✗→docx |
-| **azw3** | PDB + `FileVersion=8` / `BOUNDARY` / `EXTH 121` 有效 | PalmDB | 同 MOBI + Frag | DRM（不支持） | ✓ | flow | ★★★★★ | ✗→docx |
-| **lit** | `ITOLITLS` | ITOLITLS | LZX | DRM（不支持） | ✓ | flow | ★★★★ | ✗→docx |
-| **chm** | `ITSF` | ITSF | LZX | — | ✓ | flow | ★★★★ | ✗→docx |
-| **fb2** | XML 根元素 `FictionBook` + 命名空间 | XML | — | — | ✓ | flow | ★ | ✓ |
-| **rtf** | `{\rtf` | 文本 | — | — | ✓ | flow | ★★ | ✓ |
-| **html** | `<html` / `<!doctype` / `<div`… （前 16 字节） | 文本 | — | — | ✓ | flow | ★★ | ✗ |
-| **markdown** | 前 8 KiB 内有强标记（标题/围栏/表格/引用定义） | 文本 | — | — | ✓ | flow | ★ | ✗ |
-| **csv** | RFC 4180 解析成功且 >1 行 | 文本 | — | — | ✓ | grid | ★ | ✗ |
-| **text** | 兜底：能当 UTF-8/GBK 文本读 | — | — | — | ✓ | flow | ☆ | ✗ |
-| **emf** | 偏移 40 起 ` EMF` | 记录流 | RLE | — | 可提取 | fixed（仅 CLI） | ★★★ | ✗ |
-| **wmf** | `D7 CD C6 9A`（placeable）或标准头 | 记录流 | RLE | — | 可提取 | fixed（仅 CLI） | ★★★ | ✗ |
+| **docx** | ZIP + `word/` 成员（无魔数） | ZIP/OPC | DEFLATE | Standard/Agile |  | flow | ★★☆ |  |
+| **doc** | `D0 CF 11 E0 A1 B1 1A E1` | CFB | 无（正文未压缩） | RC4/XOR |  | flow | ★★★★ | →docx |
+| **xlsx** | ZIP + `xl/` 成员 | ZIP/OPC | DEFLATE | Agile |  | grid | ★★★ |  |
+| **xls** | CFB + `Workbook`/`Book` 流 | CFB | 无 | RC4/XOR |  | grid | ★★★★ | （增量） |
+| **pptx** | ZIP + `ppt/` 成员 | ZIP/OPC | DEFLATE | Agile |  | canvas | ★★★ |  |
+| **ppt** | CFB + `PowerPoint Document` | CFB | 无 | RC4/XOR |  | canvas | ★★★★ | →pptx |
+| **pdf** | `%PDF-`（允许前缀换行/BOM） | 自身语法 | Flate/LZW/DCT/JPX/JBIG2/CCITT | RC4/AES |  | fixed | ★★★★★ | （增量） |
+| **djvu** | `AT&T` + `FORM` + `DJVU`/`DJVM` | IFF | BZZ/IW44/JB2 | — | 可选 | fixed | ★★★★ |  |
+| **cbz** | ZIP（**只能看扩展名**） | ZIP | DEFLATE | — |  | fixed | ★ |  |
+| **cbr** | `Rar!\x1a\x07` | RAR | RAR 专有 | `-hp` 头加密 |  | fixed | ★★ |  |
+| **pdg** | ZIP/RAR 里 `.pdg` 占多数，或单页位图 | ZIP/RAR | 页本身是标准位图 | — |  | fixed | ★★ |  |
+| **epub** | ZIP + `META-INF/container.xml` 或 `mimetype` | ZIP/OCF | DEFLATE | 字体混淆 |  | flow | ★★ |  |
+| **odt / ott** | ZIP 首成员 `mimetype` 前缀 | ZIP/OCF | DEFLATE | — |  | flow | ★★ |  |
+| **mobi** | PDB：`BOOK`@60 + `MOBI`@64，且非 KF8 | PalmDB | PalmDOC / HUFF-CDIC | DRM（不支持） |  | flow | ★★★★ | →docx |
+| **azw3** | PDB + `FileVersion=8` / `BOUNDARY` / `EXTH 121` 有效 | PalmDB | 同 MOBI + Frag | DRM（不支持） |  | flow | ★★★★★ | →docx |
+| **lit** | `ITOLITLS` | ITOLITLS | LZX | DRM（不支持） |  | flow | ★★★★ | →docx |
+| **chm** | `ITSF` | ITSF | LZX | — |  | flow | ★★★★ | →docx |
+| **fb2** | XML 根元素 `FictionBook` + 命名空间 | XML | — | — |  | flow | ★ |  |
+| **rtf** | `{\rtf` | 文本 | — | — |  | flow | ★★ |  |
+| **html** | `<html` / `<!doctype` / `<div`… （前 16 字节） | 文本 | — | — |  | flow | ★★ |  |
+| **markdown** | 前 8 KiB 内有强标记（标题/围栏/表格/引用定义） | 文本 | — | — |  | flow | ★ |  |
+| **csv** | RFC 4180 解析成功且 >1 行 | 文本 | — | — |  | grid | ★ |  |
+| **text** | 兜底：能当 UTF-8/GBK 文本读 | — | — | — |  | flow | ☆ |  |
+| **emf** | 偏移 40 起 ` EMF` | 记录流 | RLE | — | 可提取 | fixed（仅 CLI） | ★★★ |  |
+| **wmf** | `D7 CD C6 9A`（placeable）或标准头 | 记录流 | RLE | — | 可提取 | fixed（仅 CLI） | ★★★ |  |
 
 两条读表规则：
 
-1. **"没有魔数"不等于"没法识别"**。docx 没有魔数，但 ZIP 成员表就是它的身份证；
-   真正的难点是 cbz —— 它**在字节层面与 docx 完全同族**，只能靠扩展名。
+1. **"没有魔数"不等于"没法识别"**。docx 没有魔数，但 ZIP 成员表就是它的识别依据；
+   真正的难点是 cbz —— 它**在字节层面与 docx 的字节结构完全相同**，只能靠扩展名。
 2. **难度星级与文件大小无关**。`fb2` 只有 20 行就能到 L2；`azw3` 的 `EXTH 121`
    一个哨兵值判错，就会把能读的老书判成"打不开"。
 
@@ -435,12 +435,12 @@ tar -tf .\sample.docx
 ## 2.8 本章小结 {#ch-2-8}
 
 1. 先分**形态**（容器 / 记录 / 文本），再问格式；三者可以叠加。
-2. 再定**世界**（flow / grid / canvas / fixed），它决定引擎、能力上限与操作集；
-   世界与格式家族是两根独立的轴。
-3. 认出**亲缘关系**：同语义换壳（doc↔docx）、同壳异族（ZIP 七兄弟）、同族变体（ODT/OTT）。
-4. 规范**按表查**，不通读；五族没有公开规范，只能靠逆向实现对照。
+2. 再定**版式**（flow / grid / canvas / fixed），它决定引擎、能力上限与操作集；
+   版式与格式类别是两条独立的分类轴。
+3. 认出**亲缘关系**：同语义换壳（doc↔docx）、同容器不同类别（ZIP 七兄弟）、同类格式的变体（ODT/OTT）。
+4. 规范**按表查**，不通读；五类格式没有公开规范，只能靠逆向实现对照。
 5. 判定顺序**是知识不是实现细节**：RAR 最先、FB2 抢在文本前、LIT/CHM 抢在 HTML 前、
    OLE2 三兄弟只能看流表。
 
-下一章进入第三章：先啃所有容器族共用的 ZIP / OPC，
+下一章进入第三章：先啃所有容器类格式共用的 ZIP / OPC，
 因为 docx、xlsx、pptx、epub、odt、cbz、pdg 七个格式的 L1 全都建立在这一层之上。

@@ -27,9 +27,9 @@ goals:
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第九章 轻量文本](part08-lightweight-text.html) | **下一章**：[第十一章 排版引擎](part10-layout.html)
 
-本章是全书**转折点**：前面的章节都在「把别人的格式读进来」，从这一章起只讨论**自己的中间表示**（IR，intermediate representation）。模型一旦定下，所有格式都退化为 Reader / Writer——解析不再是「读懂某个格式」，而是「填同一张语义表」。
+本章起，讨论对象从外部格式转为本实现自己的中间表示（IR，intermediate representation）。模型确定之后，各格式都退化为 Reader / Writer：解析工作变成填充同一套语义结构。
 
-一句话概括：**语义只存一份（single source of truth），坐标不参与语义判定。**
+本章的中心结论是：语义只存一份（single source of truth），坐标不参与语义判定。
 
 ---
 
@@ -71,7 +71,7 @@ graph LR
 
 ### 为什么排版结果不能反推
 
-这是全书最贵的一条教训。反例：
+这一条代价最高，反例：
 
 - 从"第 3 行 y 坐标是 72"反推"这段是不是标题" → 换个字体就错；
 - 从"这一行有 3 个 run"反推"原来写了 3 个 run" → 断行可能把一个 run 拆成两行；
@@ -120,7 +120,7 @@ type Office interface {
 把它提上接口，等于向所有格式宣告"你也能无损保存"——而 pdf / cbr / mobi 做不到。
 所以**能力差异不能用接口抹平**，只能在能做的格式上单独开方法（[13.8](part12-edit-product.html#ch-13-8) 的能力矩阵是同一个思路）。
 
-> 🧩 对应[心智模型 4：三层 = 原始档案 / 编辑工作台 / 翻译稿](mental-models.html#mm-4)。
+>  对应[心智模型 4：三层 = 原始档案 / 编辑工作台 / 翻译稿](mental-models.html#mm-4)。
 > 接口只给"翻译稿"那一层的读法，是**故意的窄**。
 
 ---
@@ -218,11 +218,11 @@ type Element struct {
 
 | 格式 | 构造 `celement.Element`？ | 真实回路 |
 |---|---|---|
-| docx | ✅ 有 | `docx/ce_export*.go` → `celement.ImportDocument` / `ExportDocument` 双向 |
-| xlsx | ❌ 没有 | `xlsx.File` → `buildContentDoc()` → `docx.ContentDoc` → `docx.NewFromContentDoc` |
-| pptx | ❌ 没有 | `pptx.File` → `layoutSlides()` → `[]display.Page` → `docx.NewFromDisplayPages` |
-| pdf | ❌ 没有 | `pdf.File` → `convert` 包注册的 `exportDocxFn`（避开 pdf↔docx 循环依赖） |
-| rtf / markdown / epub | ❌ 没有 | 各自 `File` + `Paragraph`，实现的是 `document.Office` 只读接口 |
+| docx |  有 | `docx/ce_export*.go` → `celement.ImportDocument` / `ExportDocument` 双向 |
+| xlsx |  没有 | `xlsx.File` → `buildContentDoc()` → `docx.ContentDoc` → `docx.NewFromContentDoc` |
+| pptx |  没有 | `pptx.File` → `layoutSlides()` → `[]display.Page` → `docx.NewFromDisplayPages` |
+| pdf |  没有 | `pdf.File` → `convert` 包注册的 `exportDocxFn`（避开 pdf↔docx 循环依赖） |
+| rtf / markdown / epub |  没有 | 各自 `File` + `Paragraph`，实现的是 `document.Office` 只读接口 |
 
 注意中间那两行的形状差得很远，这不是随手选的：
 

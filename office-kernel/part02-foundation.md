@@ -1,7 +1,7 @@
 ---
 title: "第三章 通用地基"
 sub: "3"
-vol: "第一卷 · 文档世界与基础原理"
+vol: "第一卷 · 文档格式与基础原理"
 vol_short: "第一卷 · 基础原理"
 order: 2
 book: true
@@ -9,9 +9,9 @@ date: "2026-11-27"
 desc: "容器、压缩、加密、XML、编码、单位换算。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/ch01-format-map.html"
-nav_prev_title: "第二章 格式全景"
+nav_prev_title: "第二章 格式分类"
 nav_next: "/office-kernel/part03-ooxml.html"
-nav_next_title: "第四章 OOXML 家族"
+nav_next_title: "第四章 OOXML 格式"
 level: "进阶"
 prereq: "第二章"
 goals:
@@ -25,22 +25,20 @@ goals:
 # 第三章 通用地基：容器、压缩、加密、XML、单位
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第二章 格式全景](ch01-format-map.html) | **下一章**：[第四章 OOXML](part03-ooxml.html)
+> **上一章**：[第二章 格式分类](ch01-format-map.html) | **下一章**：[第四章 OOXML](part03-ooxml.html)
 
-本章不针对任何单一格式，但**后面每一族解析都要用到**。
-核心认知：**七个格式的 L1 建在同一层上** —— docx / xlsx / pptx / epub / odt / cbz / pdg 共用 ZIP + OPC 这一层容器。
-容器层没拆干净，这七个格式会一起失效：症状是「打不开」，真因却常常在容器（中央目录、关系表、Content_Types），不在语义。
+本章处理各格式共用的基础层：ZIP/OPC 与 OLE2/CFB 两类容器、压缩、加密、XML 与单位换算。后续每一类格式的解析都建立在这一层上。
+这七个格式（docx / xlsx / pptx / epub / odt / cbz / pdg）的 L1 拆包建在同一层容器上，共用 ZIP 与 OPC。
+容器层处理不干净时，这七个格式会同时失败。此时现象通常是「文件打不开」，而原因往往在容器（中央目录、关系表、Content_Types），不在语义层。
 
-> 🧠 **开篇先建两个直觉**：[模型 1：集装箱码头](mental-models.html#mm-1)（容器与内容的关系）
-> 与 [模型 3：三层档案](mental-models.html#mm-3)（为什么容器/压缩/XML 是三层而不是一层）。
-> 这一章讲的全部是"把货从箱子里取出来"，一部三卷都在反复用这套动作。
+> **概念对照**：容器与内容的关系见[基本概念 1](mental-models.html#mm-1)；容器、压缩、XML 为什么要分三层，见[基本概念 3](mental-models.html#mm-3)。本章处理的都是这一类“从容器中取出内容”的操作。
 
 ---
 
 ## 3.1 ZIP 与 OPC 包 {#ch-3-1}
 
-> **前置**：[2.1 三种字节形态](ch01-format-map.html#ch-2-1) · [2.3 家族树](ch01-format-map.html#ch-2-3)
-> **相关**：[4.1 OOXML 最小闭环](part03-ooxml.html#ch-4-1) · [4.9 关系网与写回](part03-ooxml.html#ch-4-9) · [7.1 EPUB](part06-ebook.html#ch-7-1) · [7.2 ODT](part06-ebook.html#ch-7-2)
+> **前置**：[2.1 三种字节形态](ch01-format-map.html#ch-2-1) · [2.3 格式类别表](ch01-format-map.html#ch-2-3)
+> **相关**：[4.1 OOXML 最小可用流程](part03-ooxml.html#ch-4-1) · [4.9 关系网与写回](part03-ooxml.html#ch-4-9) · [7.1 EPUB](part06-ebook.html#ch-7-1) · [7.2 ODT](part06-ebook.html#ch-7-2)
 
 
 ![图 3-1](assets/fig-03-1-opc-package.svg)
@@ -111,7 +109,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 | 硬编码 `word/document.xml` | 少数文档（改了主 part 名）打不开 | 用 `.rels` 定位，见上 |
 | 忘记 `[Content_Types]` 登记 | 回写后 Word 报"文件已损坏" | [4.9](part03-ooxml.html#ch-4-9) |
 | 把 `mimetype` 压缩了 | `epub`/`odt` 认不出来（`odt.IsOdtData` 读首成员原文） | [7.2](part06-ebook.html#ch-7-2) |
-| 用扩展名判断 ZIP 家族 | `.docx` 里其实是 CBZ | [2.6 判定顺序](ch01-format-map.html#ch-2-6) |
+| 用扩展名判断 ZIP 容器 | `.docx` 里其实是 CBZ | [2.6 判定顺序](ch01-format-map.html#ch-2-6) |
 
 ---
 
@@ -256,7 +254,7 @@ const maxSectorBatch = int64(128)
 PDF 的权限位（`/P`）是 32 位整数，第 3 位管打印、第 4 位管修改、第 5 位管复制 ——
 **但它不是安全边界**（很多阅读器忽略），只能当作"作者意图"。
 
-### 算法（Agile 的骨架）
+### 算法（Agile 的结构）
 
 ```
 1. 从 EncryptionInfo 的 XML 里取 keyData: saltValue / hashAlgorithm / spinCount
@@ -357,7 +355,7 @@ type Node struct {
 
 ### 问题
 
-"解析失败"的第二大来源是**压缩**。而压缩算法有七种，分布在不同族里，
+"解析失败"的第二大来源是**压缩**。而压缩算法有七种，分布在不同格式里，
 不搞清楚"谁用谁"会浪费大量时间找错方向。
 
 ### 七种算法的分布
@@ -370,12 +368,12 @@ type Node struct {
 | **HUFF/CDIC** | MOBI 大文本 | 两级 Huffman + 字典 | `mobi/huff.go` |
 | **BZZ** | DjVu 文本区 | Burrows-Wheeler + MTF + 算术编码 | `djvu` |
 | **IW44** | DjVu 图像 | 小波，有损 | `djvu` |
-| **JB2** | DjVu 位图 | 符号字典 + 差分 | `pdf/filter_JBIG2Decoder.go`（同族思想） |
+| **JB2** | DjVu 位图 | 符号字典 + 差分 | `pdf/filter_JBIG2Decoder.go`（同一思路） |
 
 PDF 侧还要认：`FlateDecode` `LZWDecode` `ASCII85Decode` `ASCIIHexDecode` `RunLengthDecode`
 以及图像专用 `DCTDecode`（JPEG）`JPXDecode`（JPEG2000）`CCITTFaxDecode` `JBIG2Decode`。
 
-### 字符编码：比压缩更容易翻车
+### 字符编码：比压缩更容易失败
 
 | 编码 | 出现位置 | 判据 |
 |---|---|---|
@@ -509,4 +507,4 @@ good: px → pt → 一直用 pt → 最后一步才回 px
 5. `fcCompressed` 是编码切换不是压缩；GBK 与 UTF-8 不能硬解。
 6. 七种单位、五种字体容器；**先对齐单位，再谈排版**。
 
-下一章进入第一个真正的语义层：[第四章 OOXML 家族](part03-ooxml.html)。
+下一章进入第一个真正的语义层：[第四章 OOXML 格式](part03-ooxml.html)。

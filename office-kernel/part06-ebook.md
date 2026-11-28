@@ -1,5 +1,5 @@
 ---
-title: "第七章 电子书家族"
+title: "第七章 电子书与帮助文档"
 sub: "7"
 vol: "第二卷 · 文档格式解析"
 vol_short: "第二卷 · 格式解析"
@@ -22,14 +22,14 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第七章 电子书家族
+# 第七章 电子书与帮助文档
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第六章 PDF](part05-pdf.html) | **下一章**：[第八章 漫画与元文件](part07-comic-metafile.html)
 
-电子书这一族在本书里位置特殊：它是**重排版（reflow）最纯粹的战场**。
+电子书是重排版（reflow）最典型的场景。
 没有固定页、没有绝对版面，只有「一串内容 + 一套样式（CSS）」，页数由**窗口宽度**决定。
-流式世界（flow）的核心命题在这里第一次出现：**分页是算出来的，不是存出来的**（[11.8](part10-layout.html#ch-11-8)）。
+流式文档（flow）的核心问题在这里第一次出现：页的位置由排版计算得出，而不是文件里预先存好的（[11.8](part10-layout.html#ch-11-8)）。
 
 ---
 
@@ -169,8 +169,8 @@ Record[1..]           ← 文本记录（每片通常 ≤4096 字节）
 
 | 判据 | 结论 |
 |---|---|
-| `creator == "MOBI"` @ 偏移 64 | MOBI 家族 |
-| `dat[60:68] == "BOOKMOBI"` | MOBI 家族（最常见） |
+| `creator == "MOBI"` @ 偏移 64 | MOBI 格式 |
+| `dat[60:68] == "BOOKMOBI"` | MOBI 格式（最常见） |
 | `Record[0]` 的 `compression` 字段 | 1 = 无压缩，2 = PalmDOC，17480 = HUFF/CDIC |
 | 偏移 0xF2 附近是 `"TEXtREAd"` | 这是 **PalmDOC**（无 MOBI 头） |
 

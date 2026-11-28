@@ -1,5 +1,5 @@
 ---
-title: "第四章 OOXML 家族"
+title: "第四章 OOXML 格式"
 sub: "4"
 vol: "第二卷 · 文档格式解析"
 vol_short: "第二卷 · 格式解析"
@@ -22,22 +22,19 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第四章 OOXML 家族：从包到语义
+# 第四章 OOXML 格式：从包到语义
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第三章 通用地基](part02-foundation.html) | **下一章**：[第五章 二进制 Office](part04-binary-office.html)
 
-OOXML 是本书的**语义真源（single source of truth）**：老格式一律向它归一化（[5.5](part04-binary-office.html#ch-5-5)），前端编辑器的模型也以它为基准（[10.1](part09-model.html#ch-10-1)）。
-因此本章是全书重量级的一章——它同时决定「能不能读懂」与「能不能写回」，而这两件事的失败率都集中在这一族。
+在本参考实现里，OOXML 的 AST 被用作语义处理的主要基础，旧格式向它归一化（[5.5](part04-binary-office.html#ch-5-5)），编辑器模型也以它为基准（[10.1](part09-model.html#ch-10-1)）。这是架构选择，不是 OOXML 标准的规定；选择理由、替代方案与代价见 10.1。
+这一类格式同时决定能否正确读取与能否写回，两类失败都集中在这里。
 
-> 🧠 **先给个直觉**：把 OOXML 包想成[集装箱码头](mental-models.html#mm-1)——
-> 索引牌（`[Content_Types].xml`）写着"哪种货该进哪个仓"，
-> 调度单（`_rels`）写着"这批货要送到哪个仓"。两者是**两份不同的账**，
-> 下文 4.9 与事故 4（[幽灵图片](postmortems.html#pm-4)）说的全部是"两份账忘了对"。
+> **概念对照**：包的组成与寻址见[基本概念 1](mental-models.html#mm-1)。`[Content_Types].xml` 声明每个部件的类型，`_rels` 声明部件之间的引用；两者是两份独立的记录，4.9 与本集案例 4（[已删除图片仍在包内](postmortems.html#pm-4)）讨论的都是这两份记录不一致的情形。
 
 ---
 
-## 4.1 OOXML 包解析最小闭环 {#ch-4-1}
+## 4.1 OOXML 包解析最小可用流程 {#ch-4-1}
 
 > **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1)
 > **相关**：[4.9 关系网](#ch-4-9) · [13.2 回写](part12-edit-product.html#ch-13-2)
@@ -62,7 +59,7 @@ func (p *Package) Rel(src, typSuffix string) (string, error)
 
 本仓库对应 `docx/opc_parse.go` 与 `docx/opc/`，三个格式共用。
 
-### 算法：最小闭环
+### 算法：最小可用流程
 
 ```
 ① zip.OpenReader
@@ -366,7 +363,7 @@ w:drawing
 ## 4.5 xlsx：三张核心 part {#ch-4-5}
 
 > **前置**：[4.1](#ch-4-1)
-> **相关**：[4.6 样式与公式](#ch-4-6) · [11.12 网格世界](part10-layout.html#ch-11-12) · [13.5 表格交互](part12-edit-product.html#ch-13-5)
+> **相关**：[4.6 样式与公式](#ch-4-6) · [11.12 网格版式](part10-layout.html#ch-11-12) · [13.5 表格交互](part12-edit-product.html#ch-13-5)
 
 
 ![图 4-5](assets/fig-04-5-xlsx-sparse.svg)
@@ -513,7 +510,7 @@ Excel 里的"图片"有**三套历史机制**并存，同版本文件里可能�
 | `DISPIMG` | WPS 引入 | 单元格里写 `=_xlfn.DISPIMG("ID_xxx",1)`，图片存在 `cellimages.xml` | 公式前缀 |
 | `richValue` / `cellImages` | Excel 365 新图片 | `metadata.xml` + `richValueRel.xml` | 需查 `metadata` 的关系 |
 
-**这是全书最典型的"同一个功能三套实现"案例**：只实现一种，用户就会报
+**同一个功能在三种格式里各有一套实现，这一处最典型**：只实现一种，用户就会报
 "有的表图片能看见，有的看不见"（对应 `penpilot-xlsx-dispimg`、`penpilot-xlsx-cell-images` 两条记忆）。
 
 ### 锚点
@@ -538,7 +535,7 @@ Excel 里的"图片"有**三套历史机制**并存，同版本文件里可能�
 ## 4.8 pptx：继承链 {#ch-4-8}
 
 > **前置**：[4.1](#ch-4-1)
-> **相关**：[11.12 画布世界](part10-layout.html#ch-11-12) · [12.2 字形与路径](part11-render.html#ch-12-2)
+> **相关**：[11.12 画布版式](part10-layout.html#ch-11-12) · [12.2 字形与路径](part11-render.html#ch-12-2)
 
 ### 问题
 
@@ -697,11 +694,11 @@ ZIP 是只读的，每次"改一个条目"都得**整包重拼**并返回新切�
 若边遍历旧 `zip.Reader` 边换包，后面的条目就读到已释放的底层数据上。
 这类 bug 的可怕之处在于：**多数文件上不发作**（取决于条目顺序与尺寸），只在某些包上崩。
 
-**② 改坏了就不改。**
+**② 改错了就不改。**
 
 ```go
 if msg := editorOoxmlMemCheckXML(out); msg != "" {
-    // 改坏了就整条跳过：留一个悬空关系，也好过留一段坏 XML。
+    // 改错了就整条跳过：留一个悬空关系，也好过留一段坏 XML。
     continue
 }
 ```
@@ -743,7 +740,7 @@ if main := editorOoxmlMemPickMain(editorOoxmlMemFormatOf(sess), parts); strings.
 > 这些 `.rels` 里指向它的 `<Relationship>`：……，**否则包里会留下悬空引用（Word 会报「内容有问题」）**。
 
 ⇒ 好的错误与成功提示都在回答同一个问题：**"你做了这个之后，还有哪几处依赖于它"**。
-这正是[事故 4 幽灵图片](postmortems.html#pm-4) 的反面教材：当时删了字节，
+这正是[案例 4 残留图片](postmortems.html#pm-4) 的反面教材：当时删了字节，
 没删那两份点名。
 
 ---

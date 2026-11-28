@@ -2,14 +2,14 @@
 title: "附录 A–F"
 sub: "附A–F"
 vol: "附录"
-vol_short: "附录 A–H"
+vol_short: "附录"
 order: 18
 book: true
 date: "2026-11-27"
-desc: "术语表、踩坑总表、检查清单与常用规范索引。"
+desc: "术语表、故障速查表、检查清单与常用规范索引。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part17-architecture-perf.html"
-nav_prev_title: "第十八章 架构演进与性能硬仗"
+nav_prev_title: "第十八章 架构演进与性能"
 nav_next: "/office-kernel/lab.html"
 nav_next_title: "附录 G 动手实验台"
 level: "参考"
@@ -23,16 +23,16 @@ goals:
 # 附录
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第十八章 架构演进与性能硬仗](part17-architecture-perf.html)
+> **上一章**：[第十八章 架构演进与性能](part17-architecture-perf.html)
 
-六个速查工具，**按需跳读，不必通读**。查术语、换算单位、判格式、对源码、认症状、定位错因——每一项都指向正文的具体一节。
+六个速查工具，可按需查阅，不必通读。查术语、换算单位、判格式、对源码、认症状、定位错因——每一项都指向正文的具体一节。
 
 | 附录 | 内容 | 什么时候用 |
 |---|---|---|
 | [A 术语表](#app-a) | 全书术语与缩写 | 看到不认识的词 |
 | [B 单位换算](#app-b) | twip / EMU / pt / px / mm | 坐标算错 |
 | [C 嗅探决策树](#app-c) | 从字节到格式的一张图 | 判错格式 |
-| [D 踩坑总表](#app-d) | 按类归纳的坑 | 遇到怪现象 |
+| [D 故障速查表](#app-d) | 按类归纳的常见故障 | 遇到异常现象 |
 | [E 包结构速查](#app-e) | 仓库目录 ↔ 章节 | 想读源码 |
 | [F 症状速查](#app-f) | 症状 → 最可能原因 | 只想知道"哪坏了" |
 
@@ -240,7 +240,7 @@ graph TD
 
 ---
 
-## 附录 D 踩坑总表 {#app-d}
+## 附录 D 故障速查表 {#app-d}
 
 按 [14.4 的七类](part13-methodology.html#ch-14-4)归纳。**先看类别，再看个案。**
 
@@ -391,7 +391,7 @@ graph TD
 | `pkcs7/` | 签名/PKCS#7 | [6.6](part05-pdf.html#ch-6-6) |
 | `utils/` | 单位换算、字节工具 | [3.6](part02-foundation.html#ch-3-6) |
 
-### 格式族
+### 格式类别
 
 | 目录 | 格式 | 章节 |
 |---|---|---|
@@ -410,7 +410,7 @@ graph TD
 | `djvu/` | DjVu | [8.3](part07-comic-metafile.html#ch-8-3) |
 | `emf/` `wmf/` | 元文件 | [8.4](part07-comic-metafile.html#ch-8-4)–[8.5](part07-comic-metafile.html#ch-8-5) |
 | `rtf/` `html/` `markdown/` `csv/` `text/` | 轻量文本 | [第九章](part08-lightweight-text.html) |
-| `comic/` `ebook/` `office/`（根 `office.go`） | 家族聚合层 | — |
+| `comic/` `ebook/` `office/`（根 `office.go`） | 格式聚合层 | — |
 
 ### 模型、排版、渲染
 

@@ -9,7 +9,7 @@ date: "2026-11-27"
 desc: "OLE2 / CFB 复合文档：FIB、片段表、目录流。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part03-ooxml.html"
-nav_prev_title: "第四章 OOXML 家族"
+nav_prev_title: "第四章 OOXML 格式"
 nav_next: "/office-kernel/part05-pdf.html"
 nav_next_title: "第六章 PDF 解析"
 level: "深入"
@@ -30,13 +30,10 @@ goals:
 这一章的三个格式（doc / xls / ppt）共享同一个容器（CFB，[3.2](part02-foundation.html#ch-3-2)），
 但内部结构**互不相同**。共同点是：没有 XML、偏移靠手算、容错全靠自己。
 
-**核心策略**：不在旧格式上做原生编辑，而是**读出 → 归一化为 OOXML → 复用同一套引擎**（[5.5](#ch-5-5)，即格式归一化 / format normalization）。
-这一步把「支持 3 种格式」降维成「1 套语义 + 3 个 Reader」——代价是有损，但损失可度量、可如实上报。
+**处理策略**：不在旧格式上做原生编辑，而是读出后归一化为 OOXML，复用同一套引擎（[5.5](#ch-5-5)，即格式归一化 / format normalization）。
+这样把「支持 3 种格式」变成「1 套语义 + 3 个 Reader」。代价是有损转换；损失范围可度量，也应当随结果一并上报。
 
-> 🧠 **开篇先建一个直觉**：[模型 1：集装箱码头](mental-models.html#mm-1)。
-> 这里的箱子（CFB）没有目录树索引，只有一个**链表**（FAT）；
-> 而"箱子里装的东西"（FIB / 片段表 / 目录流）又是三套完全不同的摆放法。
-> 这一章的难点不在格式多，而在**同一个容器里住了三个互相不认识的租客**。
+> **概念对照**：容器与内容的关系见[基本概念 1](mental-models.html#mm-1)。CFB 容器没有目录树索引，只有一条 FAT 链表；其中的 FIB、片段表与目录流又各自采用不同的组织方式。难点不在格式数量，而在同一个容器内的三套结构互不相通。
 
 ---
 
@@ -172,7 +169,7 @@ func (ss *docStylesheet) resolvePara(stds []stdRec, istd int, seen map[int]bool)
 
 | 防护 | 不写会怎样 |
 |---|---|
-| `seen[istd]` 命中就返回默认值 | **样式 A → B → A** 自环 ⇒ 栈溢出（事故 9） |
+| `seen[istd]` 命中就返回默认值 | **样式 A → B → A** 自环 ⇒ 栈溢出（案例 9） |
 | `istd < 0 \|\| istd >= len(stds)` | `istdBase` 指向不存在的样式 ⇒ panic |
 | `istdBase != istd` | **自环**（自己的基准是自己）⇒ 一次递归就无限 |
 | 先递归再应用自己的 `papx` | 子样式应**覆盖**父样式，顺序反了就是父覆盖子 |
@@ -189,7 +186,7 @@ func (ss *docStylesheet) resolvePara(stds []stdRec, istd int, seen map[int]bool)
 返回的都是 `defaultParaProps()` 而不是零值。因为“段落属性”的零值不是“没属性”，
 而是“行距 0、缩进 0、对齐未设”这种**非法状态**。
 
-> 这与 [事故 9 样式成环](postmortems.html#pm-9) 是同一个现场；
+> 这与 [案例 9 样式成环](postmortems.html#pm-9) 是同一个现场；
 > docx 侧的 `basedOn`（[4.3 四张表](part03-ooxml.html#ch-4-3)）是同一个问题的另一份实现。
 
 ---
@@ -256,7 +253,7 @@ type Formula struct {
 ## 5.4 `.ppt` {#ch-5-4}
 
 > **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2)
-> **相关**：[4.8 pptx 继承链](part03-ooxml.html#ch-4-8) · [11.12 画布世界](part10-layout.html#ch-11-12)
+> **相关**：[4.8 pptx 继承链](part03-ooxml.html#ch-4-8) · [11.12 画布版式](part10-layout.html#ch-11-12)
 
 ### 问题
 

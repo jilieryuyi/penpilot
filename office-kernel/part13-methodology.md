@@ -2,11 +2,11 @@
 title: "第十四章 方法论"
 sub: "14"
 vol: "第四卷 · 编辑、回写与工程质量"
-vol_short: "第四卷 · 编辑与回写"
+vol_short: "第四卷 · 编辑与质量"
 order: 13
 book: true
 date: "2026-11-27"
-desc: "保真度测试、探针、基准与踩坑沉淀。"
+desc: "保真度测试、探针、基准与故障沉淀。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part12-edit-product.html"
 nav_prev_title: "第十三章 编辑与产品化"
@@ -28,14 +28,14 @@ goals:
 > **上一章**：[第十三章 编辑与产品化](part12-edit-product.html) | **下一章**：[附录](appendix.html)
 
 前面的章节讲「怎么实现」，本章讲「**怎么证明实现是对的**」。
-对文档内核而言，这一章的分量不低于任何一章：排版与回写这类问题上，几乎没有「读代码就能判定对错」的时刻——只能把主观判断换成可回归的量：断言、探针（probe）、基准（benchmark）。
+对文档内核而言，这一章讨论的是验证方法，重要性不低于任何一章实现内容：排版与回写这类问题很少有“读代码即可判定对错”的时刻，只能把主观判断换成可回归的量：断言、探针（probe）、基准（benchmark）。
 
 ---
 
 ## 14.1 保真度测试 {#ch-14-1}
 
 > **前置**：[10.3 三个层级](part09-model.html#ch-10-3) · [11.3 断行](part10-layout.html#ch-11-3)
-> **相关**：[14.3 基准](#ch-14-3) · [14.4 踩坑总表](#ch-14-4)
+> **相关**：[14.3 基准](#ch-14-3) · [14.4 故障速查表](#ch-14-4)
 
 
 ![图 14-1](assets/fig-14-1-fidelity-ladder.svg)
@@ -99,7 +99,7 @@ abs(got - want) <= 0.01   // pt
 ## 14.2 探针文化 {#ch-14-2}
 
 > **前置**：[12.7 前端交互](part11-render.html#ch-12-7) · [13.4 命中测试](part12-edit-product.html#ch-13-4)
-> **相关**：[14.4 踩坑总表](#ch-14-4)
+> **相关**：[14.4 故障速查表](#ch-14-4)
 
 ### 问题
 
@@ -137,7 +137,7 @@ function start() {
 
 ### 判据必须先 dump 一次
 
-血泪：曾用 `state().silentPageCount` 当就绪判据，而**该字段根本不存在** ⇒ 恒 0 ⇒
+实测记录：曾用 `state().silentPageCount` 当就绪判据，而**该字段根本不存在** ⇒ 恒 0 ⇒
 永远等不到"连续 5 次非零且不变" ⇒ 探针静默挂死。
 
 规则：
@@ -243,7 +243,7 @@ function start() {
 
 ---
 
-## 14.4 踩坑总表（索引） {#ch-14-4}
+## 14.4 故障速查表（索引） {#ch-14-4}
 
 > **前置**：全书各章
 > **相关**：[附录 D 完整总表](appendix.html#app-d) · [附录 F 症状速查](appendix.html#app-f)
@@ -283,7 +283,7 @@ function start() {
 
 ---
 
-## 14.5 工程深水区：零拷贝、对象池与缓存预算 {#ch-14-5}
+## 14.5 零拷贝、对象池与缓存预算 {#ch-14-5}
 
 > **前置**：[3.1 ZIP/OPC](part02-foundation.html#ch-3-1) · [11.11 缓存失效](part10-layout.html#ch-11-11) · [11.x 光栅](part11-render.html#ch-12-1)
 > **相关**：[17.2 回滚边界](part16-sandbox-diff.html#ch-17-2)
@@ -369,7 +369,7 @@ func PassthroughEncoded(raw []byte) (mime string, ok bool)
 
 pprof 直接指出了钱花在哪：`image/png.(*Encoder).Encode` 累计 **1,383.19 MB**、
 `base64.EncodeToString` **511.28 MB**、`flate.findMatch` **12.53 s**。
-根因一句话：
+根因可以概括为：
 
 > 图片唯一的消费者是"让浏览器显示"，但服务端做了完整的
 > `Decode → 重采样 → png.Encode → base64`。
@@ -532,9 +532,9 @@ const defaultDecodedImageCacheLimit = 64 << 20   // 64 MB，单 File 局部
 
 | 层 | 能否共享 | 原因 |
 |---|---|---|
-| JS 主线程 ↔ Worker | ✅（有 COI 时） | `SharedArrayBuffer` |
-| Go/WASM 线性内存 | ❌ | WASM 堆无法直接映射 SAB，只能各拷一份 |
-| `file://` 打开（无 COI） | ❌ | 浏览器直接禁用 SAB |
+| JS 主线程 ↔ Worker | （有 COI 时） | `SharedArrayBuffer` |
+| Go/WASM 线性内存 |  | WASM 堆无法直接映射 SAB，只能各拷一份 |
+| `file://` 打开（无 COI） |  | 浏览器直接禁用 SAB |
 
 判据函数把三态处理对了：
 
@@ -565,7 +565,7 @@ function canShare() {
 
 ---
 
-## 14.6 工程深水区：多端宿主隔离 {#ch-14-6}
+## 14.6 多端宿主隔离 {#ch-14-6}
 
 > **前置**：[13.9 Electron/VSCode 宿主](part12-edit-product.html#ch-13-9) · [13.10 构建分层](part12-edit-product.html#ch-13-10)
 > **相关**：[16.2 工具契约](part15-agent-tools.html#ch-16-2)
@@ -617,7 +617,7 @@ function canShare() {
 
 ### 为什么快捷键也要走总线
 
-这是全章最反直觉的一条：内核 canvas-editor **自己就带一套编辑快捷键**
+本章有一处与直觉相反：内核 canvas-editor **自己就带一套编辑快捷键**
 （Ctrl+B/I/U/L/E/R/J、Ctrl+Z/Y …），而且它是按"可编辑"前提**直接执行**的。
 
 不接管会怎样？用户按 Ctrl+S 会**弹出浏览器的保存对话框**；按 Ctrl+B 会**静默改了文档**。
@@ -694,5 +694,5 @@ if (!c || !c.bind) return;              // 只登记不接管
 7. **对象池要不要清元素，只看元素里有没有引用外部对象**；缓存的三层闸分别按时间、条数、字节，且逐出 ≠ 失效。
 8. **多端一致性只能靠"唯一出口 + 唯一裁决点"**；快捷键放行之后仍要 `preventDefault + stopPropagation`。
 
-第三卷到此结束。接着进入**第四卷：AI 原生内核与工程深水区** ——
+第三卷到此结束。接着进入**第四卷：AI 原生内核与实现难点** ——
 [第十五章](part14-ai-bridge.html) 讲确定性内核与概率性模型的桥接。
