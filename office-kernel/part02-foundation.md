@@ -1,7 +1,8 @@
 ---
 title: "第三章 通用地基"
 sub: "3"
-vol: "第一卷 · 格式与解析"
+vol: "第一卷 · 文档世界与基础原理"
+vol_short: "第一卷 · 基础原理"
 order: 2
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/ch01-format-map.html"
 nav_prev_title: "第二章 格式全景"
 nav_next: "/office-kernel/part03-ooxml.html"
 nav_next_title: "第四章 OOXML 家族"
+level: "进阶"
+prereq: "第二章"
+goals:
+  - "完整拆开 ZIP/OPC 与 OLE2/CFB 两类容器"
+  - "处理文档加密、压缩与编码，不踩原生扩展的坑"
+  - "建立单位、度量与字体容器的统一口径"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

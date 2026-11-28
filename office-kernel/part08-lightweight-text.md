@@ -1,7 +1,8 @@
 ---
 title: "第九章 轻量文本格式"
 sub: "9"
-vol: "第一卷 · 格式与解析"
+vol: "第二卷 · 文档格式解析"
+vol_short: "第二卷 · 格式解析"
 order: 8
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part07-comic-metafile.html"
 nav_prev_title: "第八章 漫画与元文件"
 nav_next: "/office-kernel/part09-model.html"
 nav_next_title: "第十章 统一文档模型"
+level: "进阶"
+prereq: "第三章"
+goals:
+  - "掌握 RTF 的组、控制字与状态栈"
+  - "在 HTML/Markdown 解析里做正确的取舍"
+  - "把「容错优先」落成可测试的判定"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

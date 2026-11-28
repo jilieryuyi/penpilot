@@ -4,9 +4,14 @@ sub: "序"
 vol: "前言 · 速读与复盘"
 order: -2
 book: true
+level: "入门"
 date: "2026-11-27"
 desc: "四行一个类比：容器、排版、渲染、回写分别在干什么，以及类比在哪里失效。"
 tags: ["Office", "文档引擎"]
+prereq: "无"
+goals:
+  - "先要直觉：8 个类比各自对应哪一层"
+  - "知道每个类比在哪里失效"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

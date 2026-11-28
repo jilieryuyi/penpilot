@@ -2,6 +2,7 @@
 title: "附录 A–F"
 sub: "附"
 vol: "附录"
+vol_short: "附录"
 order: 18
 book: true
 date: "2026-11-27"
@@ -11,6 +12,10 @@ nav_prev: "/office-kernel/part17-architecture-perf.html"
 nav_prev_title: "第十八章 架构演进与性能硬仗"
 nav_next: "/office-kernel/lab.html"
 nav_next_title: "附录 G 动手实验台"
+level: "参考"
+prereq: "无"
+goals:
+  - "六个速查工具，按需跳读"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

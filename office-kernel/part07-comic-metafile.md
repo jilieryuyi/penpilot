@@ -1,7 +1,8 @@
 ---
 title: "第八章 漫画与元文件"
 sub: "8"
-vol: "第一卷 · 格式与解析"
+vol: "第二卷 · 文档格式解析"
+vol_short: "第二卷 · 格式解析"
 order: 7
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part06-ebook.html"
 nav_prev_title: "第七章 电子书家族"
 nav_next: "/office-kernel/part08-lightweight-text.html"
 nav_next_title: "第九章 轻量文本格式"
+level: "进阶"
+prereq: "第三章"
+goals:
+  - "处理 CBZ/CBR 的页序与命名规约"
+  - "识别 PDG 归档与 DjVu 的分层编码"
+  - "解析 EMF/WMF 的记录结构与坐标"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

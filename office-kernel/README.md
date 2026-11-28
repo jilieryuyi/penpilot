@@ -7,13 +7,14 @@ tags: ["Office", "文档引擎"]
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 《手搓 Office 内核》
+# 《文档引擎：从文件解析到排版渲染与智能编辑》
 
-> 副题：**从字节到像素**——用 Go 实现一个能嗅探、能解析、能排版、能渲染、能编辑回写，也能安全交给 AI 修改的文档内核（document kernel）。
+> 副题：**Office、PDF、电子书格式解析与编辑内核实战**（系列：手搓 Office 内核）
 >
-> 这不是一本"API 用法书"，而是一本**逆向工程 + 引擎构造**手记：
-> 每个结论背后都有本仓库的一段代码、一条测试，或一次真实的「打不开」事故。
-> 文中首次出现的关键概念，一般先给中文术语、再附英文原名与一句注解（例如「中间表示（IR，intermediate representation）」），便于对照源码与外部资料。
+> 本书讲的是如何从文件最底层的字节结构出发，建起一个能读懂、能呈现、能编辑、能写回、也能安全交给 AI 修改的文档引擎（document engine）。
+> 它不是"API 用法书"，也不是项目开发日志：每一章都按「原理 → 规范依据 → 数据结构与算法 → 代码 → 案例 → 故障 → 测试」闭环展开，
+> 每条结论都能指回一段代码、一条测试、一份标准条文，或一次真实的「打不开」事故。
+> 术语首次出现先给中文，再附英文原名与一句注解（例如「中间表示（IR，intermediate representation）」），便于对照规范与源码。
 
 ---
 
@@ -35,13 +36,18 @@ tags: ["Office", "文档引擎"]
 
 ## 全书链接地图
 
-**第一卷《格式与解析》——把任意字节变成统一的中间表示**
+**第一卷《文档世界与基础原理》——先建立字节、容器与度量的共同语言**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
 | 1 导读 | [part00-intro.md](part00-intro.html) | [1.1](part00-intro.html#ch-1-1) · [1.2](part00-intro.html#ch-1-2) · [1.3](part00-intro.html#ch-1-3) |
 | 2 格式全景与规范参考 | [ch01-format-map.md](ch01-format-map.html) | [2.1](ch01-format-map.html#ch-2-1) · [2.2](ch01-format-map.html#ch-2-2) · [2.3](ch01-format-map.html#ch-2-3) · [2.4](ch01-format-map.html#ch-2-4) · [2.5](ch01-format-map.html#ch-2-5) · [2.6](ch01-format-map.html#ch-2-6) · [2.7](ch01-format-map.html#ch-2-7) · [2.8](ch01-format-map.html#ch-2-8) |
 | 3 通用地基 | [part02-foundation.md](part02-foundation.html) | [3.1](part02-foundation.html#ch-3-1) · [3.2](part02-foundation.html#ch-3-2) · [3.3](part02-foundation.html#ch-3-3) · [3.4](part02-foundation.html#ch-3-4) · [3.5](part02-foundation.html#ch-3-5) · [3.6](part02-foundation.html#ch-3-6) |
+
+**第二卷《文档格式解析》——逐族打通：从容器到语义**
+
+| 章 | 文件 | 章节 |
+|---|---|---|
 | 4 OOXML 家族 | [part03-ooxml.md](part03-ooxml.html) | [4.1](part03-ooxml.html#ch-4-1) · [4.2](part03-ooxml.html#ch-4-2) · [4.3](part03-ooxml.html#ch-4-3) · [4.4](part03-ooxml.html#ch-4-4) · [4.5](part03-ooxml.html#ch-4-5) · [4.6](part03-ooxml.html#ch-4-6) · [4.7](part03-ooxml.html#ch-4-7) · [4.8](part03-ooxml.html#ch-4-8) · [4.9](part03-ooxml.html#ch-4-9) |
 | 5 二进制 Office 逆向 | [part04-binary-office.md](part04-binary-office.html) | [5.1](part04-binary-office.html#ch-5-1) · [5.2](part04-binary-office.html#ch-5-2) · [5.3](part04-binary-office.html#ch-5-3) · [5.4](part04-binary-office.html#ch-5-4) · [5.5](part04-binary-office.html#ch-5-5) |
 | 6 PDF 解析 | [part05-pdf.md](part05-pdf.html) | [6.1](part05-pdf.html#ch-6-1) · [6.2](part05-pdf.html#ch-6-2) · [6.3](part05-pdf.html#ch-6-3) · [6.4](part05-pdf.html#ch-6-4) · [6.5](part05-pdf.html#ch-6-5) · [6.6](part05-pdf.html#ch-6-6) |
@@ -49,25 +55,31 @@ tags: ["Office", "文档引擎"]
 | 8 漫画、扫描书与元文件 | [part07-comic-metafile.md](part07-comic-metafile.html) | [8.1](part07-comic-metafile.html#ch-8-1) · [8.2](part07-comic-metafile.html#ch-8-2) · [8.3](part07-comic-metafile.html#ch-8-3) · [8.4](part07-comic-metafile.html#ch-8-4) · [8.5](part07-comic-metafile.html#ch-8-5) |
 | 9 轻量文本格式 | [part08-lightweight-text.md](part08-lightweight-text.html) | [9.1](part08-lightweight-text.html#ch-9-1) · [9.2](part08-lightweight-text.html#ch-9-2) · [9.3](part08-lightweight-text.html#ch-9-3) · [9.4](part08-lightweight-text.html#ch-9-4) |
 
-**第二卷《模型与排版》——把模型变成几何与像素**
+**第三卷《统一文档模型与格式转换》——只留一份语义真源**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
 | 10 统一中间表示 | [part09-model.md](part09-model.html) | [10.1](part09-model.html#ch-10-1) · [10.2](part09-model.html#ch-10-2) · [10.3](part09-model.html#ch-10-3) · [10.4](part09-model.html#ch-10-4) · [10.5](part09-model.html#ch-10-5) · [10.6](part09-model.html#ch-10-6) · [10.7](part09-model.html#ch-10-7) |
+
+**第四卷《排版与渲染引擎》——把模型变成几何与像素**
+
+| 章 | 文件 | 章节 |
+|---|---|---|
 | 11 排版引擎 | [part10-layout.md](part10-layout.html) | [11.1](part10-layout.html#ch-11-1) · [11.2](part10-layout.html#ch-11-2) · [11.3](part10-layout.html#ch-11-3) · [11.4](part10-layout.html#ch-11-4) · [11.5](part10-layout.html#ch-11-5) · [11.6](part10-layout.html#ch-11-6) · [11.7](part10-layout.html#ch-11-7) · [11.8](part10-layout.html#ch-11-8) · [11.9](part10-layout.html#ch-11-9) · [11.10](part10-layout.html#ch-11-10) · [11.11](part10-layout.html#ch-11-11) · [11.12](part10-layout.html#ch-11-12) · [11.13](part10-layout.html#ch-11-13) |
 | 12 绘制与输出后端 | [part11-render.md](part11-render.html) | [12.1](part11-render.html#ch-12-1) · [12.2](part11-render.html#ch-12-2) · [12.3](part11-render.html#ch-12-3) · [12.4](part11-render.html#ch-12-4) · [12.5](part11-render.html#ch-12-5) · [12.6](part11-render.html#ch-12-6) · [12.7](part11-render.html#ch-12-7) · [12.8](part11-render.html#ch-12-8) |
 
-**第三卷《编辑与产品化》——把像素变回可编辑、可保存的产品**
+**第五卷《编辑、回写与工程质量》——把像素变回可编辑、可保存、可验证的文件**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
 | 13 编辑、回写与产品化 | [part12-edit-product.md](part12-edit-product.html) | [13.1](part12-edit-product.html#ch-13-1) · [13.2](part12-edit-product.html#ch-13-2) · [13.3](part12-edit-product.html#ch-13-3) · [13.4](part12-edit-product.html#ch-13-4) · [13.5](part12-edit-product.html#ch-13-5) · [13.6](part12-edit-product.html#ch-13-6) · [13.7](part12-edit-product.html#ch-13-7) · [13.8](part12-edit-product.html#ch-13-8) · [13.9](part12-edit-product.html#ch-13-9) · [13.10](part12-edit-product.html#ch-13-10) |
 | 14 工程方法论、性能与宿主 | [part13-methodology.md](part13-methodology.html) | [14.1](part13-methodology.html#ch-14-1) · [14.2](part13-methodology.html#ch-14-2) · [14.3](part13-methodology.html#ch-14-3) · [14.4](part13-methodology.html#ch-14-4) · [14.5](part13-methodology.html#ch-14-5) · [14.6](part13-methodology.html#ch-14-6) |
+| 18 架构演进与性能硬仗 | [part17-architecture-perf.md](part17-architecture-perf.html) | [18.0 演进谱系](part17-architecture-perf.html#ch-18-0) · [18.1 WASM → 服务端](part17-architecture-perf.html#ch-18-1) · [18.2 大文档 cliff](part17-architecture-perf.html#ch-18-2) · [18.3 增量重算](part17-architecture-perf.html#ch-18-3) · [18.4 内存战役](part17-architecture-perf.html#ch-18-4) · [18.5 病态基线](part17-architecture-perf.html#ch-18-5) · [18.6 一字之差 8.8 倍](part17-architecture-perf.html#ch-18-6) · [18.7 自以为在省](part17-architecture-perf.html#ch-18-7) · [18.8 内核能力的外部集成](part17-architecture-perf.html#ch-18-8) |
 
-**第四卷《AI 原生内核》——让概率性的调用者安全地操作确定性文档**
+**第六卷《AI 原生文档内核》——让概率性的调用者安全地操作确定性文档**
 
-> 前三卷的世界是确定性的：同样的字节，永远同样的结果。
-> 第四卷多了一个**概率性的调用者**：它可能选错工具、可能打转、可能自信地胡说。
+> 前五卷的世界是确定性的：同样的字节，永远同样的结果。
+> 第六卷多了一个**概率性的调用者**：它可能选错工具、可能打转、可能自信地胡说。
 > 这一卷不讨论"怎么让 AI 更聪明"，只讨论**怎么让它改坏了能撤回**。
 
 | 章 | 文件 | 章节 |
@@ -75,15 +87,7 @@ tags: ["Office", "文档引擎"]
 | 15 确定性内核 × 概率性模型 | [part14-ai-bridge.md](part14-ai-bridge.html) | [15.1 为什么不喂 XML](part14-ai-bridge.html#ch-15-1) · [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) · [15.3 降维与回编](part14-ai-bridge.html#ch-15-3) |
 | 16 Agent 原子工具设计学 | [part15-agent-tools.md](part15-agent-tools.html) | [16.1 死循环三道闸](part15-agent-tools.html#ch-16-1) · [16.2 工具五字段](part15-agent-tools.html#ch-16-2) · [16.3 快慢分离](part15-agent-tools.html#ch-16-3) |
 | 17 事务、Diff 与人机回环 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [17.1 事务边界](part16-sandbox-diff.html#ch-17-1) · [17.2 回滚的诚实边界](part16-sandbox-diff.html#ch-17-2) · [17.3 三本账](part16-sandbox-diff.html#ch-17-3) · [17.4 人机回环](part16-sandbox-diff.html#ch-17-4) |
-**第五卷《架构与性能硬仗》——复盘：这些机制为什么长成这样**
 
-> 前四卷讲「这套东西长什么样」，这一卷讲「它是怎么变成现在这样的」。
-> 每一节都从一个**具体的失败**或**一个具体的倍数**出发：
-> 一次 4 GiB 的 OOM、一张被转码三次的图、一行只差 `Data!` 的公式。
-
-| 章 | 文件 | 章节 |
-|---|---|---|
-| 18 架构演进与性能硬仗 | [part17-architecture-perf.md](part17-architecture-perf.html) | [18.0 演进谱系](part17-architecture-perf.html#ch-18-0) · [18.1 WASM → 服务端](part17-architecture-perf.html#ch-18-1) · [18.2 大文档 cliff](part17-architecture-perf.html#ch-18-2) · [18.3 增量重算](part17-architecture-perf.html#ch-18-3) · [18.4 内存战役](part17-architecture-perf.html#ch-18-4) · [18.5 病态基线](part17-architecture-perf.html#ch-18-5) · [18.6 一字之差 8.8 倍](part17-architecture-perf.html#ch-18-6) · [18.7 自以为在省](part17-architecture-perf.html#ch-18-7) · [18.8 把内核借出去](part17-architecture-perf.html#ch-18-8) |
 **贯穿式侧栏（不占章号，任意处可跳读）**
 
 | 文件 | 什么时候看 |
@@ -97,6 +101,7 @@ tags: ["Office", "文档引擎"]
 |---|---|
 | [appendix.md](appendix.html) | [A 术语表](appendix.html#app-a) · [B 单位换算](appendix.html#app-b) · [C 嗅探决策树](appendix.html#app-c) · [D 踩坑总表](appendix.html#app-d) · [E 包结构速查](appendix.html#app-e) · [F 症状速查](appendix.html#app-f) |
 | [lab.md](lab.html) | **G 动手实验台**：[L1 拆包](lab.html#lab-1) · [L2 命令行](lab.html#lab-2) · [L3 探针](lab.html#lab-3) · [L4 加工具](lab.html#lab-4) |
+| [references.md](references.html) | **H 参考文献与规范清单**：规范编号、实现参考、实验复现条件 |
 
 ---
 
@@ -176,6 +181,9 @@ tags: ["Office", "文档引擎"]
 | 中文 | 英文 / 源码符号 | 一句话注解 |
 |---|---|---|
 | 文档内核 | document kernel | 只负责「字节 ↔ 语义 ↔ 版面」的确定性部分，不含 UI 与业务 |
+| 部件 | Part | OOXML 包内的逻辑单元，有固定的内容类型；不能按文件名猜用途 |
+| 关系 | Relationship | Part 之间的有向引用（`.rels`），是定位资源的唯一正规入口 |
+| 文本运行段 | Run | 共享同一组字符属性的连续文本；编辑的最小单元 |
 | 中间表示 | IR, intermediate representation | 各格式解析后的统一语义树；全书唯一的语义真源 |
 | 文档世界 | document world | `flow` 流式 / `grid` 网格 / `canvas` 画布 / `fixed` 固定页，决定「页从哪来」 |
 | 解析深度 | L0–L3 | 认得 / 拆开 / 读懂 / 写回；L1 是绝大多数「打不开」的分水岭 |
@@ -184,9 +192,10 @@ tags: ["Office", "文档引擎"]
 | 幂等 | idempotent | 同一份输入反复转换、反复回写，结果字节级或结构级不变 |
 | 不可变寻址 | immutable addressing | 编辑以元素 ID / 选择器定位，格式变号不会让地址失效 |
 | 保真度 | fidelity | 回写后与原件在结构、版面、像素三个层面的偏差度量 |
+| 往返保真 | round-trip fidelity | 读入 → 写回 → 再读入，未修改内容是否保持；比“能打开”更强的验收口径 |
 | 人机回环 | human-in-the-loop | 模型给建议稿、人授权落地，落地前可预演、可回滚 |
 
-术语表另有[附录 A](appendix.html#app-a)，按字母序收全量词条。
+规范依据、开源实现与本书实验的引用约定见[附录 H](references.html)；全量词条见[附录 A](appendix.html#app-a)。
 
 ---
 
@@ -239,14 +248,15 @@ cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_pn
 
 | 范围 | 状态 |
 |---|---|
-| 第一卷 第 1–9 章 | ✅ 已成稿 |
-| 第二卷 第 10–12 章 | ✅ 已成稿 |
-| 第三卷 第 13–14 章（14.5 / 14.6 已扩写） | ✅ 已成稿 |
-| 第四卷 第 15–17 章 | ✅ 已成稿 |
-| 第五卷 第十八章（架构演进与性能战役，含实测 A/B 数据） | ✅ 已成稿 |
+| 第一卷 第 1–3 章 | ✅ 已成稿 |
+| 第二卷 第 4–9 章 | ✅ 已成稿 |
+| 第三卷 第 10 章 | ✅ 已成稿 |
+| 第四卷 第 11–12 章 | ✅ 已成稿 |
+| 第五卷 第 13、14、18 章（14.5 / 14.6 已扩写） | ✅ 已成稿 |
+| 第六卷 第 15–17 章 | ✅ 已成稿 |
 | 两个侧栏（心智模型 / 事故解剖室） | ✅ 已成稿 |
-| 附录 A–F / 附录 G 实验台 | ✅ 已成稿 |
-| 总大纲（含写作顺序与规模） | [OUTLINE.md](OUTLINE.html) |
+| 附录 A–F / 附录 G 实验台 / 附录 H 文献清单 | ✅ 已成稿 |
+| 出版版目标目录（六卷二十二章）与缺口对照 | [OUTLINE.md](OUTLINE.html) |
 
 ### 三条建议读法
 
@@ -256,3 +266,35 @@ cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_pn
    再看代价（事务 / 回滚 / diff 三本账），再回头补解析与排版。
 3. **按症状读**：[附录 F](appendix.html#app-f) 或 [事故解剖室](postmortems.html) 找现象 →
    跳到对应章 → 顺“前置”行往上追。这条路线最快，但只适合救火。
+
+---
+
+## 写作规范（三层文风）
+
+全书不追求统一成学术腔，而是把文字分成三层，各用各的语域——这是能同时保持严谨与可读的关键。
+
+| 层次 | 用于 | 要求 | 示例 |
+|---|---|---|---|
+| 专业叙述 | 原理、规范、算法、架构 | 准确、客观、有出处；不用第一人称口语，不用夸张副词 | 「OOXML 使用 OPC 作为包组织机制，各 Part 通过 Relationship 建立引用；内容类型声明与关系定义必须分别处理。」 |
+| 工程实践 | 代码、实验、实现步骤 | 具体、直接、可复现；给输入、给输出、给判据 | 「解析图片时不能假设它位于 `word/media/` 固定路径，应从关系表取目标 Part，并按关系类型判断对象。」 |
+| 经验与故事 | 事故分析、设计取舍 | 保留个人风格与叙事张力，但结论必须落回判据 | 「这个问题最初不报任何异常：文件能打开、页面也正常。真正的代价出现在保存后——界面里删掉的图，ZIP 包里还在。」 |
+
+**用词替换约定**（口语 → 出版表述）：手搓 → 自主实现 / 从零构建；血泪经验 → 工程实践与经验总结；翻车点 → 典型故障 / 实现陷阱；天书 → 无法正确提取的文本内容；死循环解剖 → 死循环问题分析；把内核借出去 → 内核能力的外部集成；三笔债 → 三类工程代价。
+
+**类比纪律**：类比只用于建立直觉，不能代替定义。每个类比出现后，必须在同一节给出正式定义与判据（「俄罗斯方块」「毛坯房与精装修」这类保留在[心智模型集](mental-models.html)里，正文以定义为准）。
+
+### 每章的知识闭环
+
+每章按十二段展开：学习目标 → 技术背景与问题定义 → 核心概念与术语 → 原理与规范依据 → 数据结构与算法 → 核心代码 → 完整案例 → 常见故障 → 测试与验证 → 本章总结 → 思考题 → 参考资料。篇幅短的章节可以合并段落，但不能缺环节：**没有测试的结论一律标注「待验证」**。
+
+### 严谨性边界
+
+三类容易越界的表述，本书一律按下列口径写：
+
+| 容易写成 | 本书的写法 |
+|---|---|
+| 「OOXML 是语义真源」 | 这是参考实现的架构选择，不是标准规定；同时给出替代方案与代价 |
+| 「老格式统一归一化到 OOXML」 | 必须列出映射不上的语义与信息损失清单 |
+| 「逐像素一致」 | 只在字体、度量、参数、后端、DPI 受控时成立；跨平台区分语义/几何/像素三级一致性 |
+| 「某方案慢 / 快」 | 给出软件版本、文件规模、机器条件与测试方法 |
+| 「能看 60%、能改 40%」 | 不给统计口径就不写比例，改为定性描述 + 可量化的案例数据 |

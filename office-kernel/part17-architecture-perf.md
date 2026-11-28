@@ -1,7 +1,8 @@
 ---
 title: "第十八章 架构演进与性能硬仗"
 sub: "18"
-vol: "第五卷 · 架构与性能硬仗"
+vol: "第五卷 · 编辑、回写与工程质量"
+vol_short: "第五卷 · 编辑与质量"
 order: 17
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part16-sandbox-diff.html"
 nav_prev_title: "第十七章 事务、Diff 与人机回环"
 nav_next: "/office-kernel/appendix.html"
 nav_next_title: "附录 A–F"
+level: "深入"
+prereq: "第十一章、第十三章"
+goals:
+  - "复原运行形态的四次迁移及其触发条件"
+  - "处理大文档的流式与内存预算"
+  - "用可复现的 A/B 说明每一次优化与回滚"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

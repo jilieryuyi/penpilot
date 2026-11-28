@@ -1,7 +1,8 @@
 ---
 title: "第十七章 事务、Diff 与人机回环"
 sub: "17"
-vol: "第四卷 · AI 原生内核"
+vol: "第六卷 · AI 原生文档内核"
+vol_short: "第六卷 · AI 内核"
 order: 16
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part15-agent-tools.html"
 nav_prev_title: "第十六章 Agent 原子工具设计学"
 nav_next: "/office-kernel/part17-architecture-perf.html"
 nav_next_title: "第十八章 架构演进与性能硬仗"
+level: "深入"
+prereq: "第十六章"
+goals:
+  - "划定事务边界，并诚实说明回滚的边界"
+  - "维护字节/结构/像素三本账，各自能回答什么问题"
+  - "设计人机回环：建议稿、授权与可撤销"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

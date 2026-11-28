@@ -2,6 +2,7 @@
 title: "附录 G 动手实验台"
 sub: "附G"
 vol: "附录"
+vol_short: "附录"
 order: 19
 book: true
 date: "2026-11-27"
@@ -9,6 +10,12 @@ desc: "四级动手实验：从认得字节到写回文档，每级都能验证�
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/appendix.html"
 nav_prev_title: "附录 A–F"
+nav_next: "/office-kernel/references.html"
+nav_next_title: "附录 H 参考文献与规范清单"
+level: "入门"
+prereq: "第一至三章"
+goals:
+  - "四级实验：认得字节 → 跑起来 → 加探针 → 加工具"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

@@ -2,7 +2,23 @@
 layout: default
 ---
 <article class="book">
-  <p class="crumb"><a href="{{ '/' | relative_url }}">← 返回全书目录</a> · <a href="{{ '/catalog.html' | relative_url }}">章节表</a></p>
+  <p class="crumb"><a href="{{ '/' | relative_url }}">← 返回全书目录</a> · <a href="{{ '/catalog.html' | relative_url }}">章节表</a>{% if page.vol %} · {{ page.vol }}{% endif %}</p>
+
+  {% if page.goals or page.level %}
+  <aside class="chap-meta">
+    <div class="cm-head">
+      {% if page.level %}<span class="lv lv-{{ page.level }}">{{ page.level }}</span>{% endif %}
+      {% if page.vol %}<span class="cm-vol">{{ page.vol }}</span>{% endif %}
+    </div>
+    {% if page.goals %}
+    <p class="cm-title">读完本章，你能</p>
+    <ul class="cm-goals">
+      {% for g in page.goals %}<li>{{ g }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if page.prereq %}<p class="cm-prereq"><strong>前置：</strong>{{ page.prereq }}</p>{% endif %}
+  </aside>
+  {% endif %}
 
   <div class="prose">
     {{ content }}

@@ -1,7 +1,8 @@
 ---
 title: "第十六章 Agent 原子工具设计学"
 sub: "16"
-vol: "第四卷 · AI 原生内核"
+vol: "第六卷 · AI 原生文档内核"
+vol_short: "第六卷 · AI 内核"
 order: 15
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part14-ai-bridge.html"
 nav_prev_title: "第十五章 确定性内核 × 概率性模型"
 nav_next: "/office-kernel/part16-sandbox-diff.html"
 nav_next_title: "第十七章 事务、Diff 与人机回环"
+level: "深入"
+prereq: "第十五章"
+goals:
+  - "用三道闸拦住空转：轮次/调用数、停滞检测、事务边界"
+  - "给每个工具定契约：输入、输出、错误、幂等、代价"
+  - "快慢分离，让一次调用只做一件事"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

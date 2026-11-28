@@ -1,7 +1,8 @@
 ---
 title: "第十三章 编辑与产品化"
 sub: "13"
-vol: "第三卷 · 编辑与产品化"
+vol: "第五卷 · 编辑、回写与工程质量"
+vol_short: "第五卷 · 编辑与质量"
 order: 12
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part11-render.html"
 nav_prev_title: "第十二章 渲染后端"
 nav_next: "/office-kernel/part13-methodology.html"
 nav_next_title: "第十四章 方法论"
+level: "深入"
+prereq: "第十章、第十二章"
+goals:
+  - "以 run 为最小单元做结构化编辑"
+  - "实现命中测试、选择与拖拽的交互模型"
+  - "打通回写与保真：改了什么、没改什么都能证明"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

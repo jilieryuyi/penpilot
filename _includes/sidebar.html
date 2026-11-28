@@ -10,7 +10,7 @@
 
     {%- for v in vols %}
     <details class="tree-group" open>
-      <summary>{{ v.name }}</summary>
+      <summary>{{ v.items.first.vol_short | default: v.name }}</summary>
       <ul>
         {%- for b in v.items %}
         {%- assign tocpage = site.data.toc.pages | where: "url", b.url | first -%}

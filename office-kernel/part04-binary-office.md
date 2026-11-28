@@ -1,7 +1,8 @@
 ---
 title: "第五章 二进制 Office"
 sub: "5"
-vol: "第一卷 · 格式与解析"
+vol: "第二卷 · 文档格式解析"
+vol_short: "第二卷 · 格式解析"
 order: 4
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part03-ooxml.html"
 nav_prev_title: "第四章 OOXML 家族"
 nav_next: "/office-kernel/part05-pdf.html"
 nav_next_title: "第六章 PDF 解析"
+level: "深入"
+prereq: "第三章、第四章"
+goals:
+  - "定位 CFB 目录流、按 FIB 还原片段表与文本"
+  - "读出旧版 doc/xls/ppt 的结构化内容"
+  - "明确「归一化到 OOXML」的损失边界"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

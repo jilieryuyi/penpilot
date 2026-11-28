@@ -1,7 +1,9 @@
 # ---------- 基本信息 ----------
-title: 手搓 Office 内核
-tagline: 从字节到像素 · 用 Go 实现一个能打开、能排版、能编辑、能回写的文档引擎
-description: 一本逆向工程 + 引擎构造手记：容器、OOXML、PDF、电子书、排版、渲染与回写，每个结论背后都有代码、测试或一次真实的“打不开”事故。
+title: 文档引擎
+subtitle: 从文件解析到排版渲染与智能编辑
+series: 手搓 Office 内核 · 技术专著
+tagline: Office、PDF、电子书格式解析与编辑内核实战
+description: 从文件最底层的字节结构出发，逐步构建一个能读懂、能呈现、能编辑、能写回、并能与 AI 安全协作的文档处理引擎。
 author: 黄药师
 lang: zh-CN
 timezone: Asia/Shanghai

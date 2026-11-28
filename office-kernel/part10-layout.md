@@ -1,7 +1,8 @@
 ---
 title: "第十一章 排版引擎"
 sub: "11"
-vol: "第二卷 · 模型与排版"
+vol: "第四卷 · 排版与渲染引擎"
+vol_short: "第四卷 · 排版渲染"
 order: 10
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part09-model.html"
 nav_prev_title: "第十章 统一文档模型"
 nav_next: "/office-kernel/part11-render.html"
 nav_next_title: "第十二章 渲染后端"
+level: "深入"
+prereq: "第十章"
+goals:
+  - "串起排版流水线，并说明每一段的可缓存性"
+  - "做对字体度量与断行：禁则、混排、超长词"
+  - "处理表格、浮动、分页分节与增量的依赖"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

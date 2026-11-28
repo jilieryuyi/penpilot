@@ -1,7 +1,8 @@
 ---
 title: "第十章 统一文档模型"
 sub: "10"
-vol: "第二卷 · 模型与排版"
+vol: "第三卷 · 统一文档模型与格式转换"
+vol_short: "第三卷 · 统一模型"
 order: 9
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part08-lightweight-text.html"
 nav_prev_title: "第九章 轻量文本格式"
 nav_next: "/office-kernel/part10-layout.html"
 nav_next_title: "第十一章 排版引擎"
+level: "深入"
+prereq: "第二卷任一格式解析章节"
+goals:
+  - "设计只存一份的语义真源，并划清与排版派生物的关系"
+  - "实现元素、run、选择器与稳定地址"
+  - "统一单位、坐标与编号空间，避免两处真源"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

@@ -1,7 +1,8 @@
 ---
 title: "第四章 OOXML 家族"
 sub: "4"
-vol: "第一卷 · 格式与解析"
+vol: "第二卷 · 文档格式解析"
+vol_short: "第二卷 · 格式解析"
 order: 3
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part02-foundation.html"
 nav_prev_title: "第三章 通用地基"
 nav_next: "/office-kernel/part04-binary-office.html"
 nav_next_title: "第五章 二进制 Office"
+level: "深入"
+prereq: "第三章；熟悉 XML 命名空间"
+goals:
+  - "解析 OPC 包、Content Types 与关系网，理解「两份账」为何必须对齐"
+  - "读懂 WordprocessingML 正文流、样式表与编号"
+  - "掌握 xlsx 三张核心 part 与 pptx 继承链的差异"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

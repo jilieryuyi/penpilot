@@ -4,9 +4,14 @@ sub: "序"
 vol: "前言 · 速读与复盘"
 order: -1
 book: true
+level: "进阶"
 date: "2026-11-27"
 desc: "真实事故按同一套结构解剖，重点在“误判方向”那一节。"
 tags: ["Office", "文档引擎"]
+prereq: "第一至三章"
+goals:
+  - "按「症状 → 误判 → 真因 → 判据」复盘 9 个真实事故"
+  - "识别自己排查时的第一反应错在哪"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

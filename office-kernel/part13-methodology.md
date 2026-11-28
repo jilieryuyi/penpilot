@@ -1,7 +1,8 @@
 ---
 title: "第十四章 方法论"
 sub: "14"
-vol: "第三卷 · 编辑与产品化"
+vol: "第五卷 · 编辑、回写与工程质量"
+vol_short: "第五卷 · 编辑与质量"
 order: 13
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part12-edit-product.html"
 nav_prev_title: "第十三章 编辑与产品化"
 nav_next: "/office-kernel/part14-ai-bridge.html"
 nav_next_title: "第十五章 确定性内核 × 概率性模型"
+level: "进阶"
+prereq: "第十一章（建议先读，再回看本章）"
+goals:
+  - "把主观判断换成可回归的量：断言、探针、基准"
+  - "建立保真度测试与视觉差异比对"
+  - "给性能设预算，并让回归门禁守住它"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

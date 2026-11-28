@@ -272,3 +272,133 @@ a:hover { text-decoration: underline; }
 
 pre.mermaid-fallback { border-style: dashed; }
 .mermaid-tip { font-size: 12px; color: var(--ink-soft); text-align: center; }
+
+/* ================= 出版版组件（书名页 / 路线图 / 章级元数据 / 代码复制） ================= */
+
+/* 书名页 */
+.hero.cover {
+  display: flex; align-items: center; gap: 40px;
+  padding: 48px 0 40px; border-bottom: 2px solid var(--line);
+  background: linear-gradient(180deg, #fbf8f1 0%, transparent 100%);
+}
+.hero.cover .hero-main { flex: 1 1 auto; min-width: 0; max-width: 760px; }
+.hero.cover .cover-art {
+  flex: 0 0 320px; margin: 0;
+}
+.hero.cover .cover-art a { display: block; }
+.hero.cover .cover-art img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 10px 26px rgba(31, 42, 55, .16);
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+.hero.cover .cover-art a:hover img {
+  box-shadow: 0 14px 34px rgba(31, 42, 55, .24); transform: translateY(-2px);
+}
+.hero.cover .series {
+  font-size: 12px; letter-spacing: .18em; color: var(--ink-soft);
+  text-transform: none; margin: 0 0 14px;
+}
+.hero.cover h1 {
+  font-size: 40px; line-height: 1.25; margin: 0 0 10px; letter-spacing: .02em;
+}
+.hero.cover .subtitle {
+  font-size: 19px; color: var(--ink); margin: 0 0 8px; letter-spacing: .04em;
+}
+.hero.cover .tagline {
+  font-size: 14px; color: var(--ink-soft); margin: 0 0 20px;
+}
+.hero.cover .stats { margin-top: 6px; }
+
+/* 技术路线图 */
+.roadmap {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 18px 0 26px;
+}
+.rm-step {
+  flex: 1 1 150px; min-width: 140px; padding: 12px 14px; border: 1px solid var(--line);
+  border-radius: 8px; background: #fdfbf6; display: flex; flex-direction: column; gap: 4px;
+}
+.rm-step .rm-no { font-size: 11px; letter-spacing: .14em; color: var(--accent); }
+.rm-step strong { font-size: 15px; line-height: 1.35; }
+.rm-step em { font-style: normal; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+.rm-arrow { align-self: center; color: var(--line-strong, #b9b1a2); font-size: 16px; }
+
+/* 阅读路线 */
+.routes li { margin-bottom: 10px; }
+
+/* 六卷导读表 */
+.vol-table td:last-child, .vol-map td:last-child { white-space: nowrap; }
+
+/* 章级元数据卡 */
+.chap-meta {
+  margin: 18px 0 26px; padding: 14px 18px; border: 1px solid var(--line);
+  border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: #fbf8f1;
+  font-size: 14px;
+}
+.cm-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.cm-vol { font-size: 12px; color: var(--ink-soft); letter-spacing: .06em; }
+.cm-title { margin: 0 0 6px; font-weight: 600; font-size: 13px; color: var(--ink-soft); }
+.cm-goals { margin: 0 0 8px; padding-left: 20px; }
+.cm-goals li { margin-bottom: 4px; }
+.cm-prereq { margin: 0; font-size: 13px; color: var(--ink-soft); }
+
+/* 难度徽章 */
+.lv {
+  display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--line); color: var(--ink-soft); background: #fff;
+  white-space: nowrap;
+}
+.lv-入门 { border-color: #9dbf9d; color: #3f6b3f; background: #f2f8f2; }
+.lv-进阶 { border-color: #d3b784; color: #7c5a20; background: #fdf6e6; }
+.lv-深入 { border-color: #b79a9a; color: #7a3b3b; background: #fbf0f0; }
+.lv-参考 { border-color: #b9b1a2; color: #6b6558; background: #f5f3ee; }
+
+/* 章节表按卷 */
+.vol-map { width: 100%; }
+.vol-map td:nth-child(3) { width: 64px; }
+
+/* 作者与资源 */
+.about-author { display: flex; justify-content: flex-start; margin: 28px 0 0; }
+
+/* 代码块复制按钮 */
+.code-copy {
+  position: absolute; top: 8px; right: 8px; padding: 2px 10px; font-size: 12px;
+  border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  color: var(--ink-soft); cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+.has-copy { position: relative; }
+.has-copy:hover .code-copy, .code-copy:focus { opacity: 1; }
+.code-copy.done { color: var(--accent); border-color: var(--accent); }
+
+/* 路线图：横向不换行，窄屏横向滚动，避免箭头与方块错位 */
+.roadmap { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+.roadmap .rm-step { flex: 0 0 168px; }
+
+/* 路线图改为等宽网格（不再需要箭头） */
+.roadmap {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px; overflow: visible; flex-wrap: initial;
+}
+.roadmap .rm-step { flex: none; }
+
+/* 章节表首列不换行 */
+.vol-map th:first-child, .vol-map td:first-child {
+  width: 54px; white-space: nowrap; text-align: center;
+}
+
+/* ================= 封面（书名页右侧竖版书封）响应式 =================
+   ★ 必须放在 .hero.cover 定义之后：同优先级选择器靠后生效，
+     写在前面的媒体查询会被基础规则覆盖（踩过一次）。 */
+@media (max-width: 900px) {
+  .hero.cover {
+    flex-direction: column; align-items: flex-start; gap: 26px;
+    padding: 36px 0 32px;
+  }
+  .hero.cover .cover-art { flex: 0 0 auto; width: 260px; }
+  .hero.cover .hero-main { max-width: none; }
+}
+@media (max-width: 560px) {
+  .hero.cover .cover-art { width: 200px; }
+  .hero.cover h1 { font-size: 30px; }
+  .hero.cover .subtitle { font-size: 16px; }
+}

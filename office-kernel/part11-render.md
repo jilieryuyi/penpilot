@@ -1,7 +1,8 @@
 ---
 title: "第十二章 渲染后端"
 sub: "12"
-vol: "第二卷 · 模型与排版"
+vol: "第四卷 · 排版与渲染引擎"
+vol_short: "第四卷 · 排版渲染"
 order: 11
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part10-layout.html"
 nav_prev_title: "第十一章 排版引擎"
 nav_next: "/office-kernel/part12-edit-product.html"
 nav_next_title: "第十三章 编辑与产品化"
+level: "深入"
+prereq: "第十一章"
+goals:
+  - "定下 Display list 契约：只描述画什么，不含画到哪"
+  - "让 Canvas / SVG / 位图 / PDF 后端行为一致"
+  - "处理文本选择、命中与剪裁的边界"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

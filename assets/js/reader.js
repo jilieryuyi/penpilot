@@ -202,6 +202,49 @@
     }
   }
 
+  /* ---------- 代码块复制按钮（按需生成，随内容切换自动补齐） ---------- */
+  function decorateCode() {
+    [].forEach.call(pane.querySelectorAll('pre'), function (pre) {
+      if (pre.closest('.mermaid-box') || pre.classList.contains('mermaid-fallback')) return;
+      if (pre.dataset.copyReady) return;
+      pre.dataset.copyReady = '1';
+      pre.classList.add('has-copy');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy';
+      btn.textContent = '复制';
+      btn.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        var text = (code || pre).textContent.replace(/\n*$/, '\n');
+        function done(ok) {
+          btn.textContent = ok ? '已复制' : '复制失败';
+          btn.classList.toggle('done', ok);
+          setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('done'); }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          done(ok);
+        }
+      });
+      pre.appendChild(btn);
+    });
+  }
+
+  decorateCode();
+  if (window.MutationObserver) {
+    new MutationObserver(decorateCode).observe(pane, { childList: true, subtree: true });
+  }
+
   bindNav();
   markActive(location.pathname, location.hash);
   if (location.hash) {

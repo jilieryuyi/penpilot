@@ -1,7 +1,8 @@
 ---
 title: "第七章 电子书家族"
 sub: "7"
-vol: "第一卷 · 格式与解析"
+vol: "第二卷 · 文档格式解析"
+vol_short: "第二卷 · 格式解析"
 order: 6
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part05-pdf.html"
 nav_prev_title: "第六章 PDF 解析"
 nav_next: "/office-kernel/part07-comic-metafile.html"
 nav_next_title: "第八章 漫画与元文件"
+level: "进阶"
+prereq: "第三章；第六章（PDF 的对象与流思路可复用）"
+goals:
+  - "解析 EPUB 的 OCF 容器、OPF 清单与 NCX 导航"
+  - "区分 MOBI7 与 KF8/AZW3 的判定与文本存储"
+  - "处理 CHM/HTML Help 的目录与压缩流"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

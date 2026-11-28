@@ -1,7 +1,8 @@
 ---
 title: "第六章 PDF 解析"
 sub: "6"
-vol: "第一卷 · 格式与解析"
+vol: "第二卷 · 文档格式解析"
+vol_short: "第二卷 · 格式解析"
 order: 5
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part04-binary-office.html"
 nav_prev_title: "第五章 二进制 Office"
 nav_next: "/office-kernel/part06-ebook.html"
 nav_next_title: "第七章 电子书家族"
+level: "深入"
+prereq: "第三章；了解 PostScript 基本概念会有帮助"
+goals:
+  - "建立 PDF 对象模型与 xref / 对象流 / 增量更新的关系"
+  - "解读内容流、字体编码与 ToUnicode，解决复制乱码"
+  - "处理滤镜、图片与损坏文件，容错优先于严格校验"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

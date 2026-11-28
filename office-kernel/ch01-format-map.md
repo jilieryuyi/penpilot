@@ -1,7 +1,8 @@
 ---
 title: "第二章 格式全景"
 sub: "2"
-vol: "第一卷 · 格式与解析"
+vol: "第一卷 · 文档世界与基础原理"
+vol_short: "第一卷 · 基础原理"
 order: 1
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part00-intro.html"
 nav_prev_title: "第一章 导读"
 nav_next: "/office-kernel/part02-foundation.html"
 nav_next_title: "第三章 通用地基"
+level: "入门"
+prereq: "第一章；会用命令行查看文件头"
+goals:
+  - "按字节形态把常见文档格式归入三种形态"
+  - "建立「格式身份证表」：魔数、容器、文档世界、难度、能否写回"
+  - "理解判定顺序为什么不能随意排列，并能在真实文件上验证"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>

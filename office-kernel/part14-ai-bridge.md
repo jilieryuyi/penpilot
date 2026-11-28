@@ -1,7 +1,8 @@
 ---
 title: "第十五章 确定性内核 × 概率性模型"
 sub: "15"
-vol: "第四卷 · AI 原生内核"
+vol: "第六卷 · AI 原生文档内核"
+vol_short: "第六卷 · AI 内核"
 order: 14
 book: true
 date: "2026-11-27"
@@ -11,6 +12,12 @@ nav_prev: "/office-kernel/part13-methodology.html"
 nav_prev_title: "第十四章 方法论"
 nav_next: "/office-kernel/part15-agent-tools.html"
 nav_next_title: "第十六章 Agent 原子工具设计学"
+level: "深入"
+prereq: "第十三章"
+goals:
+  - "说清为什么不把 XML 直接喂给模型"
+  - "实现不可变寻址，让多轮操作引用不失效"
+  - "设计降维与回编：语义损失可控、可校验"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
