@@ -1,24 +1,18 @@
 {%- if page.lang == "en" -%}{%- assign books = site.pages | where: "lang", "en" | where_exp: "p", "p.book == true" | sort: "order" -%}{%- else -%}{%- assign books = site.pages | where_exp: "p", "p.book == true" | where_exp: "p", "p.lang != 'en'" | sort: "order" -%}{%- endif -%}
 {%- assign vols = books | group_by: "vol" -%}
 {%- assign L = site.data.book.now.labels -%}
-{%- comment -%}
-  三分区：导读（前言）/ 正文（六卷）/ 参考（附录）。
-  分区名取自 _data/book.yml 的 labels.nav_*，分类按 vol 名推导，不硬编码章号。
-{%- endcomment -%}
 {%- assign zone_keys = 'guide,body,ref' | split: ',' -%}
 <aside class="sidebar">
   <div class="tree-search">
-    <input type="search" id="treeSearch" placeholder="搜索章节 / 小节（如 3.1）" autocomplete="off" spellcheck="false" aria-label="搜索目录">
-    <button type="button" class="tree-search-clear" id="treeSearchClear" aria-label="清空">×</button>
+    <input type="search" id="treeSearch" placeholder="{% if page.lang == 'en' %}Search chapters / sections (e.g. 3.1){% else %}搜索章节 / 小节（如 3.1）{% endif %}" autocomplete="off" spellcheck="false" aria-label="{% if page.lang == 'en' %}Search contents{% else %}搜索目录{% endif %}">
+    <button type="button" class="tree-search-clear" id="treeSearchClear" aria-label="{% if page.lang == 'en' %}Clear search{% else %}清空{% endif %}">×</button>
   </div>
   <nav class="tree" id="tree">
     <a class="tree-link tree-link--home{% if page.url == '/' or page.url == '/en/' %} active{% endif %}" href="{% if page.lang == 'en' %}{{ '/en/' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}">{% if page.lang == 'en' %}Overview{% else %}总览{% endif %}</a>
-
     {%- for zk in zone_keys -%}
       {%- assign zlabel = L.nav_body | default: '正文' -%}{%- if page.lang == 'en' -%}{%- assign zlabel = 'Main Text' -%}{%- endif -%}
       {%- if zk == 'guide' -%}{%- assign zlabel = L.nav_guide | default: '导读' -%}{%- if page.lang == 'en' -%}{%- assign zlabel = 'Introduction' -%}{%- endif -%}{%- endif -%}
       {%- if zk == 'ref' -%}{%- assign zlabel = L.nav_ref | default: '参考' -%}{%- if page.lang == 'en' -%}{%- assign zlabel = 'References' -%}{%- endif -%}{%- endif -%}
-      {%- comment -%} 先数一遍：本分区没有内容就不输出分区头，避免空标题 {%- endcomment -%}
       {%- assign zcount = 0 -%}
       {%- for v in vols -%}
         {%- assign vz = 'body' -%}
@@ -41,17 +35,15 @@
             {%- assign tocpage = site.data.toc.pages | where: "url", b.url | first -%}
             <li class="tree-node{% if page.url == b.url %} open active{% endif %}" data-url="{{ b.url }}">
               <div class="tree-row">
-                <a href="{{ b.url | relative_url }}" data-section="{{ b.url }}"
-                   class="tree-item{% if page.url == b.url %} active{% endif %}">{{ b.title }}</a>
+                <a href="{{ b.url | relative_url }}" data-section="{{ b.url }}" class="tree-item{% if page.url == b.url %} active{% endif %}">{{ b.title }}</a>
                 {%- if tocpage and tocpage.sections.size > 0 %}
-                <button type="button" class="tree-caret" aria-label="展开小节" aria-expanded="false"></button>
+                <button type="button" class="tree-caret" aria-label="{% if page.lang == 'en' %}Expand sections{% else %}展开小节{% endif %}" aria-expanded="false"></button>
                 {%- endif %}
               </div>
               {%- if tocpage and tocpage.sections.size > 0 %}
               <ul class="tree-sub">
                 {%- for s in tocpage.sections %}
-                <li><a href="{{ b.url | relative_url }}#{{ s.id }}" data-section="{{ b.url }}#{{ s.id }}"
-                       class="tree-subitem">{{ s.title }}</a></li>
+                <li><a href="{{ b.url | relative_url }}#{{ s.id }}" data-section="{{ b.url }}#{{ s.id }}" class="tree-subitem">{{ s.title }}</a></li>
                 {%- endfor %}
               </ul>
               {%- endif %}
@@ -63,7 +55,6 @@
       </div>
       {%- endif -%}
     {%- endfor %}
-
     <div class="tree-zone tree-zone--tools">
       {% if page.lang == "en" %}<a class="tree-link{% if page.url == '/en/catalog.html' %} active{% endif %}" href="{{ '/en/catalog.html' | relative_url }}">Contents</a><a class="tree-link{% if page.url == '/en/about.html' %} active{% endif %}" href="{{ '/en/about.html' | relative_url }}">About</a>{% else %}<a class="tree-link{% if page.url == '/catalog.html' %} active{% endif %}" href="{{ '/catalog.html' | relative_url }}">目录</a><a class="tree-link{% if page.url == '/about.html' %} active{% endif %}" href="{{ '/about.html' | relative_url }}">关于</a>{% endif %}
     </div>
