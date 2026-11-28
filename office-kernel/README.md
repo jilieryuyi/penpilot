@@ -11,11 +11,10 @@ tags: ["Office", "文档引擎"]
 
 > 副题：**Office、PDF、电子书格式解析与编辑内核实战**
 >
-> 本书讲的是如何从文件最底层的字节结构出发，建起一个能读懂、能呈现、能编辑、能写回、也能安全交给 AI 修改的文档引擎（document engine）。
-> 它不是"API 用法书"，也不是项目开发日志：每一章都按「原理 → 规范依据 → 数据结构与算法 → 代码 → 案例 → 故障 → 测试」逐段展开
-> （这是章级十二段结构的浓缩说法，逐段定义与两级模板见下文[体例](#体例)），
-> 每条结论都能指回一段代码、一条测试、一份标准条文，或一次真实的「打不开」事故。
-> 术语首次出现先给中文，再附英文原名与一句注解（例如「中间表示（IR，intermediate representation）」），便于对照规范与源码。
+> 本书以文档处理引擎的设计与实现为核心，围绕文件格式解析、文档结构建模、版面计算、图形渲染、结构化编辑及文件回写等环节展开。内容以技术原理和格式规范为基础，结合数据结构、算法、代码实现、工程案例与测试验证进行说明。
+> 本书不是 API 使用手册，也不以项目开发过程的流水记录为组织方式。各章按照统一的技术论述体例展开，具体结构及编写要求见下文[体例](#体例)。
+> 对于涉及规范约束、实现行为或实验结果的结论，应尽可能给出相应的规范条文、源代码、测试用例或实验记录作为依据。
+> 术语首次出现时，原则上采用中文名称，并在必要时注明英文原名及缩写，例如“中间表示（IR，Intermediate Representation）”，以便与技术规范和源代码对应。
 
 ---
 
@@ -23,15 +22,15 @@ tags: ["Office", "文档引擎"]
 
 | 你是 | 走这条路线 |
 |---|---|
-| **就想搞清楚"这文件到底是什么"** | [1.1 为什么自主实现](part00-intro.html#ch-1-1) → [第二章 文档格式体系与分类](ch01-format-map.html) → [2.5 文档格式特征与识别依据](ch01-format-map.html#ch-2-5) → 直接跳到你关心的那一类 |
-| **要动手写解析器** | [第二章](ch01-format-map.html) → [第三章 文件容器、压缩与编码基础](part02-foundation.html) → 你这类格式 → [第十章 中间表示](part09-model.html) |
-| **要做"能看"** | 同上，然后跳到 [第十一章 排版](part10-layout.html) → [第十二章 绘制](part11-render.html) |
-| **要做"能改"** | 上面全部 + [第十三章 回写与产品化](part12-edit-product.html) |
-| **要给 AI 改文档** | [第十五章 为什么不能直接喂 XML](part14-ai-bridge.html#ch-15-1) → [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) → [第十六章 原子工具](part15-agent-tools.html) → [第十七章 事务与回滚](part16-sandbox-diff.html) |
-| **要做性能 / 进大厂面** | [14.5 零拷贝与缓存预算](part13-methodology.html#ch-14-5) → [14.6 多运行环境下的宿主隔离机制](part13-methodology.html#ch-14-6) → [18.3 增量重算](part17-architecture-perf.html#ch-18-3) → [18.5 基线问题](part17-architecture-perf.html#ch-18-5) → [18.6 8.8 倍差异](part17-architecture-perf.html#ch-18-6) |
-| **只是故障了来查** | [附录 D 典型故障与解决方案索引](appendix.html#app-d) → [附录 F 故障现象与定位方法索引](appendix.html#app-f) → [典型故障分析](postmortems.html) |
-| **就想马上动手** | [附录 G 动手实验台](lab.html)：L1 拆包 / L2 命令行 / L3 探针 / L4 加工具 |
-| **先建立术语基础** | [核心概念](mental-models.html)：8 个基础概念，每个都对应到一节正文 |
+| **了解文件格式及其内部结构** | [1.1 为什么自主实现](part00-intro.html#ch-1-1) → [第二章 文档格式体系与分类](ch01-format-map.html) → [2.5 文档格式特征与识别依据](ch01-format-map.html#ch-2-5) → 直接跳到你关心的那一类 |
+| **实现文件格式解析器** | [第二章](ch01-format-map.html) → [第三章 文件容器、压缩与编码基础](part02-foundation.html) → 你这类格式 → [第十章 中间表示](part09-model.html) |
+| **实现文档显示与渲染** | 同上，然后跳到 [第十一章 排版](part10-layout.html) → [第十二章 绘制](part11-render.html) |
+| **实现文档编辑与回写** | 上面全部 + [第十三章 回写与产品化](part12-edit-product.html) |
+| **集成语言模型进行文档处理** | [第十五章 为什么不能直接喂 XML](part14-ai-bridge.html#ch-15-1) → [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) → [第十六章 原子工具](part15-agent-tools.html) → [第十七章 事务与回滚](part16-sandbox-diff.html) |
+| **研究性能优化与系统设计** | [14.5 零拷贝与缓存预算](part13-methodology.html#ch-14-5) → [14.6 多运行环境下的宿主隔离机制](part13-methodology.html#ch-14-6) → [18.3 增量重算](part17-architecture-perf.html#ch-18-3) → [18.5 基线问题](part17-architecture-perf.html#ch-18-5) → [18.6 8.8 倍差异](part17-architecture-perf.html#ch-18-6) |
+| **查阅故障案例** | [附录 D 典型故障与解决方案索引](appendix.html#app-d) → [附录 F 故障现象与定位方法索引](appendix.html#app-f) → [典型故障分析](postmortems.html) |
+| **开展实践操作** | [附录 G 动手实验台](lab.html)：L1 拆包 / L2 命令行 / L3 探针 / L4 加工具 |
+| **掌握基础概念与术语** | [核心概念](mental-models.html)：8 个基础概念，每个都对应到一节正文 |
 
 ---
 
