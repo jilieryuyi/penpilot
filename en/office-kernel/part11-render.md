@@ -36,7 +36,7 @@ Canvas, SVG, bitmap, PDF and print backends can share the drawing descriptions i
 > **Prerequisite:** [11.1 Layout Pipeline]({{ '/en/office-kernel/part10-layout.html#ch-11-1' | relative_url }})
 > **Related:** [12.4 SVG](#ch-12-4) · [12.5 Bitmap Rendering](#ch-12-5) · [12.6 PDF](#ch-12-6)
 
-![Figure 12-1]({{ '/office-kernel/assets/fig-12-1-display-list.svg' | relative_url }})
+![Figure 12-1]({{ '/en/office-kernel/assets/fig-12-1-display-list.svg' | relative_url }})
 
 *Figure 12-1. DisplayList instructions, drawing layers and output backends. A display list describes drawing operations and geometric parameters; it does not perform device-specific output.*
 
@@ -308,7 +308,7 @@ The `display` package provides the conversion from layout objects to drawing ins
 > **Prerequisite:** [12.3](#ch-12-3)
 > **Related:** [12.8 Printing and Output Control](#ch-12-8)
 
-![Figure 12-5]({{ '/office-kernel/assets/shot-12-5-rendered-page.png' | relative_url }})
+![Figure 12-5]({{ '/en/office-kernel/assets/shot-12-5-rendered-page.png' | relative_url }})
 
 *Figure 12-5. A real page rendered by the same pipeline: heading hierarchy, bold and italic text, inline code, hanging list indentation, blockquote indentation, monospaced code blocks and three-line tables.*
 
@@ -419,7 +419,7 @@ PDF incremental updates generally retain data from previous revisions and append
 > **Prerequisite:** [9.2 HTML Structure and Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }}) · [10.7 Index Spaces]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }})
 > **Related:** [13.3 Front-End Kernel]({{ '/en/office-kernel/part12-edit-product.html#ch-13-3' | relative_url }}) · [13.4 Hit Testing]({{ '/en/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }})
 
-![Figure 12-7]({{ '/office-kernel/assets/fig-12-7-canvas-hybrid.svg' | relative_url }})
+![Figure 12-7]({{ '/en/office-kernel/assets/fig-12-7-canvas-hybrid.svg' | relative_url }})
 
 *Figure 12-7. Canvas-first, DOM-assisted rendering: document text and graphics are drawn on Canvas, while a hidden textarea handles input-method interaction. Both use the same coordinate system.*
 
