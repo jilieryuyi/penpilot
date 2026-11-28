@@ -31,7 +31,7 @@ This chapter classifies files by their byte-level organization into three fundam
 
 When examining an unknown file, the first task is to determine how its bytes are organized.
 
-![Figure 2-1](../assets/fig-02-1-three-byte-forms.svg)
+![Figure 2-1]({{ '/office-kernel/assets/fig-02-1-three-byte-forms.svg' | relative_url }})
 
 *Figure 2-1. Three fundamental storage forms: containers, record streams and text.*
 
@@ -109,7 +109,7 @@ A file format specifies how data is encoded and organized. A **layout model** de
 
 The reference project classifies document layout in the `capability` package into four categories. Layout models and file-format families are independent dimensions and should be analyzed separately.
 
-![Figure 2-2](../assets/fig-02-2-four-worlds.svg)
+![Figure 2-2]({{ '/office-kernel/assets/fig-02-2-four-worlds.svg' | relative_url }})
 
 *Figure 2-2. Four document layout models: fixed page, canvas, grid and flow.*
 
@@ -266,7 +266,7 @@ Two qualifications are important when reading this matrix:
 
 The following excerpt from the repository's format-sniffing implementation (`cmd/detect.go::sniffType`) shows the current decision order and the priority of each test. Changing the order can change the result; the reasons are explained below.
 
-![Figure 2-6](../assets/fig-02-6-sniff-order.svg)
+![Figure 2-6]({{ '/office-kernel/assets/fig-02-6-sniff-order.svg' | relative_url }})
 
 *Figure 2-6. Format-sniffing order and the priority of detection criteria.*
 
