@@ -6,7 +6,7 @@ vol_short: "第二卷 · 格式解析"
 order: 3
 book: true
 date: "2026-11-27"
-desc: "从 zip 包到关系网，再到段落 / run 语义。"
+desc: "介绍 OOXML 包结构、部件关系，以及 WordprocessingML、SpreadsheetML 和 PresentationML 的主要数据组织方式。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part02-foundation.html"
 nav_prev_title: "第三章 文件容器、压缩与编码基础"
@@ -15,9 +15,9 @@ nav_next_title: "第五章 Office 二进制文件格式解析"
 level: "深入"
 prereq: "第三章；熟悉 XML 命名空间"
 goals:
-  - "解析 OPC 包、Content Types 与关系网，理解「两份账」为何必须对齐"
-  - "读懂 WordprocessingML 正文流、样式表与编号"
-  - "掌握 xlsx 三张核心 part 与 pptx 继承链的差异"
+  - "解析 OPC 包、内容类型声明及部件关系，理解相关元数据之间的一致性要求"
+  - "掌握 WordprocessingML 正文结构、样式体系与编号机制"
+  - "理解 XLSX 核心部件的组织方式及 PPTX 样式属性的继承关系"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
@@ -27,10 +27,10 @@ goals:
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第三章 文件容器、压缩与编码基础](part02-foundation.html) | **下一章**：[第五章 Office 二进制文件格式解析](part04-binary-office.html)
 
-在本参考实现里，OOXML 的 AST 被用作语义处理的主要基础，旧格式向它归一化（[5.5](part04-binary-office.html#ch-5-5)），编辑器模型也以它为基准（[10.1](part09-model.html#ch-10-1)）。这是架构选择，不是 OOXML 标准的规定；选择理由、替代方案与代价见 10.1。
-这一类格式同时决定能否正确读取与能否写回，两类失败都集中在这里。
+在本书的参考实现中，OOXML 抽象语法树（AST）作为文档语义处理的主要内部表示。旧版 Office 二进制格式在解析后转换为相应的内部结构（见[5.5](part04-binary-office.html#ch-5-5)），编辑器模型也以该表示为基础（见[10.1](part09-model.html#ch-10-1)）。这一安排属于系统架构层面的选择，并非 OOXML 标准的要求；其设计依据、替代方案及实现代价将在第 10.1 节讨论。
+OOXML 包结构及其关系信息同时影响文档读取和修改结果的回写，是保证格式兼容性与内容完整性的关键环节。
 
-> **概念对照**：包的组成与寻址见[核心概念 1](mental-models.html#mm-1)。`[Content_Types].xml` 声明每个部件的类型，`_rels` 声明部件之间的引用；两者是两份独立的记录，4.9 与本集案例 4（[已删除图片仍在包内](postmortems.html#pm-4)）讨论的都是这两份记录不一致的情形。
+> **概念对照**：OOXML 包的组成及部件寻址方式见[核心概念 1](mental-models.html#mm-1)。`[Content_Types].xml` 用于声明部件类型，`_rels` 文件用于描述部件之间的关系。两类信息需要保持一致；第 4.9 节及故障案例 4（[已删除图片仍在包内](postmortems.html#pm-4)）将进一步分析相关问题。
 
 ---
 
@@ -41,8 +41,7 @@ goals:
 
 ### 技术问题
 
-docx / xlsx / pptx 三个入口的**前 30 行代码应当完全一样**。
-如果不一样，说明 OPC 层没抽干净，接下来每加一个格式都要复制一遍。
+DOCX、XLSX 和 PPTX 均基于 OPC 包结构。三个格式的解析入口应复用包读取、内容类型解析和关系管理等通用逻辑；若这些步骤分别实现，将增加代码重复，并提高后续维护成本。
 
 ### 数据结构设计
 
