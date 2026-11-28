@@ -287,7 +287,7 @@ tags: ["Office", "文档引擎"]
 
 | 节 | 标题 | 内容要点 |
 |---|---|---|
-| 9.1 | RTF | 控制字 / 组 / 目标（`\*`）、字符集与 `\uN` 回退、样式表与列表表、图片 `\pict`；为什么 RTF 值得自研排版轨 |
+| 9.1 | RTF | 控制字 / 组 / 目标（`\*`）、字符集与 `\uN` 回退、样式表与列表表、图片 `\pict`；RTF 自主排版实现的适用条件 |
 | 9.2 | HTML | 容错解析、`<style>` 与内联样式、表格布局、图片与 `data:` URI；为什么 CHM/EPUB 都最终落到这一层 |
 | 9.3 | Markdown | CommonMark 块级/行内两段式、GFM 表格与任务列表、递归内联的正确写法（模块级全局正则会导致死循环） |
 | 9.4 | CSV 与纯文本 | RFC 4180、引号/换行/编码、分隔符嗅探；纯文本的分页与"无结构即最难的排版" |
@@ -413,7 +413,7 @@ tags: ["Office", "文档引擎"]
 | 18.2 | 大型文档的分段解析与渐进式布局 | 五个可分别观测的目标（首屏 / 内存 / 台面真高 / 媒体按需 / 字体不挡首屏）与各自指标；三段流水线；**禁止密度估计的空白页**（滚动条变长可接受，滚到空白页不可接受）；`NeedParts` 是**回环不是请求**（只有排到那页才知道要哪张图） |
 | 18.3 | 增量计算与布局失效管理 | `NodeID` / `DirtyKind`（None < Paragraph < Table < Body）/ `DirtyState{Rev, Kind, BlockPath}`；`PrepareEdit` 的 Layer3↔Layer4 分工；`InsertTable → DirtyBody`、`SetTableBlock` 用 DirtyBody 的理由、`ReorderBlocks` 给 `[]int{0}` 而非 `nil`；**代价不对称**（多排一块只是慢，漏排一块是错）；四跳静默故障链（nil → default → 不累加 → −1） |
 | 18.4 | 内存占用优化：505 MB 至 261 MB 的原因分析 | 121 页 docx 样本（221 个页眉页脚引用 / 42 个 media）；三段 A/B（opt1–opt4）；`imageFormatByContent` 把 `Decode` 换成 `DecodeConfig`（`NewYCbCr` 317.69 → 10.57 MB）；`decodedImageCache` 键必须是 `PartPath` 而非 `rId`（47 个 hf rels 共用一张图）；`64 << 20` 预算；三面墙（DOM 24.3% / 字体读盘 9.5% / 排版本身）；**一次诚实的回滚**（#5 页眉页脚缓存） |
-| 18.5 | PPTX 性能测试中的异常基线与对比分析 | 「基线是病态而非慢」；判据 `alloc / 输入体积 > 20`；ppt 25 MB 输入 1.44 GB 虚长缓冲；pptx pprof 直证（`png.Encode` 1,383 MB / `base64` 511 MB / `flate.findMatch` 12.53 s）；根因一句话（图片唯一消费者是浏览器，服务端却做了完整转码）；`slideMediaImage` + `PassthroughEncoded` 的**带判据旁路**（三类必须回落）；三种收益来源要分开记（修病态 / 去无谓中转 / 纯架构） |
+| 18.5 | PPTX 性能测试中的异常基线与对比分析 | 「基线是病态而非慢」；判据 `alloc / 输入体积` 显著偏高时可作为异常数据路径的排查线索；该比值是经验性指标，不是通用阈值；ppt 25 MB 输入 1.44 GB 虚长缓冲；pptx pprof 直证（`png.Encode` 1,383 MB / `base64` 511 MB / `flate.findMatch` 12.53 s）；根因一句话（图片唯一消费者是浏览器，服务端却做了完整转码）；`slideMediaImage` + `PassthroughEncoded` 的**带判据旁路**（三类必须回落）；三种收益来源要分开记（修病态 / 去无谓中转 / 纯架构） |
 | 18.6 | XLSX 公式计算引擎的性能对比实验 | `range` 1,162.7 ms / 818 MB vs `rangesheet` 17.35 ms / 4.14 MB（8.8× 时间、198× 分配）；**对照组档位的意义写进探针注释**；七项改动与各自收益档；三条测量口径（建表不计时 / 每轮新建 `*File` / 只信 alloc 与 mallocs）；抖动 0.001% vs 6% ⇒ 「先测指标抖不抖，再谈收益」；`range` 档**不宣称时间收益**的诚实写法 |
 | 18.7 | PDF 渲染中的三类优化策略及其实际效果 | 178 页 render 34,180.7 → 8,971.7 ms（−73.8%）/ mallocs 4.68 亿 → 3.98 M（−99.15%）；**分配总量下降约 70%，但 GC 后驻留内存基本持平**（13.96 → 14.17 MB）⇒ 瓶颈是「造了多少垃圾」；① `BeginPage` 无条件分配 3.41 MB/页 mirror 然后立刻释放（`NewRGBA` 606.98 MB）⇒ 惰性化只省分配，**判定提前才让分配不发生**；② 「省一次拷贝」的包装类型令 `x/image/draw` 落泛型慢路径（`flippedImage.At` cum 6.57 s / `convTnoptr` 5.10 s）⇒ **删掉这个优化**；③ 逐像素 `At()` ≈ 1 亿次接口装箱；多轮复用三条判据（mallocs 降 35.8% / 驻留恒定 / 峰值上升是权衡）；保真门禁（`render_bytes` 恒 8,527,287） |
 | 18.8 | 文档内核的外部集成：dsh、VS Code 与 AI 工具 | **三份契约、三种所有权**：进程契约（`penpilot --dsh-bridge`，10 条 `/v1/*`，**一条链只一个 exe、但仍然两层进程** —— “不要两个文件” ≠ “不要两个进程”；两条就绪行分走 stderr / stdout，因为后端的 stdout 是边车的业务通道）；能力契约（`/api/editor/ai/tools` + `/ai/tool` 与 `agent/*` 别名；138 个工具是一张表、一份文档只能发其中几十个 ⇒ 清单必须服务端现算；别名源于“ai 对进程外调用方是负面信号”的真实误判，调用方绕去拼 `/select` + `/edit` ⇒ 踩 TextGaps 位置偏左，**HTTP 200、修订号照涨、只有字是错的**）；一致性契约（第三条 SSE `/api/editor/mutations`，四个信号 `reload` / `geometry` / `dirtyFrom>=0` / `dirtyFrom==-1`；**不能复用排版流**，因为 `done` 后前端 closeStream、服务端 `len(subs)==0` 让泵退出，让 `/events` 常开会改掉“有订阅者就开跑”的泵语义）；三次尝试失败链（换 iframe `src` ⇒ 白屏闪/滚动丢/选区丢 → 轮询 `/v1/session` 只能判“换没换文档” → 第三条流）；**判重放接收端**（revision 单调递增，一次整数比较，同一条流对“自己”“别人”完全同构）；`/v1/export` 用白名单（“越权不是安全问题，是**事故**问题”）；VS Code 默认只读的理由是**保存语义兑不了现**（webview 里的保存只走浏览器下载，写不回原文件）；`vscode/src/formats.js` 是 `capability/format.go` 的手工镜像 —— **宿主在激活前不能提问** |
