@@ -21,7 +21,7 @@ now:
   pages: 23               # 书中页面：book: true 的页面数 = 18 章 + 2 侧栏 + 3 附录页
   md_files: 25            # office-kernel/ 下 .md 总数（再加上 README.md / OUTLINE.md）
   labels:
-    stats: "18 章正文 · 6 卷 · 核心概念 8 · 典型故障 9 · 附录 A–H"
+    stats: "18 章正文 · 6 卷 · 核心概念 8 项 · 故障案例 9 例 · 附录 A–H"
     footer: "18 章 6 卷"
     chapters: "18 章"
     volumes: "6 卷"
@@ -32,7 +32,7 @@ now:
     nav_body: "正文"
     nav_ref: "参考"
     # ★ 23 篇容易被误读成「23 个正式章节」，所以必须把构成说清楚
-    pages_breakdown: "18 章正文 + 核心概念 1 篇 + 典型故障分析 1 篇 + 附录 3 页（A—F / G / H）"
+    pages_breakdown: "18 章正文、核心概念 1 篇、故障案例分析 1 篇、附录 3 页（A—F / G / H）"
 
 # ── 出版目标（路线图，不是已完成的事实）──────────────────────────
 target:
@@ -48,42 +48,42 @@ volumes:
     chapters: 3
     range: "1–3"
     keys: 字节 · 容器 · 编码 · 单位与度量
-    promise: 文档为什么难：形态、容器、编码、度量与判定顺序
+    promise: 文档格式的基本类型、容器结构、编码机制与度量体系
   - vol: 2
     cn: "二"
     name: 文档格式解析
     chapters: 6
     range: "4–9"
     keys: OOXML · 二进制 Office · PDF · 电子书 · 轻量格式
-    promise: 逐类打通：OOXML、旧二进制、PDF、电子书、图元、轻文本
+    promise: OOXML、二进制 Office、PDF、电子书及轻量文本格式的结构与解析方法
   - vol: 3
     cn: "三"
     name: 统一模型与排版渲染
     chapters: 3
     range: "10–12"
     keys: IR · 语义真源 · 字体 · 断行 · 布局 · 显示列表
-    promise: 只留一份语义真源，再把它排成几何与像素
+    promise: 统一文档模型、版面计算与多种输出后端的设计和实现
   - vol: 4
     cn: "四"
     name: 文档编辑与工程质量
     chapters: 2
     range: "13、14"
     keys: 结构化编辑 · 事务 · Diff · 保真 · 测试
-    promise: 改得动、改得准、证明没改错：事务、保真、测试与宿主
+    promise: 结构化编辑、文档回写、事务控制、保真度测试与运行环境集成
   - vol: 5
     cn: "五"
     name: 智能文档处理与 AI 集成
     chapters: 3
     range: "15–17"
     keys: 稳定寻址 · Agent 工具 · 事务 · 人机协作
-    promise: 让概率性模型安全操作确定性内核：地址、工具、回环
+    promise: 语言模型与文档内核的协作机制、工具接口及修改过程控制
   - vol: 6
     cn: "六"
     name: 系统架构与性能优化
     chapters: 1
     range: "18"
     keys: 工程演进 · 性能基线 · 增量计算 · 优化复盘
-    promise: 复盘卷：运行形态、大文档流水线、增量重算与性能实测
+    promise: 系统架构演进、大型文档处理、增量计算与性能评估
 
 # ── 附录结构（A–H 的编号与归属）────────────────────────────────
 appendix:
