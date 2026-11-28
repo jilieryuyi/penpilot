@@ -34,7 +34,7 @@ Model design must establish a clear boundary between semantic data and layout da
 > **Prerequisite:** [1.3 Unified Abstract Model]({{ '/en/office-kernel/part00-intro.html#ch-1-3' | relative_url }}) · [4.2 DOCX Body Structure]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }})
 > **Related:** [10.3 Bidirectional Conversion](#ch-10-3) · [13.2 Write-Back]({{ '/en/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})
 
-![Figure 10-1]({{ '/office-kernel/assets/fig-10-1-three-layers.svg' | relative_url }})
+![Figure 10-1]({{ '/en/office-kernel/assets/fig-10-1-three-layers.svg' | relative_url }})
 
 *Figure 10-1. Three responsibility layers: the format layer represents file structures, the semantic layer represents document content, and the layout layer represents layout and geometric results. Data is exchanged through explicit conversion interfaces.*
 
