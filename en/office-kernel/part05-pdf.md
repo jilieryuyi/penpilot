@@ -11,8 +11,8 @@ desc: "Covers PDF object structures, cross-reference tables, object streams, con
 tags: ["Office", "Document Engine", "PDF"]
 nav_prev: "/en/office-kernel/part04-binary-office.html"
 nav_prev_title: "Chapter 5 — Parsing Binary Office Formats"
-nav_next: "/office-kernel/part06-ebook.html"
-nav_next_title: "Chapter 7 — E-book and Help-Document Formats (Chinese source)"
+nav_next: "/en/office-kernel/part06-ebook.html"
+nav_next_title: "Chapter 7 — E-book and Help-Document Formats"
 level: "Advanced"
 prereq: "Chapter 3; familiarity with basic PostScript concepts is helpful"
 goals:
