@@ -23,7 +23,7 @@ goals:
 
 # Chapter 11 — Document Layout Engine Design and Implementation
 
-> **Concept reference:** The relationship between font metrics and line breaking is introduced in [Core Concept 3: Font Metrics and Text Line-Breaking]({{ '/en/office-kernel/mental-models.html#mm-3' | relative_url }}). Many layout failures originate in inconsistent measurement conventions: a difference of 1.7 pt in one space can be enough to move a word to the next line. See [Case 1: A Half-Character Width Overlaps an Icon]({{ '/office-kernel/postmortems.html#pm-1' | relative_url }}).
+> **Concept reference:** The relationship between font metrics and line breaking is introduced in [Core Concept 3: Font Metrics and Text Line-Breaking]({{ '/en/office-kernel/mental-models.html#mm-3' | relative_url }}). Many layout failures originate in inconsistent measurement conventions: a difference of 1.7 pt in one space can be enough to move a word to the next line. See [Case 1: A Half-Character Width Overlaps an Icon]({{ '/en/office-kernel/postmortems.html#pm-1' | relative_url }}).
 
 The layout system calculates the geometric positions of text and objects from document semantics, font information and page parameters. It is a central stage in document presentation. Its implementation involves font metrics, text line breaking, inline positioning, paragraph and table layout, floating-object wrapping, pagination, sections, columns, headers and footers.
 
@@ -33,8 +33,8 @@ This chapter follows the layout-processing sequence. It discusses font metrics, 
 
 ## 11.1 Layout Pipeline and Overall Architecture {#ch-11-1}
 
-> **Prerequisite:** [10.1 Layered Sources of Truth]({{ '/office-kernel/part09-model.html#ch-10-1' | relative_url }}) · [10.4 Measurement Units]({{ '/office-kernel/part09-model.html#ch-10-4' | relative_url }})
-> **Related:** [12.1 Display Lists and Drawing Instructions]({{ '/office-kernel/part11-render.html#ch-12-1' | relative_url }}) · [11.11 Incremental Layout](#ch-11-11)
+> **Prerequisite:** [10.1 Layered Sources of Truth]({{ '/en/office-kernel/part09-model.html#ch-10-1' | relative_url }}) · [10.4 Measurement Units]({{ '/en/office-kernel/part09-model.html#ch-10-4' | relative_url }})
+> **Related:** [12.1 Display Lists and Drawing Instructions]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }}) · [11.11 Incremental Layout](#ch-11-11)
 
 ![Figure 11-1]({{ '/office-kernel/assets/fig-11-1-five-stages.svg' | relative_url }})
 
@@ -85,7 +85,7 @@ type Line struct {
 }
 ```
 
-Every `LineRun` is associated with a semantic address; see [10.7]({{ '/office-kernel/part09-model.html#ch-10-7' | relative_url }}). This allows hit testing and selection drawing to locate the corresponding document content directly.
+Every `LineRun` is associated with a semantic address; see [10.7]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }}). This allows hit testing and selection drawing to locate the corresponding document content directly.
 
 ### Implementation Risks and Verification
 
@@ -100,7 +100,7 @@ Every `LineRun` is associated with a semantic address; see [10.7]({{ '/office-ke
 ## 11.2 Font Metrics and Text-Size Calculation {#ch-11-2}
 
 > **Prerequisite:** [3.6 Font Containers]({{ '/en/office-kernel/part02-foundation.html#ch-3-6' | relative_url }})
-> **Related:** [11.3 Text Line Breaking]({{ '/en/office-kernel/part10-layout.html#ch-11-3' | relative_url }}) · [12.2 Glyphs]({{ '/office-kernel/part11-render.html#ch-12-2' | relative_url }})
+> **Related:** [11.3 Text Line Breaking]({{ '/en/office-kernel/part10-layout.html#ch-11-3' | relative_url }}) · [12.2 Glyphs]({{ '/en/office-kernel/part11-render.html#ch-12-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -212,7 +212,7 @@ The `Look` version adds the `across` and `hasAcross` parameters. When a space is
 
 Three implementation requirements follow:
 
-1. **Font metrics must be evaluated against the target compatibility behavior.** If the reference application handles a particular space differently from the `hmtx` value, a compatibility implementation must reproduce that behavior explicitly rather than treating one metric source as universally authoritative; see [14.1, Reference-Implementation Fidelity]({{ '/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}).
+1. **Font metrics must be evaluated against the target compatibility behavior.** If the reference application handles a particular space differently from the `hmtx` value, a compatibility implementation must reproduce that behavior explicitly rather than treating one metric source as universally authoritative; see [14.1, Reference-Implementation Fidelity]({{ '/en/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}).
 2. **Cross-run context must be passed explicitly.** The layout engine should not rely on implicit access to a later run that has not yet been processed. Required lookahead information should be supplied by the caller.
 3. **Regression tests must cover opposite cases.** Verify both that word spaces are not expanded improperly and that consecutive alignment spaces are not narrowed incorrectly.
 
@@ -221,7 +221,7 @@ Three implementation requirements follow:
 ## 11.3 Text Line Breaking and Wrapping Algorithms {#ch-11-3}
 
 > **Prerequisite:** [11.2](#ch-11-2) · [Lessons from 9.3 Markdown Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-3' | relative_url }})
-> **Related:** [11.5 Paragraph Layout](#ch-11-5) · [14.1 Fidelity]({{ '/office-kernel/part13-methodology.html#ch-14-1' | relative_url }})
+> **Related:** [11.5 Paragraph Layout](#ch-11-5) · [14.1 Fidelity]({{ '/en/office-kernel/part13-methodology.html#ch-14-1' | relative_url }})
 
 ![Figure 11-3]({{ '/office-kernel/assets/shot-11-3-breaklines.png' | relative_url }})
 
@@ -277,7 +277,7 @@ When a line is “almost able to fit” the next character, two approaches are a
 ## 11.4 Inline Element Layout {#ch-11-4}
 
 > **Prerequisite:** [11.3](#ch-11-3)
-> **Related:** [12.2 Glyphs]({{ '/office-kernel/part11-render.html#ch-12-2' | relative_url }}) · [11.5 Paragraph Layout](#ch-11-5)
+> **Related:** [12.2 Glyphs]({{ '/en/office-kernel/part11-render.html#ch-12-2' | relative_url }}) · [11.5 Paragraph Layout](#ch-11-5)
 
 ### Engineering Problem
 
@@ -311,7 +311,7 @@ An inline image has its own dimensions and baseline-alignment parameters and may
 ## 11.5 Paragraph Layout and Line-Box Calculation {#ch-11-5}
 
 > **Prerequisite:** [11.3](#ch-11-3) · [11.4](#ch-11-4) · [4.3 Styles]({{ '/en/office-kernel/part03-ooxml.html#ch-4-3' | relative_url }})
-> **Related:** [10.5 Styles]({{ '/office-kernel/part09-model.html#ch-10-5' | relative_url }}) · [10.6 Numbering]({{ '/office-kernel/part09-model.html#ch-10-6' | relative_url }})
+> **Related:** [10.5 Styles]({{ '/en/office-kernel/part09-model.html#ch-10-5' | relative_url }}) · [10.6 Numbering]({{ '/en/office-kernel/part09-model.html#ch-10-6' | relative_url }})
 
 ### Engineering Problem
 
@@ -364,7 +364,7 @@ Chinese documents may use `docGrid` to define a document grid, such as the numbe
 ## 11.6 Table Layout Algorithms and Dimension Calculation {#ch-11-6}
 
 > **Prerequisite:** [11.5](#ch-11-5) · [4.4 Block-Level Objects]({{ '/en/office-kernel/part03-ooxml.html#ch-4-4' | relative_url }})
-> **Related:** [13.5 Spreadsheet Editing and Interaction]({{ '/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }}) · [9.2 HTML Tables]({{ '/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }})
+> **Related:** [13.5 Spreadsheet Editing and Interaction]({{ '/en/office-kernel/part12-edit-product.html#ch-13-5' | relative_url }}) · [9.2 HTML Tables]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -427,7 +427,7 @@ A cell may contain multiple block-level objects, including paragraphs, lists and
 ## 11.7 Floating-Object Positioning and Text Wrapping {#ch-11-7}
 
 > **Prerequisite:** [11.6](#ch-11-6) · [4.4 Images]({{ '/en/office-kernel/part03-ooxml.html#ch-4-4' | relative_url }})
-> **Related:** [12.1 Display Lists and Drawing Instructions]({{ '/office-kernel/part11-render.html#ch-12-1' | relative_url }})
+> **Related:** [12.1 Display Lists and Drawing Instructions]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }})
 
 ### Engineering Problem
 
@@ -581,7 +581,7 @@ A specific issue occurs when DOCX combines multiple columns with tables: a table
 ## 11.10 Headers, Footers and Field-Code Processing {#ch-11-10}
 
 > **Prerequisite:** [11.8](#ch-11-8) · [4.4 Fields]({{ '/en/office-kernel/part03-ooxml.html#ch-4-4' | relative_url }})
-> **Related:** [10.6 Numbering]({{ '/office-kernel/part09-model.html#ch-10-6' | relative_url }})
+> **Related:** [10.6 Numbering]({{ '/en/office-kernel/part09-model.html#ch-10-6' | relative_url }})
 
 ### Engineering Problem
 
@@ -629,8 +629,8 @@ The format of `PAGE` (Roman numerals, “Page X”, etc.) is determined by the `
 
 ## 11.11 Incremental and Non-Interactive Layout {#ch-11-11}
 
-> **Prerequisite:** [11.9](#ch-11-9) · [10.7 Index Spaces]({{ '/office-kernel/part09-model.html#ch-10-7' | relative_url }})
-> **Related:** [13.4 Hit Testing]({{ '/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }}) · [14.3 Benchmarks]({{ '/office-kernel/part13-methodology.html#ch-14-3' | relative_url }})
+> **Prerequisite:** [11.9](#ch-11-9) · [10.7 Index Spaces]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }})
+> **Related:** [13.4 Hit Testing]({{ '/en/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }}) · [14.3 Benchmarks]({{ '/en/office-kernel/part13-methodology.html#ch-14-3' | relative_url }})
 
 ![Figure 11-11]({{ '/office-kernel/assets/fig-11-11-dirty-propagation.svg' | relative_url }})
 
@@ -719,7 +719,7 @@ The costs of incorrect invalidation decisions are asymmetric:
 
 The current implementation therefore marks `SetTableBlock` as `DirtyBody` in all cases. The operation may change table structure and height, or may change only column widths or borders. Using a broader invalidation scope reduces the risk of failing to recalculate subsequent layout, at the cost of extra reflow for some appearance-only changes.
 
-The complete invalidation rules, including cases in which `nil` or `-1` default values cause invalidation logic not to run as expected, are discussed in [18.3, Incremental Recalculation]({{ '/office-kernel/part17-architecture-perf.html#ch-18-3' | relative_url }}).
+The complete invalidation rules, including cases in which `nil` or `-1` default values cause invalidation logic not to run as expected, are discussed in [18.3, Incremental Recalculation]({{ '/en/office-kernel/part17-architecture-perf.html#ch-18-3' | relative_url }}).
 
 ### Silent Layout
 
@@ -737,7 +737,7 @@ Two types of silent-layout result must be distinguished:
 - Results containing display content for the first screen or additional viewport pages use `applySilentLayout` or `mergeSilentDisplay`.
 - Partial results used only to estimate total document height, with no display data, update only the container height. They must not call `ensureSilentFirstPaint` again, or the first screen may be drawn repeatedly.
 
-See [18.2]({{ '/office-kernel/part17-architecture-perf.html#ch-18-2' | relative_url }}).
+See [18.2]({{ '/en/office-kernel/part17-architecture-perf.html#ch-18-2' | relative_url }}).
 
 ### Cache Levels
 
@@ -758,7 +758,7 @@ Cache-hit rates affect editing responsiveness. Cache keys must cover every input
 | Do not use a height-based stopping criterion | Full-document reflow occurs every time | Stop when height and other dependencies remain unchanged |
 | Omit dependencies from cache keys | Old line breaks are reused after font metrics change | Include every input that affects the result |
 | Treat silent results as final truth | Page numbers are wrong | Keep the two paths separate |
-| Use a valid default value for invalidation (`nil` / `-1`) | No reflow occurs although logs show no error | See [18.3]({{ '/office-kernel/part17-architecture-perf.html#ch-18-3' | relative_url }}) |
+| Use a valid default value for invalidation (`nil` / `-1`) | No reflow occurs although logs show no error | See [18.3]({{ '/en/office-kernel/part17-architecture-perf.html#ch-18-3' | relative_url }}) |
 | Draw page content while only extending estimated height | Page 1 is repeatedly redrawn | Do not call `ensureSilentFirstPaint` in the height-estimation path |
 
 ---
@@ -823,7 +823,7 @@ The three layout models can reuse some lower-level capabilities, including font 
 ## 11.13 Performance Optimization of the Layout Engine {#ch-11-13}
 
 > **Prerequisite:** [11.11](#ch-11-11) · [11.12](#ch-11-12)
-> **Related:** [14.3 Benchmarks]({{ '/office-kernel/part13-methodology.html#ch-14-3' | relative_url }}) · [18.2 Segmented Parsing and Progressive Layout for Large Documents]({{ '/office-kernel/part17-architecture-perf.html#ch-18-2' | relative_url }})
+> **Related:** [14.3 Benchmarks]({{ '/en/office-kernel/part13-methodology.html#ch-14-3' | relative_url }}) · [18.2 Segmented Parsing and Progressive Layout for Large Documents]({{ '/en/office-kernel/part17-architecture-perf.html#ch-18-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -842,7 +842,7 @@ The project encountered cases in which documents within a certain character-coun
 
 - **Building the entire document object at once**, which increases peak memory allocation.
 - **Repeated string concatenation**, which increases cumulative copying cost.
-- **Coupling XML parsing and layout calculation**, making data reading and page calculation difficult to schedule independently; see [18.2, Segmented Parsing and Progressive Layout for Large Documents]({{ '/office-kernel/part17-architecture-perf.html#ch-18-2' | relative_url }}).
+- **Coupling XML parsing and layout calculation**, making data reading and page calculation difficult to schedule independently; see [18.2, Segmented Parsing and Progressive Layout for Large Documents]({{ '/en/office-kernel/part17-architecture-perf.html#ch-18-2' | relative_url }}).
 
 ### Measurement Procedure
 
@@ -857,7 +857,7 @@ The `*_perf_report.md` files in the repository root (`docx`, `pdf`, `office` and
 
 ### Measurements: Four Benchmark Groups
 
-Performance conclusions must be tied to reproducible benchmark data. The following figures are taken from the repository's performance reports. The full profiling discussion is in [Chapter 18]({{ '/office-kernel/part17-architecture-perf.html' | relative_url }}), covering memory usage, pathological baselines and an 8.8× difference caused by a one-character change.
+Performance conclusions must be tied to reproducible benchmark data. The following figures are taken from the repository's performance reports. The full profiling discussion is in [Chapter 18]({{ '/en/office-kernel/part17-architecture-perf.html' | relative_url }}), covering memory usage, pathological baselines and an 8.8× difference caused by a one-character change.
 
 **1. Parsing and rendering only (`office_perf_report.md`, Go 1.25.0)**
 
@@ -951,4 +951,4 @@ The 25 MB PPT input that caused 1.44 GB of allocation represents 58× expansion.
 10. Grid layout can prioritize visible regions. Different layout models can share lower-level capabilities, but their layout rules still require separate implementations.
 11. Performance analysis should distinguish algorithmic or data-path defects, redundant data conversions and architectural overhead. Measurement variability must be checked before performance gains are claimed.
 
-The next chapter turns structured boxes into pixels: [Chapter 12 — Document Graphics Rendering and Output Backends]({{ '/office-kernel/part11-render.html' | relative_url }}).
+The next chapter turns structured boxes into pixels: [Chapter 12 — Document Graphics Rendering and Output Backends]({{ '/en/office-kernel/part11-render.html' | relative_url }}).
