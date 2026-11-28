@@ -65,7 +65,7 @@ goals:
 ```go
 // 文档级 op 与其它 op 混批 ⇒ 整批拒绝
 func editorEditCheckExclusive(ops []editorEditOp) error {
-    if len(ops) < 2 { return nil }   // 单独一条永远不需要独占
+    if len(ops) < 2 { return nil }   // 单项操作无需进行批内独占性检查
     ...
 }
 ```
@@ -362,7 +362,7 @@ func (d RasterDiff) NeedsRasterFallback() bool {
 ### 实现流程：模型调用与独占性约束
 
 [17.1](#ch-17-1) 的独占检查在 AI 侧有一个直接后果：
-**工具必须一次只发一条独占 op。**
+**独占操作应单独提交，不应与其他操作合并为同一批次。**
 
 如果模型在同一批请求中同时提交「接受全部修订」和「将标题设置为居中」，系统将返回如下约束信息：
 
