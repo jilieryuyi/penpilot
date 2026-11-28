@@ -140,7 +140,7 @@ If the tool set includes an interface that allows the model to write file bytes 
 
 `color: "#FFFF00"` is a valid value. But if the user asked to change the border color of a paragraph and the model supplied a text-color operation, the kernel may still execute it. This demonstrates that **parameter validation can guarantee conformance to the interface schema, but cannot prove that the model correctly understood the user's intent**.
 
-The operation receipt should therefore report the actual number of modifications. High-impact operations, such as rewriting an entire document, should produce a proposal rather than write directly to the file; see [16.3]({{ '/office-kernel/part15-agent-tools.html#ch-16-3' | relative_url }}).
+The operation receipt should therefore report the actual number of modifications. High-impact operations, such as rewriting an entire document, should produce a proposal rather than write directly to the file; see [16.3]({{ '/en/office-kernel/part15-agent-tools.html#ch-16-3' | relative_url }}).
 
 **Verification:** Constrain inputs explicitly through the tool registry and schema. Use `enum` rather than a broad `string` for parameters with a limited value range. Set `additionalProperties: false` so that undeclared fields produce validation errors rather than being silently ignored. Otherwise, the model may assume that a parameter has taken effect when the operation has not actually used it.
 
