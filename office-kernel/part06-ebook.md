@@ -59,7 +59,7 @@ OEBPS/*.xhtml                 ← 正文
 | `<metadata>` | 标题/作者/语言/标识符 | `dc:identifier` 有多个时，要靠 `<meta refines>` 找 primary |
 | `<manifest>` | id → href → media-type | href 是**相对于 OPF 的路径**，要做 `path.Join` |
 | `<spine>` | 阅读顺序（idref 列表） | `linear="no"` 的不算正文流程 |
-| `<guide>` | 旧版"从哪开始读" | 已弃用但很多书有 |
+| `<guide>` | 旧版阅读入口导航 | 已弃用，但部分出版物仍包含该结构 |
 
 ### EPUB 2 与 EPUB 3 的导航结构
 
@@ -106,7 +106,7 @@ ODT 与 DOCX 均采用 ZIP 容器，并以 XML 部件组织正文和样式信息
 | `w:r` | `text:span` | 无属性的 run 可以省略 span |
 | `w:tbl` | `table:table` | `table:table-column` 是独立的列定义 |
 | `styles.xml` | `styles.xml` | ODT 有 `automatic-styles`（局部）与 `styles.xml`（全局）两层 |
-| `numbering.xml` | `text:list-style` | 编号样式直接在样式里 |
+| `numbering.xml` | `text:list-style` | ODF 将列表样式定义在样式相关结构中 |
 
 ### `mimetype` 与判定
 
@@ -223,7 +223,7 @@ MOBI7 正文中的图片通常通过记录索引引用独立的图片数据记�
 | `textEncoding` 当 UTF-8 | 西文变乱码 | 读字段 |
 | EXTH 长度不跳过填充 | 后续字段全错 | 每条 4 字节对齐 |
 
-### 工程实现分析：记录级错误隔离与容错处理
+### 工程实现分析：记录级错误隔离机制
 
 PalmDOC 解压过程主要处理字面数据、短距离复制和回溯复制等指令。`mobi/palmdoc.go` 在部分异常输入分支中提供了容错处理，下面的代码展示了截断数据的处理方式：
 
@@ -236,7 +236,7 @@ case c >= 0x01 && c <= 0x08:
         if i < len(src) {
             out = append(out, src[i:]...)
         }
-        return out, nil          // ← 注意：返回 nil 错误，不是 error
+        return out, nil          // 返回已解码内容，不返回错误
     }
 ```
 
@@ -365,7 +365,7 @@ ITSF 头（版本 2 或 3）
 |---|---|---|
 | `ITSF` 判在 `IsHtml` 之后 | 有的 CHM 当成 HTML | 顺序见 [2.6](ch01-format-map.html#ch-2-6) |
 | LZX 窗口大小读错 | 后半本书乱码 | `chm` 单测 |
-| 忽略 ITSP 有两个 | 只能读目录不能读内容 | 两处都走 |
+| 仅解析一处 ITSP 结构 | 只能读取目录，无法访问内容 | 分别解析目录与内容相关结构 |
 | `.chw` 报"不支持" | 用户以为文件坏了 | 给出正确提示 |
 
 ---
