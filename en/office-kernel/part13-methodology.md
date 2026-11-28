@@ -246,7 +246,7 @@ These relationships are preliminary diagnostic indicators, not substitutes for m
 ## 14.4 Index of Typical Failures and Diagnostic Approaches {#ch-14-4}
 
 > **Prerequisite:** All preceding chapters
-> **Related:** [Appendix D: Complete Failure Table]({{ '/office-kernel/appendix.html#app-d' | relative_url }}) · [Appendix F: Index of Failure Symptoms and Diagnostic Methods]({{ '/office-kernel/appendix.html#app-f' | relative_url }})
+> **Related:** [Appendix D: Complete Failure Table]({{ '/en/office-kernel/appendix.html#app-d' | relative_url }}) · [Appendix F: Index of Failure Symptoms and Diagnostic Methods]({{ '/en/office-kernel/appendix.html#app-f' | relative_url }})
 
 ### Engineering Problem
 
@@ -288,7 +288,7 @@ Different failures may share the same underlying cause. This section groups comm
 ## 14.5 Memory-Management Optimization: Zero-Copy, Object Pools and Cache Budgets {#ch-14-5}
 
 > **Prerequisite:** [3.1 ZIP/OPC]({{ '/en/office-kernel/part02-foundation.html#ch-3-1' | relative_url }}) · [11.11 Cache Invalidation]({{ '/en/office-kernel/part10-layout.html#ch-11-11' | relative_url }}) · [12.1 Rasterization and Display Lists]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }})
-> **Related:** [17.2 Rollback Boundaries]({{ '/office-kernel/part16-sandbox-diff.html#ch-17-2' | relative_url }})
+> **Related:** [17.2 Rollback Boundaries]({{ '/en/office-kernel/part16-sandbox-diff.html#ch-17-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -299,7 +299,7 @@ If the write-back strategy preserves compressed data for unchanged ZIP entries, 
 Unnecessary recompression can therefore:
 
 - Increase CPU consumption.
-- Change the compressed data of unchanged entries, undermining byte-difference checks such as those in [17.3]({{ '/office-kernel/part16-sandbox-diff.html#ch-17-3' | relative_url }}).
+- Change the compressed data of unchanged entries, undermining byte-difference checks such as those in [17.3]({{ '/en/office-kernel/part16-sandbox-diff.html#ch-17-3' | relative_url }}).
 - Produce different output when the compressor implementation or version changes, potentially causing inconsistencies in downstream tools.
 
 Preserving the original compressed data of unchanged entries reduces processing overhead and helps meet the requirements for local modification and byte-level preservation.
@@ -389,7 +389,7 @@ image.NewYCbCr   317.69 MB → 10.57 MB   (−96.7%)
 image.NewNRGBA    44.62 MB → 21.55 MB
 ```
 
-This demonstrates that full decoding creates unnecessary allocations when only format identification is required. See [18.5]({{ '/office-kernel/part17-architecture-perf.html#ch-18-5' | relative_url }}).
+This demonstrates that full decoding creates unnecessary allocations when only format identification is required. See [18.5]({{ '/en/office-kernel/part17-architecture-perf.html#ch-18-5' | relative_url }}).
 
 ### Algorithm 2: Object Pools and Reference Release
 
@@ -550,7 +550,7 @@ The first statement in `adopt()` reuses an existing entry with the same key. The
 ## 14.6 Host Isolation Across Multiple Runtime Environments {#ch-14-6}
 
 > **Prerequisite:** [13.9 Electron/VS Code Hosts]({{ '/en/office-kernel/part12-edit-product.html#ch-13-9' | relative_url }}) · [13.10 Build Layers]({{ '/en/office-kernel/part12-edit-product.html#ch-13-10' | relative_url }})
-> **Related:** [16.2 Tool Contracts]({{ '/office-kernel/part15-agent-tools.html#ch-16-2' | relative_url }})
+> **Related:** [16.2 Tool Contracts]({{ '/en/office-kernel/part15-agent-tools.html#ch-16-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -676,4 +676,4 @@ The difference between the two criteria is:
 7. **Whether pooled elements need clearing depends on whether they retain references to external objects.** Cache budgets may be based on time, entry count or bytes, and eviction is not the same as invalidation.
 8. Multiple hosts should share a single command-dispatch and capability-decision entry point. The default behavior and propagation of keyboard events must follow the command execution policy explicitly.
 
-Volume III concludes here. The next section begins **Volume V: The AI-Native Document Kernel and Implementation Challenges**. [Chapter 15]({{ '/office-kernel/part14-ai-bridge.html' | relative_url }}) examines the bridge between a deterministic kernel and probabilistic models.
+Volume III concludes here. The next section begins **Volume V: The AI-Native Document Kernel and Implementation Challenges**. [Chapter 15]({{ '/en/office-kernel/part14-ai-bridge.html' | relative_url }}) examines the bridge between a deterministic kernel and probabilistic models.
