@@ -40,35 +40,35 @@ tags: ["Office", "文档引擎"]
 
 | 章 | 文件 | 章节 |
 |---|---|---|
-| 1 导读 | [part00-intro.md](part00-intro.html) | [1.1](part00-intro.html#ch-1-1) · [1.2](part00-intro.html#ch-1-2) · [1.3](part00-intro.html#ch-1-3) |
-| 2 格式分类与规范参考 | [ch01-format-map.md](ch01-format-map.html) | [2.1](ch01-format-map.html#ch-2-1) · [2.2](ch01-format-map.html#ch-2-2) · [2.3](ch01-format-map.html#ch-2-3) · [2.4](ch01-format-map.html#ch-2-4) · [2.5](ch01-format-map.html#ch-2-5) · [2.6](ch01-format-map.html#ch-2-6) · [2.7](ch01-format-map.html#ch-2-7) · [2.8](ch01-format-map.html#ch-2-8) |
-| 3 容器、压缩与编码基础 | [part02-foundation.md](part02-foundation.html) | [3.1](part02-foundation.html#ch-3-1) · [3.2](part02-foundation.html#ch-3-2) · [3.3](part02-foundation.html#ch-3-3) · [3.4](part02-foundation.html#ch-3-4) · [3.5](part02-foundation.html#ch-3-5) · [3.6](part02-foundation.html#ch-3-6) |
+| 1 文档处理引擎概述 | [part00-intro.md](part00-intro.html) | [1.1](part00-intro.html#ch-1-1) · [1.2](part00-intro.html#ch-1-2) · [1.3](part00-intro.html#ch-1-3) |
+| 2 文档格式体系与分类 | [ch01-format-map.md](ch01-format-map.html) | [2.1](ch01-format-map.html#ch-2-1) · [2.2](ch01-format-map.html#ch-2-2) · [2.3](ch01-format-map.html#ch-2-3) · [2.4](ch01-format-map.html#ch-2-4) · [2.5](ch01-format-map.html#ch-2-5) · [2.6](ch01-format-map.html#ch-2-6) · [2.7](ch01-format-map.html#ch-2-7) · [2.8](ch01-format-map.html#ch-2-8) |
+| 3 文件容器、压缩与编码基础 | [part02-foundation.md](part02-foundation.html) | [3.1](part02-foundation.html#ch-3-1) · [3.2](part02-foundation.html#ch-3-2) · [3.3](part02-foundation.html#ch-3-3) · [3.4](part02-foundation.html#ch-3-4) · [3.5](part02-foundation.html#ch-3-5) · [3.6](part02-foundation.html#ch-3-6) |
 
 **第二卷《文档格式解析》——各类文档格式的结构与解析方法**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
-| 4 OOXML 格式 | [part03-ooxml.md](part03-ooxml.html) | [4.1](part03-ooxml.html#ch-4-1) · [4.2](part03-ooxml.html#ch-4-2) · [4.3](part03-ooxml.html#ch-4-3) · [4.4](part03-ooxml.html#ch-4-4) · [4.5](part03-ooxml.html#ch-4-5) · [4.6](part03-ooxml.html#ch-4-6) · [4.7](part03-ooxml.html#ch-4-7) · [4.8](part03-ooxml.html#ch-4-8) · [4.9](part03-ooxml.html#ch-4-9) |
-| 5 二进制 Office 逆向 | [part04-binary-office.md](part04-binary-office.html) | [5.1](part04-binary-office.html#ch-5-1) · [5.2](part04-binary-office.html#ch-5-2) · [5.3](part04-binary-office.html#ch-5-3) · [5.4](part04-binary-office.html#ch-5-4) · [5.5](part04-binary-office.html#ch-5-5) |
-| 6 PDF 解析 | [part05-pdf.md](part05-pdf.html) | [6.1](part05-pdf.html#ch-6-1) · [6.2](part05-pdf.html#ch-6-2) · [6.3](part05-pdf.html#ch-6-3) · [6.4](part05-pdf.html#ch-6-4) · [6.5](part05-pdf.html#ch-6-5) · [6.6](part05-pdf.html#ch-6-6) |
-| 7 电子书与帮助文档 | [part06-ebook.md](part06-ebook.html) | [7.1](part06-ebook.html#ch-7-1) · [7.2](part06-ebook.html#ch-7-2) · [7.3](part06-ebook.html#ch-7-3) · [7.4](part06-ebook.html#ch-7-4) · [7.5](part06-ebook.html#ch-7-5) · [7.6](part06-ebook.html#ch-7-6) |
-| 8 漫画、扫描书与元文件 | [part07-comic-metafile.md](part07-comic-metafile.html) | [8.1](part07-comic-metafile.html#ch-8-1) · [8.2](part07-comic-metafile.html#ch-8-2) · [8.3](part07-comic-metafile.html#ch-8-3) · [8.4](part07-comic-metafile.html#ch-8-4) · [8.5](part07-comic-metafile.html#ch-8-5) |
-| 9 轻量文本格式 | [part08-lightweight-text.md](part08-lightweight-text.html) | [9.1](part08-lightweight-text.html#ch-9-1) · [9.2](part08-lightweight-text.html#ch-9-2) · [9.3](part08-lightweight-text.html#ch-9-3) · [9.4](part08-lightweight-text.html#ch-9-4) |
+| 4 OOXML 文件格式体系与解析 | [part03-ooxml.md](part03-ooxml.html) | [4.1](part03-ooxml.html#ch-4-1) · [4.2](part03-ooxml.html#ch-4-2) · [4.3](part03-ooxml.html#ch-4-3) · [4.4](part03-ooxml.html#ch-4-4) · [4.5](part03-ooxml.html#ch-4-5) · [4.6](part03-ooxml.html#ch-4-6) · [4.7](part03-ooxml.html#ch-4-7) · [4.8](part03-ooxml.html#ch-4-8) · [4.9](part03-ooxml.html#ch-4-9) |
+| 5 Office 二进制文件格式解析与兼容处理 | [part04-binary-office.md](part04-binary-office.html) | [5.1](part04-binary-office.html#ch-5-1) · [5.2](part04-binary-office.html#ch-5-2) · [5.3](part04-binary-office.html#ch-5-3) · [5.4](part04-binary-office.html#ch-5-4) · [5.5](part04-binary-office.html#ch-5-5) |
+| 6 PDF 文件结构与内容解析 | [part05-pdf.md](part05-pdf.html) | [6.1](part05-pdf.html#ch-6-1) · [6.2](part05-pdf.html#ch-6-2) · [6.3](part05-pdf.html#ch-6-3) · [6.4](part05-pdf.html#ch-6-4) · [6.5](part05-pdf.html#ch-6-5) · [6.6](part05-pdf.html#ch-6-6) |
+| 7 电子书与帮助文档格式解析 | [part06-ebook.md](part06-ebook.html) | [7.1](part06-ebook.html#ch-7-1) · [7.2](part06-ebook.html#ch-7-2) · [7.3](part06-ebook.html#ch-7-3) · [7.4](part06-ebook.html#ch-7-4) · [7.5](part06-ebook.html#ch-7-5) · [7.6](part06-ebook.html#ch-7-6) |
+| 8 漫画文档与图形元文件格式 | [part07-comic-metafile.md](part07-comic-metafile.html) | [8.1](part07-comic-metafile.html#ch-8-1) · [8.2](part07-comic-metafile.html#ch-8-2) · [8.3](part07-comic-metafile.html#ch-8-3) · [8.4](part07-comic-metafile.html#ch-8-4) · [8.5](part07-comic-metafile.html#ch-8-5) |
+| 9 结构化文本与轻量级文档格式 | [part08-lightweight-text.md](part08-lightweight-text.html) | [9.1](part08-lightweight-text.html#ch-9-1) · [9.2](part08-lightweight-text.html#ch-9-2) · [9.3](part08-lightweight-text.html#ch-9-3) · [9.4](part08-lightweight-text.html#ch-9-4) |
 
 **第三卷《统一模型与排版渲染》——统一语义表示、版面计算与图形输出**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
-| 10 统一中间表示 | [part09-model.md](part09-model.html) | [10.1](part09-model.html#ch-10-1) · [10.2](part09-model.html#ch-10-2) · [10.3](part09-model.html#ch-10-3) · [10.4](part09-model.html#ch-10-4) · [10.5](part09-model.html#ch-10-5) · [10.6](part09-model.html#ch-10-6) · [10.7](part09-model.html#ch-10-7) |
-| 11 排版引擎 | [part10-layout.md](part10-layout.html) | [11.1](part10-layout.html#ch-11-1) · [11.2](part10-layout.html#ch-11-2) · [11.3](part10-layout.html#ch-11-3) · [11.4](part10-layout.html#ch-11-4) · [11.5](part10-layout.html#ch-11-5) · [11.6](part10-layout.html#ch-11-6) · [11.7](part10-layout.html#ch-11-7) · [11.8](part10-layout.html#ch-11-8) · [11.9](part10-layout.html#ch-11-9) · [11.10](part10-layout.html#ch-11-10) · [11.11](part10-layout.html#ch-11-11) · [11.12](part10-layout.html#ch-11-12) · [11.13](part10-layout.html#ch-11-13) |
-| 12 绘制与输出后端 | [part11-render.md](part11-render.html) | [12.1](part11-render.html#ch-12-1) · [12.2](part11-render.html#ch-12-2) · [12.3](part11-render.html#ch-12-3) · [12.4](part11-render.html#ch-12-4) · [12.5](part11-render.html#ch-12-5) · [12.6](part11-render.html#ch-12-6) · [12.7](part11-render.html#ch-12-7) · [12.8](part11-render.html#ch-12-8) |
+| 10 统一文档模型设计与实现 | [part09-model.md](part09-model.html) | [10.1](part09-model.html#ch-10-1) · [10.2](part09-model.html#ch-10-2) · [10.3](part09-model.html#ch-10-3) · [10.4](part09-model.html#ch-10-4) · [10.5](part09-model.html#ch-10-5) · [10.6](part09-model.html#ch-10-6) · [10.7](part09-model.html#ch-10-7) |
+| 11 文档排版引擎设计与实现 | [part10-layout.md](part10-layout.html) | [11.1](part10-layout.html#ch-11-1) · [11.2](part10-layout.html#ch-11-2) · [11.3](part10-layout.html#ch-11-3) · [11.4](part10-layout.html#ch-11-4) · [11.5](part10-layout.html#ch-11-5) · [11.6](part10-layout.html#ch-11-6) · [11.7](part10-layout.html#ch-11-7) · [11.8](part10-layout.html#ch-11-8) · [11.9](part10-layout.html#ch-11-9) · [11.10](part10-layout.html#ch-11-10) · [11.11](part10-layout.html#ch-11-11) · [11.12](part10-layout.html#ch-11-12) · [11.13](part10-layout.html#ch-11-13) |
+| 12 文档图形渲染与输出后端 | [part11-render.md](part11-render.html) | [12.1](part11-render.html#ch-12-1) · [12.2](part11-render.html#ch-12-2) · [12.3](part11-render.html#ch-12-3) · [12.4](part11-render.html#ch-12-4) · [12.5](part11-render.html#ch-12-5) · [12.6](part11-render.html#ch-12-6) · [12.7](part11-render.html#ch-12-7) · [12.8](part11-render.html#ch-12-8) |
 
 **第四卷《编辑、回写与工程质量》——结构化编辑、文件回写与质量验证**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
-| 13 编辑、回写与产品化 | [part12-edit-product.md](part12-edit-product.html) | [13.1](part12-edit-product.html#ch-13-1) · [13.2](part12-edit-product.html#ch-13-2) · [13.3](part12-edit-product.html#ch-13-3) · [13.4](part12-edit-product.html#ch-13-4) · [13.5](part12-edit-product.html#ch-13-5) · [13.6](part12-edit-product.html#ch-13-6) · [13.7](part12-edit-product.html#ch-13-7) · [13.8](part12-edit-product.html#ch-13-8) · [13.9](part12-edit-product.html#ch-13-9) · [13.10](part12-edit-product.html#ch-13-10) |
-| 14 工程方法论、性能与宿主 | [part13-methodology.md](part13-methodology.html) | [14.1](part13-methodology.html#ch-14-1) · [14.2](part13-methodology.html#ch-14-2) · [14.3](part13-methodology.html#ch-14-3) · [14.4](part13-methodology.html#ch-14-4) · [14.5](part13-methodology.html#ch-14-5) · [14.6](part13-methodology.html#ch-14-6) |
+| 13 文档编辑系统设计与实现 | [part12-edit-product.md](part12-edit-product.html) | [13.1](part12-edit-product.html#ch-13-1) · [13.2](part12-edit-product.html#ch-13-2) · [13.3](part12-edit-product.html#ch-13-3) · [13.4](part12-edit-product.html#ch-13-4) · [13.5](part12-edit-product.html#ch-13-5) · [13.6](part12-edit-product.html#ch-13-6) · [13.7](part12-edit-product.html#ch-13-7) · [13.8](part12-edit-product.html#ch-13-8) · [13.9](part12-edit-product.html#ch-13-9) · [13.10](part12-edit-product.html#ch-13-10) |
+| 14 工程质量保障与验证方法 | [part13-methodology.md](part13-methodology.html) | [14.1](part13-methodology.html#ch-14-1) · [14.2](part13-methodology.html#ch-14-2) · [14.3](part13-methodology.html#ch-14-3) · [14.4](part13-methodology.html#ch-14-4) · [14.5](part13-methodology.html#ch-14-5) · [14.6](part13-methodology.html#ch-14-6) |
 
 **第五卷《AI 原生文档内核》——确定性文档处理与概率性模型调用的协同机制**
 
@@ -78,9 +78,9 @@ tags: ["Office", "文档引擎"]
 
 | 章 | 文件 | 章节 |
 |---|---|---|
-| 15 确定性内核 × 概率性模型 | [part14-ai-bridge.md](part14-ai-bridge.html) | [15.1 原始 XML 的处理局限](part14-ai-bridge.html#ch-15-1) · [15.2 文档元素的稳定寻址](part14-ai-bridge.html#ch-15-2) · [15.3 Markdown 中间表示与结构回编](part14-ai-bridge.html#ch-15-3) |
-| 16 Agent 原子工具设计学 | [part15-agent-tools.md](part15-agent-tools.html) | [16.1 工具调用循环的控制与终止](part15-agent-tools.html#ch-16-1) · [16.2 工具接口与参数设计](part15-agent-tools.html#ch-16-2) · [16.3 工具调用与修改执行的解耦](part15-agent-tools.html#ch-16-3) |
-| 17 事务、Diff 与人机回环 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [17.1 批量编辑的事务边界与原子性控制](part16-sandbox-diff.html#ch-17-1) · [17.2 回滚机制的适用范围与一致性限制](part16-sandbox-diff.html#ch-17-2) · [17.3 三类差异比较](part16-sandbox-diff.html#ch-17-3) · [17.4 人机协作与建议状态管理](part16-sandbox-diff.html#ch-17-4) |
+| 15 确定性文档内核与概率性模型的协同机制 | [part14-ai-bridge.md](part14-ai-bridge.html) | [15.1 原始 XML 的处理局限](part14-ai-bridge.html#ch-15-1) · [15.2 文档元素的稳定寻址](part14-ai-bridge.html#ch-15-2) · [15.3 Markdown 中间表示与结构回编](part14-ai-bridge.html#ch-15-3) |
+| 16 Agent 工具接口设计与执行控制 | [part15-agent-tools.md](part15-agent-tools.html) | [16.1 工具调用循环的控制与终止](part15-agent-tools.html#ch-16-1) · [16.2 工具接口与参数设计](part15-agent-tools.html#ch-16-2) · [16.3 工具调用与修改执行的解耦](part15-agent-tools.html#ch-16-3) |
+| 17 文档事务管理、差异比较与人机协作 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [17.1 批量编辑的事务边界与原子性控制](part16-sandbox-diff.html#ch-17-1) · [17.2 回滚机制的适用范围与一致性限制](part16-sandbox-diff.html#ch-17-2) · [17.3 三类差异比较](part16-sandbox-diff.html#ch-17-3) · [17.4 人机协作与建议状态管理](part16-sandbox-diff.html#ch-17-4) |
 
 **第六卷《架构演进与性能》——系统架构演进及性能评估**
 
@@ -89,7 +89,7 @@ tags: ["Office", "文档引擎"]
 
 | 章 | 文件 | 章节 |
 |---|---|---|
-| 18 架构演进与性能 | [part17-architecture-perf.md](part17-architecture-perf.html) | [18.0 系统架构演进与功能能力依赖](part17-architecture-perf.html#ch-18-0) · [18.1 从 WASM 到服务端](part17-architecture-perf.html#ch-18-1) · [18.2 大型文档的分段解析与渐进式布局](part17-architecture-perf.html#ch-18-2) · [18.3 增量计算与布局失效管理](part17-architecture-perf.html#ch-18-3) · [18.4 内存占用优化与原因分析](part17-architecture-perf.html#ch-18-4) · [18.5 PPTX 性能测试与基线分析](part17-architecture-perf.html#ch-18-5) · [18.6 XLSX 公式计算性能对比](part17-architecture-perf.html#ch-18-6) · [18.7 PDF 渲染优化策略及效果](part17-architecture-perf.html#ch-18-7) · [18.8 文档内核的外部集成](part17-architecture-perf.html#ch-18-8) |
+| 18 文档处理引擎的架构演进与性能优化 | [part17-architecture-perf.md](part17-architecture-perf.html) | [18.0 系统架构演进与功能能力依赖](part17-architecture-perf.html#ch-18-0) · [18.1 从 WASM 到服务端](part17-architecture-perf.html#ch-18-1) · [18.2 大型文档的分段解析与渐进式布局](part17-architecture-perf.html#ch-18-2) · [18.3 增量计算与布局失效管理](part17-architecture-perf.html#ch-18-3) · [18.4 内存占用优化与原因分析](part17-architecture-perf.html#ch-18-4) · [18.5 PPTX 性能测试与基线分析](part17-architecture-perf.html#ch-18-5) · [18.6 XLSX 公式计算性能对比](part17-architecture-perf.html#ch-18-6) · [18.7 PDF 渲染优化策略及效果](part17-architecture-perf.html#ch-18-7) · [18.8 文档内核的外部集成](part17-architecture-perf.html#ch-18-8) |
 
 **贯穿式侧栏（不占章号，任意处可跳读）**
 
