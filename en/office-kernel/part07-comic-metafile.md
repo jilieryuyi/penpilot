@@ -30,7 +30,7 @@ This chapter introduces two groups of document formats. CBZ, CBR, PDG and DjVu a
 ## 8.1 CBZ / CBR Comic-Book File Structures {#ch-8-1}
 
 > **Prerequisite:** [3.1 ZIP]({{ '/en/office-kernel/part02-foundation.html#ch-3-1' | relative_url }}) · [2.6 Format Sniffing]({{ '/en/office-kernel/ch01-format-map.html#ch-2-6' | relative_url }})
-> **Related:** [8.2 PDG File Structures and Image Resources](#ch-8-2) · [12.3 Graphics Rasterization]({{ '/office-kernel/part11-render.html#ch-12-3' | relative_url }})
+> **Related:** [8.2 PDG File Structures and Image Resources](#ch-8-2) · [12.3 Graphics Rasterization]({{ '/en/office-kernel/part11-render.html#ch-12-3' | relative_url }})
 
 ### Format Characteristics and Parsing Requirements
 
@@ -132,7 +132,7 @@ The current implementation supports only clear-version PDG. For fast-version fil
 ## 8.3 DjVu Page Structures and Image Encoding {#ch-8-3}
 
 > **Prerequisite:** [3.5 BZZ / IW44]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }})
-> **Related:** [6.4 Image Filters]({{ '/en/office-kernel/part05-pdf.html#ch-6-4' | relative_url }}) · [12.3 Graphics Rasterization]({{ '/office-kernel/part11-render.html#ch-12-3' | relative_url }})
+> **Related:** [6.4 Image Filters]({{ '/en/office-kernel/part05-pdf.html#ch-6-4' | relative_url }}) · [12.3 Graphics Rasterization]({{ '/en/office-kernel/part11-render.html#ch-12-3' | relative_url }})
 
 ![Figure 8-3]({{ '/office-kernel/assets/fig-08-1-djvu-layers.svg' | relative_url }})
 
@@ -179,7 +179,7 @@ JB2 does not simply store an independent binary bitmap for every page. It uses a
 
 ### IW44
 
-IW44 uses progressive wavelet encoding to represent image data. A page may contain multiple `BG44` chunks that progressively add image detail. An implementation can decode all data before displaying the image, or show an initial image and refine it as additional data arrives. The latter approach requires the rendering pipeline to support partial updates; see [11.11, Incremental Layout]({{ '/office-kernel/part10-layout.html#ch-11-11' | relative_url }}).
+IW44 uses progressive wavelet encoding to represent image data. A page may contain multiple `BG44` chunks that progressively add image detail. An implementation can decode all data before displaying the image, or show an initial image and refine it as additional data arrives. The latter approach requires the rendering pipeline to support partial updates; see [11.11, Incremental Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-11' | relative_url }}).
 
 ### Implementation Risks and Verification
 
@@ -194,8 +194,8 @@ IW44 uses progressive wavelet encoding to represent image data. A page may conta
 
 ## 8.4 EMF Drawing Instructions and Object Parsing {#ch-8-4}
 
-> **Prerequisite:** [3.6 Measurement Units]({{ '/en/office-kernel/part02-foundation.html#ch-3-6' | relative_url }}) · [12.1 Display Lists and Drawing Instructions]({{ '/office-kernel/part11-render.html#ch-12-1' | relative_url }})
-> **Related:** [8.5 WMF Records and Graphics Parsing](#ch-8-5) · [4.4 DOCX Images]({{ '/office-kernel/part03-ooxml.html#ch-4-4' | relative_url }})
+> **Prerequisite:** [3.6 Measurement Units]({{ '/en/office-kernel/part02-foundation.html#ch-3-6' | relative_url }}) · [12.1 Display Lists and Drawing Instructions]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }})
+> **Related:** [8.5 WMF Records and Graphics Parsing](#ch-8-5) · [4.4 DOCX Images]({{ '/en/office-kernel/part03-ooxml.html#ch-4-4' | relative_url }})
 
 ### Format Structure and Parsing Requirements
 
@@ -285,7 +285,7 @@ If a file has no Aldus placeable header, or its bounds information is unavailabl
    fall back to the image's display dimensions in the containing document.
 ```
 
-In the DOCX image pipeline, the `wp:extent` property described in [4.4]({{ '/office-kernel/part03-ooxml.html#ch-4-4' | relative_url }}) can also provide the target display dimensions. These dimensions are expressed in EMU and can serve as an external layout constraint when WMF does not provide reliable bounds.
+In the DOCX image pipeline, the `wp:extent` property described in [4.4]({{ '/en/office-kernel/part03-ooxml.html#ch-4-4' | relative_url }}) can also provide the target display dimensions. These dimensions are expressed in EMU and can serve as an external layout constraint when WMF does not provide reliable bounds.
 
 ### Implementation Risks and Verification
 
@@ -354,4 +354,4 @@ When a format has multiple rendering backends, the reference implementation must
 3. DjVu can combine an IW44 background, a JB2 foreground and a hidden text layer. JB2 decoding requires correct handling of symbol dictionaries and references.
 4. EMF/WMF parsing must correctly handle null brushes and pens, mapping modes, coordinate transformations and WMF record lengths.
 
-The next chapter returns to text, but in its lightest forms: [Chapter 9]({{ '/office-kernel/part08-lightweight-text.html' | relative_url }}).
+The next chapter returns to text, but in its lightest forms: [Chapter 9]({{ '/en/office-kernel/part08-lightweight-text.html' | relative_url }}).
