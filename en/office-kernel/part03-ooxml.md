@@ -11,8 +11,8 @@ desc: "Examines OPC package structure and relationships, together with the princ
 tags: ["Office", "Document Engine", "OOXML"]
 nav_prev: "/en/office-kernel/part02-foundation.html"
 nav_prev_title: "Chapter 3 — File Containers, Compression and Encoding"
-nav_next: "/office-kernel/part04-binary-office.html"
-nav_next_title: "Chapter 5 — Parsing Binary Office Formats (Chinese source)"
+nav_next: "/en/office-kernel/part04-binary-office.html"
+nav_next_title: "Chapter 5 — Parsing Binary Office Formats"
 level: "Advanced"
 prereq: "Chapter 3; familiarity with XML namespaces"
 goals:
