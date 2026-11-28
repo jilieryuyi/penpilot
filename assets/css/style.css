@@ -184,10 +184,8 @@ a:hover { text-decoration: underline; }
 .tree-caret:hover { color: var(--accent); }
 .tree-node.open .tree-caret { transform: rotate(0); color: var(--accent); }
 .tree-group ul.tree-sub {
-  list-style: none; padding: 0 0 0 18px; display: none;
-  /* 子菜单引导线：第三级（小节）专属，用来与第二级（章）拉开层次 */
-  border-left: 2px solid var(--accent-soft);
-  margin: 2px 0 6px 34px;
+  list-style: none; padding: 0 0 0 14px; display: none;
+  margin: 2px 0 6px 24px;
 }
 .tree-node.open .tree-sub { display: block; }
 .tree-group ul.tree-sub li { margin: 0; }
@@ -196,7 +194,7 @@ a:hover { text-decoration: underline; }
   color: #8a7f76; line-height: 1.45;
 }
 .tree-group .tree-sub .tree-subitem:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
-.tree-group .tree-sub .tree-subitem.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.tree-group .tree-sub .tree-subitem.active { background: none; color: var(--accent); font-weight: 600; }
 .tree-group .tree-sub .tree-subitem.search-hit { color: var(--accent); }
 .tree-node.search-hit > .tree-row > .tree-item { background: var(--accent-soft); }
 

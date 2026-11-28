@@ -21,7 +21,9 @@
       if (hit) openNode(a.closest('.tree-node'), true);
     });
     [].forEach.call(document.querySelectorAll('.tree .tree-subitem'), function (a) {
-      var hit = !!h && a.dataset.section === path + h;
+      /* href 带 baseurl，dataset.section 不带，用 URL 解析后再比对 path 与 hash */
+      var u = new URL(a.href, location.href);
+      var hit = !!h && u.pathname === (path || location.pathname) && normHash(u.hash) === h;
       a.classList.toggle('active', hit);
       if (hit) openNode(a.closest('.tree-node'), true);
     });
@@ -113,6 +115,12 @@
     a.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
       e.preventDefault();
+      /* 小节点击立即切换高亮，不等 fetch 完成 */
+      if (a.classList.contains('tree-subitem')) {
+        [].forEach.call(tree.querySelectorAll('.tree-subitem'), function (s) {
+          s.classList.toggle('active', s === a);
+        });
+      }
       swap(a.href, true);
     });
   });

@@ -362,16 +362,21 @@ type Node struct {
 
 | 算法 | 用在哪 | 特点 | 实现位置 |
 |---|---|---|---|
-| **DEFLATE** | ZIP 全家（docx/xlsx/pptx/epub/odt/cbz/pdg） | 标准库有 | `compress/flate` |
+| **DEFLATE** | ZIP 容器系列（docx/xlsx/pptx/epub/odt/cbz/pdg） | 标准库支持 | `compress/flate` |
 | **LZX** | CHM、LIT（都在 CAB 容器里） | 窗口 + 三种块类型，最难 | `chm` / `lit` |
 | **PalmDOC** | MOBI7 文本 | 极简 LZ77（只有两种回溯） | `mobi/palmdoc.go` |
 | **HUFF/CDIC** | MOBI 大文本 | 两级 Huffman + 字典 | `mobi/huff.go` |
 | **BZZ** | DjVu 文本区 | Burrows-Wheeler + MTF + 算术编码 | `djvu` |
 | **IW44** | DjVu 图像 | 小波，有损 | `djvu` |
-| **JB2** | DjVu 位图 | 符号字典 + 差分 | `pdf/filter_JBIG2Decoder.go`（同一思路） |
+| **JB2** | DjVu 位图 | 符号字典 + 逐次细化（ZP 算术编码） | `djvu` |
 
 PDF 侧还要认：`FlateDecode` `LZWDecode` `ASCII85Decode` `ASCIIHexDecode` `RunLengthDecode`
 以及图像专用 `DCTDecode`（JPEG）`JPXDecode`（JPEG2000）`CCITTFaxDecode` `JBIG2Decode`。
+
+> **JB2 与 JBIG2 是两套实现，别当同一个解码器**：两者确实同源（JBIG2 由 DjVu 的 JB2 演化而来，
+> 核心都是"符号字典 + 算术编码 + 符号拼版"），但代码各走各的 —— DjVu 位图在 `djvu` 包
+> （`jb2_decode.go` 解记录流、`zp.go` 是算术编码器、`page.go` 管 `Djbz`/`INCL` 字典继承），
+> PDF 的 `/JBIG2Decode` 在 `pdf/filter_JBIG2Decoder.go`（底层 `pdf/internal/jbig2`）。改一边不会影响另一边。
 
 ### 字符编码：比压缩更容易失败
 
