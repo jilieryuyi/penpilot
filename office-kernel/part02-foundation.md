@@ -352,7 +352,7 @@ type Node struct {
 | 算法 | 用在哪 | 特点 | 实现位置 |
 |---|---|---|---|
 | **DEFLATE** | ZIP 容器系列（docx/xlsx/pptx/epub/odt/cbz/pdg） | 标准库支持 | `compress/flate` |
-| **LZX** | CHM、LIT（都在 CAB 容器里） | 窗口 + 三种块类型，最难 | `chm` / `lit` |
+| **LZX** | CHM（ITSF）与 LIT（ITOLITLS） | 基于滑动窗口的压缩算法，包含多种块类型 | `chm` / `lit` |
 | **PalmDOC** | MOBI7 文本 | 极简 LZ77（只有两种回溯） | `mobi/palmdoc.go` |
 | **HUFF/CDIC** | MOBI 大文本 | 两级 Huffman + 字典 | `mobi/huff.go` |
 | **BZZ** | DjVu 文本区 | Burrows-Wheeler + MTF + 算术编码 | `djvu` |
