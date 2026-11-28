@@ -36,7 +36,7 @@ This chapter follows the layout-processing sequence. It discusses font metrics, 
 > **Prerequisite:** [10.1 Layered Sources of Truth]({{ '/en/office-kernel/part09-model.html#ch-10-1' | relative_url }}) · [10.4 Measurement Units]({{ '/en/office-kernel/part09-model.html#ch-10-4' | relative_url }})
 > **Related:** [12.1 Display Lists and Drawing Instructions]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }}) · [11.11 Incremental Layout](#ch-11-11)
 
-![Figure 11-1]({{ '/office-kernel/assets/fig-11-1-five-stages.svg' | relative_url }})
+![Figure 11-1]({{ '/en/office-kernel/assets/fig-11-1-five-stages.svg' | relative_url }})
 
 *Figure 11-1. Five stages of layout processing and their caching characteristics. Each stage has different input dependencies and invalidation conditions.*
 
@@ -223,7 +223,7 @@ Three implementation requirements follow:
 > **Prerequisite:** [11.2](#ch-11-2) · [Lessons from 9.3 Markdown Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-3' | relative_url }})
 > **Related:** [11.5 Paragraph Layout](#ch-11-5) · [14.1 Fidelity]({{ '/en/office-kernel/part13-methodology.html#ch-14-1' | relative_url }})
 
-![Figure 11-3]({{ '/office-kernel/assets/shot-11-3-breaklines.png' | relative_url }})
+![Figure 11-3]({{ '/en/office-kernel/assets/shot-11-3-breaklines.png' | relative_url }})
 
 *Figure 11-3. Actual output from the engine, without secondary re-typesetting: Chinese line breaking, punctuation restrictions, mixed CJK/Latin text and unbroken Western words.*
 
@@ -632,7 +632,7 @@ The format of `PAGE` (Roman numerals, “Page X”, etc.) is determined by the `
 > **Prerequisite:** [11.9](#ch-11-9) · [10.7 Index Spaces]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }})
 > **Related:** [13.4 Hit Testing]({{ '/en/office-kernel/part12-edit-product.html#ch-13-4' | relative_url }}) · [14.3 Benchmarks]({{ '/en/office-kernel/part13-methodology.html#ch-14-3' | relative_url }})
 
-![Figure 11-11]({{ '/office-kernel/assets/fig-11-11-dirty-propagation.svg' | relative_url }})
+![Figure 11-11]({{ '/en/office-kernel/assets/fig-11-11-dirty-propagation.svg' | relative_url }})
 
 *Figure 11-11. Operations declare their own invalidation scope: lookup → `DirtyImpact` → `DirtyState` → invalidate four cache levels in sequence.*
 
