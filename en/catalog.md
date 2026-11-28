@@ -19,6 +19,7 @@ The English edition is being translated chapter by chapter from the Chinese sour
 - [Chapter 5 — Parsing Binary Office Formats]({{ '/en/office-kernel/part04-binary-office.html' | relative_url }})
 - [Chapter 6 — PDF Structure and Content Parsing]({{ '/en/office-kernel/part05-pdf.html' | relative_url }})
 - [Chapter 7 — E-book and Help-Document Formats]({{ '/en/office-kernel/part06-ebook.html' | relative_url }})
+- [Chapter 8 — Comic-Book Documents and Graphics Metafiles]({{ '/en/office-kernel/part07-comic-metafile.html' | relative_url }})
 
 ## Appendices and Reference Material
 
