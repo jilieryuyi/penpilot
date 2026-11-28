@@ -11,12 +11,12 @@ layout: default
       {% if page.vol %}<span class="cm-vol">{{ page.vol }}</span>{% endif %}
     </div>
     {% if page.goals %}
-    <p class="cm-title">读完本章，你能</p>
+    <p class="cm-title">本章重点</p>
     <ul class="cm-goals">
       {% for g in page.goals %}<li>{{ g }}</li>{% endfor %}
     </ul>
     {% endif %}
-    {% if page.prereq %}<p class="cm-prereq"><strong>前置：</strong>{{ page.prereq }}</p>{% endif %}
+    {% if page.prereq %}<p class="cm-prereq"><strong>前置知识：</strong>{{ page.prereq }}</p>{% endif %}
   </aside>
   {% endif %}
 

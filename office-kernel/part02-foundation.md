@@ -1,5 +1,5 @@
 ---
-title: "第三章 容器、压缩与编码基础"
+title: "第三章 文件容器、压缩与编码基础"
 sub: "3"
 vol: "第一卷 · 文档格式与基础原理"
 vol_short: "第一卷 · 基础原理"
@@ -9,9 +9,9 @@ date: "2026-11-27"
 desc: "ZIP/OPC 与 OLE2/CFB 两类容器、文档加密、压缩与编码、XML 解析的取舍、单位与度量。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/ch01-format-map.html"
-nav_prev_title: "第二章 格式分类"
+nav_prev_title: "第二章 文档格式体系与分类"
 nav_next: "/office-kernel/part03-ooxml.html"
-nav_next_title: "第四章 OOXML 格式"
+nav_next_title: "第四章 OOXML 文件格式体系与解析"
 level: "进阶"
 prereq: "第二章"
 goals:
@@ -22,10 +22,10 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第三章 容器、压缩与编码基础：ZIP、OPC 与 OLE2/CFB
+# 第三章 文件容器、压缩与编码基础：ZIP、OPC 与 OLE2/CFB
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第二章 格式分类](ch01-format-map.html) | **下一章**：[第四章 OOXML](part03-ooxml.html)
+> **上一章**：[第二章 文档格式体系与分类](ch01-format-map.html) | **下一章**：[第四章 OOXML](part03-ooxml.html)
 
 本章处理各格式共用的基础层：ZIP/OPC 与 OLE2/CFB 两类容器、压缩、加密、XML 与单位换算。后续每一类格式的解析都建立在这一层上。
 这七个格式（docx / xlsx / pptx / epub / odt / cbz / pdg）的 L1 拆包建在同一层容器上，共用 ZIP 与 OPC。
@@ -35,17 +35,17 @@ goals:
 
 ---
 
-## 3.1 ZIP 与 OPC 包 {#ch-3-1}
+## 3.1 ZIP 容器与 OPC 包结构 {#ch-3-1}
 
-> **前置**：[2.1 三种字节形态](ch01-format-map.html#ch-2-1) · [2.3 格式类别表](ch01-format-map.html#ch-2-3)
-> **相关**：[4.1 OOXML 最小可用流程](part03-ooxml.html#ch-4-1) · [4.9 关系网与写回](part03-ooxml.html#ch-4-9) · [7.1 EPUB](part06-ebook.html#ch-7-1) · [7.2 ODT](part06-ebook.html#ch-7-2)
+> **前置**：[2.1 文档文件的基本存储形态](ch01-format-map.html#ch-2-1) · [2.3 格式类别表](ch01-format-map.html#ch-2-3)
+> **相关**：[4.1 OOXML 最小可用流程](part03-ooxml.html#ch-4-1) · [4.9 关系网与写回](part03-ooxml.html#ch-4-9) · [7.1 EPUB 文件结构与内容组织](part06-ebook.html#ch-7-1) · [7.2 ODT](part06-ebook.html#ch-7-2)
 
 
 ![图 3-1](assets/fig-03-1-opc-package.svg)
 
 *图 3-1　OPC 包的目录形状，以及打开一个包的三步：读 `[Content_Types].xml`、顺着关系走、落到具体 part*
 
-### 问题
+### 技术问题
 
 `unzip -l book.docx` 能列出成员，就以为 ZIP 部分完事了。实际会踩三处：
 
@@ -53,7 +53,7 @@ goals:
 2. **`_rels/.rels` 决定"哪个 part 是主文档"** —— 不是 `word/document.xml` 这个硬编码路径；
 3. **DEFLATE 之外还有 STORE**，且 OCF 规范要求 `mimetype` 必须是**首成员且 STORE 不压缩**。
 
-### 数据结构
+### 数据结构设计
 
 ZIP 的三段结构（`archive/zip` 已实现，知道即可）：
 
@@ -81,7 +81,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 2. **关系文件本身也在包里**：`_rels/.rels`（包级）、`word/_rels/document.xml.rels`（part 级）。
 3. **`TargetMode="External"` 的目标不是 part**，不能去包里找（超链接最常见的错）。
 
-### 算法：定位主文档
+### 实现算法：定位主文档
 
 ```
 ① 读 _rels/.rels，找 Type 以 /officeDocument 结尾的那条 → Target（常是 word/document.xml）
@@ -102,7 +102,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 | 大小写不一致（`Word/Document.xml`） | 按 OPC 规则**大小写敏感**，别迎合 |
 | 空目录项 | 忽略，不要造出 0 字节 part |
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -113,17 +113,17 @@ type Relationship struct{ ID, Type, Target string; External bool }
 
 ---
 
-## 3.2 OLE2 / CFB {#ch-3-2}
+## 3.2 OLE2 复合文件结构 {#ch-3-2}
 
 > **前置**：[3.1 ZIP 与 OPC](#ch-3-1)
-> **相关**：[5.1 `.doc` 总图](part04-binary-office.html#ch-5-1) · [5.3 `.xls`](part04-binary-office.html#ch-5-3) · [5.4 `.ppt`](part04-binary-office.html#ch-5-4) · [3.3 加密](#ch-3-3)
+> **相关**：[5.1 DOC 文件结构概述](part04-binary-office.html#ch-5-1) · [5.3 `.xls`](part04-binary-office.html#ch-5-3) · [5.4 PPT 文件结构与内容解析](part04-binary-office.html#ch-5-4) · [3.3 加密](#ch-3-3)
 
 
 ![图 3-2](assets/fig-03-2-cfb-layers.svg)
 
 *图 3-2　CFB 的四层寻址：Header → FAT → Directory → MiniFAT/Stream。魔数只说明「这是 OLE2」，不说明「这是什么格式」*
 
-### 问题
+### 技术问题
 
 `.doc/.xls/.ppt` 是同一个容器，**魔数完全相同**：
 
@@ -134,7 +134,7 @@ D0 CF 11 E0 A1 B1 1A E1
 所以嗅探层只能返回 `DocUnknown`（[2.6](ch01-format-map.html#ch-2-6)）。
 真正的分流发生在"打开容器看流表"这一步。
 
-### 数据结构
+### 数据结构设计
 
 ```
 Header(512B)  →  SectorShift(9→512B / 12→4096B)、MiniSectorShift、FAT 扇区数、目录起始扇区
@@ -154,7 +154,7 @@ Directory     →  红黑树形式的条目：名字(UTF-16LE, 64B) / 类型 / �
 另外：**加密后的 OOXML 也在这里** —— 一个 CFB 里装着
 `EncryptionInfo` + `EncryptedPackage`（[3.3](#ch-3-3)）。
 
-### 算法
+### 实现算法
 
 ```
 Open(r):
@@ -169,7 +169,7 @@ Open(r):
 2. **零长度流** → 合法（有些生成器会写空流占位）；
 3. **目录树环**（损坏）→ 用 visited 集合，遇到回头就停。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -178,7 +178,7 @@ Open(r):
 | 把 `Book` 当成未知 | 老 xls 打不开 | 两个名字都要认 |
 | 在 CFB 里做全量解压 | 内存翻倍 | 大文件用流式读（[2.6](ch01-format-map.html#ch-2-6) 的 `openInput`） |
 
-### 实践切片：填充字节为什么不能被当成数据
+### 工程实现分析：填充字节为什么不能被当成数据
 
 上面第三行"用 `length` 直接切片 → 截断文件 panic"，实际代码里处理得更绕：
 `ole2/stream_reader.go` 的 `Read` 第一段不是读数据，而是**先把 `p` 截短**：
@@ -232,12 +232,12 @@ const maxSectorBatch = int64(128)
 
 ---
 
-## 3.3 文档加密 {#ch-3-3}
+## 3.3 Office 文档加密机制 {#ch-3-3}
 
 > **前置**：[3.1](#ch-3-1) · [3.2](#ch-3-2)
-> **相关**：[6.6 表单与签名](part05-pdf.html#ch-6-6) · [7.4 MOBI](part06-ebook.html#ch-7-4) · [13.9 IPC 桥](part12-edit-product.html#ch-13-9)
+> **相关**：[6.6 PDF 表单域与数字签名](part05-pdf.html#ch-6-6) · [7.4 MOBI](part06-ebook.html#ch-7-4) · [13.9 IPC 桥](part12-edit-product.html#ch-13-9)
 
-### 问题
+### 技术问题
 
 "文件打不开"里有一大类不是解析失败，而是**加密**。而"加密"至少有五种互不相干的方案。
 
@@ -254,7 +254,7 @@ const maxSectorBatch = int64(128)
 PDF 的权限位（`/P`）是 32 位整数，第 3 位管打印、第 4 位管修改、第 5 位管复制 ——
 **但它不是安全边界**（很多阅读器忽略），只能当作"作者意图"。
 
-### 算法（Agile 的结构）
+### 实现算法（Agile 的结构）
 
 ```
 1. 从 EncryptionInfo 的 XML 里取 keyData: saltValue / hashAlgorithm / spinCount
@@ -267,7 +267,7 @@ PDF 的权限位（`/P`）是 32 位整数，第 3 位管打印、第 4 位管�
 最糟的是拿错密码一路解到底，最后报"文件损坏" —— 用户会以为是文件坏了，
 反复重下，问题永远查不出来。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -278,17 +278,17 @@ PDF 的权限位（`/P`）是 32 位整数，第 3 位管打印、第 4 位管�
 
 ---
 
-## 3.4 XML 层为什么不用 `encoding/xml` {#ch-3-4}
+## 3.4 XML 解析机制与实现选择 {#ch-3-4}
 
 > **前置**：[3.1](#ch-3-1)
-> **相关**：[4.2 docx 正文](part03-ooxml.html#ch-4-2) · [4.9 写回](part03-ooxml.html#ch-4-9) · [13.2 回写 OOXML](part12-edit-product.html#ch-13-2)
+> **相关**：[4.2 docx 正文](part03-ooxml.html#ch-4-2) · [4.9 写回](part03-ooxml.html#ch-4-9) · [13.2 OOXML 文档修改与回写](part12-edit-product.html#ch-13-2)
 
 
 ![图 3-4](assets/fig-03-3-dom-vs-encodingxml.svg)
 
 *图 3-4　DOM 路与 `encoding/xml` 路的分岔，以及选后者必须自己承担的几条硬约束*
 
-### 问题
+### 技术问题
 
 `encoding/xml` 是为"读进结构体"设计的，而 OOXML 需要的是"**改一小块、其余原样吐回去**"。
 这中间的差距是五条硬约束：
@@ -303,7 +303,7 @@ PDF 的权限位（`/P`）是 32 位整数，第 3 位管打印、第 4 位管�
 
 任何一条不满足，回写产物就可能被原厂软件判"内容有问题"。
 
-### 数据结构
+### 数据结构设计
 
 本仓库的做法是自研轻量 DOM（`docx/xml_dom.go` 一带）：
 
@@ -323,7 +323,7 @@ type Node struct {
 - **原样区段**：修改过的节点重建，未改动的节点**直接透传原始字节**，
   这在 [4.9](part03-ooxml.html#ch-4-9) 的 round-trip 等价里是决定性的。
 
-### 算法：最小编辑
+### 实现算法：最小编辑
 
 ```
 改一个 run 的字体：
@@ -337,7 +337,7 @@ type Node struct {
 
 复杂度：定位 O(树大小)，序列化 O(总字节)。为省时间可建"路径 → 节点"索引。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -348,12 +348,12 @@ type Node struct {
 
 ---
 
-## 3.5 压缩与编码算法 {#ch-3-5}
+## 3.5 压缩算法与字符编码 {#ch-3-5}
 
 > **前置**：无（可与本节并列阅读）
-> **相关**：[6.4 PDF 滤镜](part05-pdf.html#ch-6-4) · [7.4 MOBI](part06-ebook.html#ch-7-4) · [7.6 LIT/CHM](part06-ebook.html#ch-7-6) · [8.3 DjVu](part07-comic-metafile.html#ch-8-3)
+> **相关**：[6.4 PDF 滤镜](part05-pdf.html#ch-6-4) · [7.4 MOBI](part06-ebook.html#ch-7-4) · [7.6 LIT/CHM](part06-ebook.html#ch-7-6) · [8.3 DjVu 页面结构与图像编码](part07-comic-metafile.html#ch-8-3)
 
-### 问题
+### 技术问题
 
 "解析失败"的第二大来源是**压缩**。而压缩算法有七种，分布在不同格式里，
 不搞清楚"谁用谁"会浪费大量时间找错方向。
@@ -392,7 +392,7 @@ PDF 侧还要认：`FlateDecode` `LZWDecode` `ASCII85Decode` `ASCIIHexDecode` `R
 置 0 时才是 UTF-16LE。搞错这一位，整篇文字会变成乱码但结构完全正确 ——
 所以症状是"能排版、能分页、就是字全错"。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -403,12 +403,12 @@ PDF 侧还要认：`FlateDecode` `LZWDecode` `ASCII85Decode` `ASCIIHexDecode` `R
 
 ---
 
-## 3.6 单位、度量与字体容器 {#ch-3-6}
+## 3.6 文档度量单位与字体文件结构 {#ch-3-6}
 
 > **前置**：无
-> **相关**：[11.2 字体与度量](part10-layout.html#ch-11-2) · [10.4 单位与坐标](part09-model.html#ch-10-4) · [附录 B](appendix.html#app-b)
+> **相关**：[11.2 字体度量与文本尺寸计算](part10-layout.html#ch-11-2) · [10.4 单位与坐标](part09-model.html#ch-10-4) · [附录 B](appendix.html#app-b)
 
-### 问题
+### 技术问题
 
 Office 生态里至少有 **7 种长度单位**，来源不同、基准不同：
 
@@ -447,7 +447,7 @@ Office 生态里至少有 **7 种长度单位**，来源不同、基准不同：
 用哪个会直接改变行高（[11.2](part10-layout.html#ch-11-2)）。
 本仓库因此把"字体度量"独立成缓存层（`docx/glyphcache/`），避免同名字体被混用。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -457,7 +457,7 @@ Office 生态里至少有 **7 种长度单位**，来源不同、基准不同：
 | 中文字体 `OS/2` vs `hhea` 混用 | 行距随机偏大 | `metric_font_yahei_latin_test.go` |
 | 字体回退不考虑 CJK | 宋体缺失后变方框 | `docx/host_font.go` |
 
-### 实践切片：换算常量为什么必须是浮点
+### 工程实现分析：换算常量为什么必须是浮点
 
 `ooxml/units.go` 整个文件只有二十几行，但每个常量都值得看一眼：
 
@@ -512,4 +512,4 @@ good: px → pt → 一直用 pt → 最后一步才回 px
 5. `fcCompressed` 是编码切换不是压缩；GBK 与 UTF-8 不能硬解。
 6. 七种单位、五种字体容器；**先对齐单位，再谈排版**。
 
-下一章进入第一个真正的语义层：[第四章 OOXML 格式](part03-ooxml.html)。
+下一章进入第一个真正的语义层：[第四章 OOXML 文件格式体系与解析](part03-ooxml.html)。

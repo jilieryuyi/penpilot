@@ -1,5 +1,5 @@
 ---
-title: "第四章 OOXML 格式"
+title: "第四章 OOXML 文件格式体系与解析"
 sub: "4"
 vol: "第二卷 · 文档格式解析"
 vol_short: "第二卷 · 格式解析"
@@ -9,9 +9,9 @@ date: "2026-11-27"
 desc: "从 zip 包到关系网，再到段落 / run 语义。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part02-foundation.html"
-nav_prev_title: "第三章 容器、压缩与编码基础"
+nav_prev_title: "第三章 文件容器、压缩与编码基础"
 nav_next: "/office-kernel/part04-binary-office.html"
-nav_next_title: "第五章 二进制 Office"
+nav_next_title: "第五章 Office 二进制文件格式解析"
 level: "深入"
 prereq: "第三章；熟悉 XML 命名空间"
 goals:
@@ -22,10 +22,10 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第四章 OOXML 格式：从包到语义
+# 第四章 OOXML 文件格式体系与解析：从包到语义
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第三章 容器、压缩与编码基础](part02-foundation.html) | **下一章**：[第五章 二进制 Office](part04-binary-office.html)
+> **上一章**：[第三章 文件容器、压缩与编码基础](part02-foundation.html) | **下一章**：[第五章 Office 二进制文件格式解析](part04-binary-office.html)
 
 在本参考实现里，OOXML 的 AST 被用作语义处理的主要基础，旧格式向它归一化（[5.5](part04-binary-office.html#ch-5-5)），编辑器模型也以它为基准（[10.1](part09-model.html#ch-10-1)）。这是架构选择，不是 OOXML 标准的规定；选择理由、替代方案与代价见 10.1。
 这一类格式同时决定能否正确读取与能否写回，两类失败都集中在这里。
@@ -34,17 +34,17 @@ goals:
 
 ---
 
-## 4.1 OOXML 包解析最小可用流程 {#ch-4-1}
+## 4.1 OOXML 包结构解析流程 {#ch-4-1}
 
 > **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1)
 > **相关**：[4.9 关系网](#ch-4-9) · [13.2 回写](part12-edit-product.html#ch-13-2)
 
-### 问题
+### 技术问题
 
 docx / xlsx / pptx 三个入口的**前 30 行代码应当完全一样**。
 如果不一样，说明 OPC 层没抽干净，接下来每加一个格式都要复制一遍。
 
-### 数据结构
+### 数据结构设计
 
 ```go
 type Package struct {
@@ -59,7 +59,7 @@ func (p *Package) Rel(src, typSuffix string) (string, error)
 
 本仓库对应 `docx/opc_parse.go` 与 `docx/opc/`，三个格式共用。
 
-### 算法：最小可用流程
+### 实现算法：最小可用流程
 
 ```
 ① zip.OpenReader
@@ -76,7 +76,7 @@ func (p *Package) Rel(src, typSuffix string) (string, error)
 `application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml`，
 但实际内容是被 AES 包起来的 CFB。判据要看包结构，不看扩展名。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -85,7 +85,7 @@ func (p *Package) Rel(src, typSuffix string) (string, error)
 | 忽略 `External` 关系 | 去包里找超链接目标，找不到 | 检查 `TargetMode` |
 | strict vs transitional 命名空间混用 | 严格模式的文档元素全"未知" | 两套命名空间都要认 |
 
-### 实践切片：一个真能用的 OPC 层长什么样
+### 工程实现分析：一个真能用的 OPC 层长什么样
 
 上面的伪码只有 5 步，但要跑在真实文档上，`docx/opc/package.go` 里多写了三件事，
 每一件都对应一类真实文件：
@@ -140,17 +140,17 @@ relationships、officeDocument、chart、comments、image、spreadsheetml/main�
 
 ---
 
-## 4.2 docx：正文流 {#ch-4-2}
+## 4.2 DOCX 正文结构与流式解析 {#ch-4-2}
 
 > **前置**：[4.1](#ch-4-1) · [3.4 XML 层](part02-foundation.html#ch-3-4)
-> **相关**：[4.3 四张表](#ch-4-3) · [10.2 元素模型](part09-model.html#ch-10-2) · [11.5 段落布局](part10-layout.html#ch-11-5)
+> **相关**：[4.3 四张表](#ch-4-3) · [10.2 元素模型](part09-model.html#ch-10-2) · [11.5 段落布局与行框计算](part10-layout.html#ch-11-5)
 
 
 ![图 4-2](assets/fig-04-2-docx-body-stream.svg)
 
 *图 4-2　`w:body` 的四种包裹形态，以及流式解码的分批粒度（表格按行批、段落按子节点批）*
 
-### 问题
+### 技术问题
 
 `w:body` 看起来就是"一堆 `w:p`"，实际上有四种"包裹层"会把人绕死：
 
@@ -171,7 +171,7 @@ w:body
 还有一类**噪声节点**：`w:proofErr`（拼写检查标记）、`w:bookmarkStart/End`、
 `w:commentRangeStart/End`。它们不产生内容，但**不能丢**（丢了批注就错位）。
 
-### 数据结构
+### 数据结构设计
 
 ```go
 type Paragraph struct {
@@ -185,7 +185,7 @@ type Run struct {
 }
 ```
 
-### 算法：正文流遍历
+### 实现算法：正文流遍历
 
 ```
 walk(body):
@@ -201,7 +201,7 @@ walk(body):
 **`w:sectPr` 有两个位置**：段落内（该段是本节最后一段）与 body 末尾（最后一节）。
 两者都要认，否则分节信息会漏一半。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -211,7 +211,7 @@ walk(body):
 | 只认 body 末尾 `sectPr` | 多节文档页码错 | `ce_sectpr_roundtrip_test.go` |
 | `w:br` 与 `w:cr` 不分 | 软换行变硬换行 | `linebreak_test.go` |
 
-### 实践切片：正文流为什么必须是"流"
+### 工程实现分析：正文流为什么必须是"流"
 
 上面的 `walk` 是递归写法，递归就要建整棵树。真实实现里没有这么写：
 
@@ -245,16 +245,16 @@ const xmlParaChildBatch = 64
 3. 但代价是**不能往回走**——流只能向前，所以任何"要回头改上文"的操作
    （例如把一段拆成两段并重排编号）都必须先落成块树，不能靠流本身。
 
-这条代价在 [13.1 编辑模型](part12-edit-product.html#ch-13-1) 里会再次出现。
+这条代价在 [13.1 结构化编辑模型](part12-edit-product.html#ch-13-1) 里会再次出现。
 
 ---
 
-## 4.3 docx：四张表 {#ch-4-3}
+## 4.3 DOCX 核心属性表及其关联关系 {#ch-4-3}
 
 > **前置**：[4.2](#ch-4-2)
-> **相关**：[10.5 样式与颜色](part09-model.html#ch-10-5) · [10.6 编号空间](part09-model.html#ch-10-6) · [11.5 段落](part10-layout.html#ch-11-5)
+> **相关**：[10.5 样式与颜色](part09-model.html#ch-10-5) · [10.6 文档编号体系与编号解析](part09-model.html#ch-10-6) · [11.5 段落](part10-layout.html#ch-11-5)
 
-### 问题
+### 技术问题
 
 一个 run 上"到底是什么字体"，答案分散在 **四层**里，且每层都能"部分覆盖"：
 
@@ -300,7 +300,7 @@ numbering.xml
 （`docx/docs/` 里就有一份"编号空间合并和中文模板"的需求文档）。
 编号错位十有八九不是排版问题，而是 `numId` 指向错了 `abstractNum`。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -312,12 +312,12 @@ numbering.xml
 
 ---
 
-## 4.4 docx：块级对象 {#ch-4-4}
+## 4.4 DOCX 块级内容及对象解析 {#ch-4-4}
 
 > **前置**：[4.2](#ch-4-2)
-> **相关**：[11.6 表格布局](part10-layout.html#ch-11-6) · [11.7 浮动绕排](part10-layout.html#ch-11-7) · [11.10 页眉页脚](part10-layout.html#ch-11-10)
+> **相关**：[11.6 表格布局算法与尺寸计算](part10-layout.html#ch-11-6) · [11.7 浮动绕排](part10-layout.html#ch-11-7) · [11.10 页眉页脚](part10-layout.html#ch-11-10)
 
-### 问题
+### 技术问题
 
 块级对象的共同特点是**引用而非内联**：文档里写的是一个 `rId`，真正的字节在另一个 part。
 这带来两个后果：解析要递归、回写要维护引用完整性。
@@ -348,7 +348,7 @@ w:drawing
 回写时**必须同步更新两边**：换图要同时换 svg 与 png，否则 Word 显示一个、导出另一个。
 本仓库对应 `docx/ce_image_sync.go` 与 `image_rid_recursion_test.go`。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -360,17 +360,17 @@ w:drawing
 
 ---
 
-## 4.5 xlsx：三张核心 part {#ch-4-5}
+## 4.5 XLSX 核心部件与工作簿结构 {#ch-4-5}
 
 > **前置**：[4.1](#ch-4-1)
-> **相关**：[4.6 样式与公式](#ch-4-6) · [11.12 网格版式](part10-layout.html#ch-11-12) · [13.5 表格交互](part12-edit-product.html#ch-13-5)
+> **相关**：[4.6 样式与公式](#ch-4-6) · [11.12 网格版式](part10-layout.html#ch-11-12) · [13.5 表格编辑与交互机制](part12-edit-product.html#ch-13-5)
 
 
 ![图 4-5](assets/fig-04-5-xlsx-sparse.svg)
 
 *图 4-5　稀疏工作表：只有出现过的单元格才落盘；共享字符串表只追加，所以文本要按索引取*
 
-### 问题
+### 技术问题
 
 工作表的存储是**稀疏**的：不存在的单元格就是不存在，不是空字符串。
 一旦实现成二维数组，10 万行的表会瞬间吃掉几百 MB。
@@ -396,7 +396,7 @@ w:drawing
 **共享字符串表是全局的**，下标从 0 开始；删掉一个字符串会让后面所有下标错位 ——
 所以回写时要么追加、要么整体重建，不能就地删。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -407,12 +407,12 @@ w:drawing
 
 ---
 
-## 4.6 xlsx：样式与公式 {#ch-4-6}
+## 4.6 XLSX 样式系统与公式计算 {#ch-4-6}
 
 > **前置**：[4.5](#ch-4-5)
 > **相关**：[10.5 颜色](part09-model.html#ch-10-5) · [5.3 xls 的 XF](part04-binary-office.html#ch-5-3)
 
-### 问题
+### 技术问题
 
 单元格样式**不是内联的**，是一个整数索引：
 
@@ -443,7 +443,7 @@ w:drawing
 | 数组公式 | `<f t="array" ref="A1:A3">` | `ref` 范围不可随意改 |
 | 动态数组 | `_xlfn.` 前缀 | 函数名带前缀，别当未知函数丢掉 |
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -452,7 +452,7 @@ w:drawing
 | 数组公式按普通公式改 | Excel 报"不能更改数组的一部分" | 检查 `t="array"` |
 | `_xlfn.` 前缀被剥 | 函数变 `#NAME?` | 原样保留 |
 
-### 实践切片：共享公式的"两半"结构
+### 工程实现分析：共享公式的"两半"结构
 
 上一段说"主单元格带 `<f>`，从属只带 `si`"——这句话在代码里的形状是这样的：
 
@@ -495,12 +495,12 @@ Excel 会认为这个组不一致，重算时整组报错。
 
 ---
 
-## 4.7 xlsx：绘图与图表 part {#ch-4-7}
+## 4.7 XLSX 绘图对象与图表结构 {#ch-4-7}
 
 > **前置**：[4.5](#ch-4-5)
-> **相关**：[4.8 pptx 继承链](#ch-4-8) · [12.1 Display list](part11-render.html#ch-12-1)
+> **相关**：[4.8 pptx 继承链](#ch-4-8) · [12.1 显示列表及其指令模型](part11-render.html#ch-12-1)
 
-### 问题
+### 技术问题
 
 Excel 里的"图片"有**三套历史机制**并存，同版本文件里可能同时出现三种：
 
@@ -522,7 +522,7 @@ Excel 里的"图片"有**三套历史机制**并存，同版本文件里可能�
 
 渲染时要按锚类型分别处理，否则图片会跑位。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -532,12 +532,12 @@ Excel 里的"图片"有**三套历史机制**并存，同版本文件里可能�
 
 ---
 
-## 4.8 pptx：继承链 {#ch-4-8}
+## 4.8 PPTX 样式继承与属性解析 {#ch-4-8}
 
 > **前置**：[4.1](#ch-4-1)
 > **相关**：[11.12 画布版式](part10-layout.html#ch-11-12) · [12.2 字形与路径](part11-render.html#ch-12-2)
 
-### 问题
+### 技术问题
 
 一张幻灯片上"这个文本框是什么字号"，答案要走**五层**：
 
@@ -573,7 +573,7 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 
 `idx` 与 `type` 两个键都要匹配；只匹配 `type` 会在"两个正文占位符"时错配。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -584,12 +584,12 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 
 ---
 
-## 4.9 OOXML 的关系网与写回 {#ch-4-9}
+## 4.9 OOXML 部件关系管理与文档回写 {#ch-4-9}
 
 > **前置**：[4.1](#ch-4-1) · [3.4 XML 层](part02-foundation.html#ch-3-4)
-> **相关**：[13.2 回写 OOXML](part12-edit-product.html#ch-13-2) · [14.1 保真度测试](part13-methodology.html#ch-14-1)
+> **相关**：[13.2 OOXML 文档修改与回写](part12-edit-product.html#ch-13-2) · [14.1 文档保真度测试方法](part13-methodology.html#ch-14-1)
 
-### 问题
+### 技术问题
 
 回写是最容易"看起来成功、实际损坏"的一步。四个必须同时维护的东西：
 
@@ -600,7 +600,7 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 
 漏任何一个，Word 都可能报"文件已损坏，无法打开"。
 
-### 算法：最小改动写回
+### 实现算法：最小改动写回
 
 ```
 ① 打开原包（不重建！）
@@ -626,7 +626,7 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 所以测试写法是"**结构化比较**"：解析成 DOM 后逐节点比对名称/有序属性/文本，
 而不是比字节。本仓库的 `catalog_both_test.go`、`pdf_fidelity_test.go` 都是这个思路。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -636,7 +636,7 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 | 用字节比较做测试 | 天天误报 | 结构化比较 |
 | 保存时重排 `w:sectPr` | 分节错乱 | 只改必要节点 |
 
-### 实践切片：两份清单，四个同步点
+### 工程实现分析：两份清单，四个同步点
 
 上文说"四个必须同时维护的东西"。在代码里它们不是四个独立的 map，而是**两份视图**：
 

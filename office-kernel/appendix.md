@@ -1,5 +1,5 @@
 ---
-title: "附录 A–F"
+title: "附录 A—F：术语、规范与技术索引"
 sub: "附A–F"
 vol: "附录"
 vol_short: "附录"
@@ -9,9 +9,9 @@ date: "2026-11-27"
 desc: "术语表、故障速查表、检查清单与常用规范索引。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part17-architecture-perf.html"
-nav_prev_title: "第十八章 架构演进与性能"
+nav_prev_title: "第十八章 文档处理引擎的架构演进与性能优化"
 nav_next: "/office-kernel/lab.html"
-nav_next_title: "附录 G 动手实验台"
+nav_next_title: "附录 G 实验与实践"
 level: "参考"
 prereq: "无"
 goals:
@@ -23,7 +23,7 @@ goals:
 # 附录
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第十八章 架构演进与性能](part17-architecture-perf.html)
+> **上一章**：[第十八章 文档处理引擎的架构演进与性能优化](part17-architecture-perf.html)
 
 六个速查工具，可按需查阅，不必通读。查术语、换算单位、判格式、对源码、认症状、定位错因——每一项都指向正文的具体一节。
 
@@ -38,7 +38,7 @@ goals:
 
 ---
 
-## 附录 A 术语表 {#app-a}
+## 附录 A 技术术语表 {#app-a}
 
 ### 容器与打包
 
@@ -124,7 +124,7 @@ goals:
 
 ---
 
-## 附录 B 单位换算表 {#app-b}
+## 附录 B 文档度量单位换算表 {#app-b}
 
 ### 长度
 
@@ -169,7 +169,7 @@ goals:
 
 ---
 
-## 附录 C 嗅探决策树 {#app-c}
+## 附录 C 文件格式识别决策树 {#app-c}
 
 **顺序即正确性** —— 换顺序就会误判。对应 [2.6](ch01-format-map.html#ch-2-6)。
 
@@ -240,7 +240,7 @@ graph TD
 
 ---
 
-## 附录 D 故障速查表 {#app-d}
+## 附录 D 典型故障与解决方案索引 {#app-d}
 
 按 [14.4 的七类](part13-methodology.html#ch-14-4)归纳。**先看类别，再看个案。**
 
@@ -365,7 +365,7 @@ graph TD
 
 ---
 
-## 附录 E 包结构速查 {#app-e}
+## 附录 E 文件包结构速查表 {#app-e}
 
 仓库根 = Go module `penpilot`。目录 ↔ 章节对应：
 
@@ -455,7 +455,7 @@ graph TD
 
 ---
 
-## 附录 F 症状速查 {#app-f}
+## 附录 F 故障现象与定位方法索引 {#app-f}
 
 **只想知道"哪坏了"就从这里进。**
 
@@ -503,4 +503,4 @@ graph TD
 
 ## 全书完
 
-回到 [总目录]({{ '/catalog.html' | relative_url }})，或从 [2.1 三种字节形态](ch01-format-map.html#ch-2-1) 重新走一遍。
+回到 [总目录]({{ '/catalog.html' | relative_url }})，或从 [2.1 文档文件的基本存储形态](ch01-format-map.html#ch-2-1) 重新走一遍。

@@ -1,5 +1,5 @@
 ---
-title: "第五章 二进制 Office"
+title: "第五章 Office 二进制文件格式解析"
 sub: "5"
 vol: "第二卷 · 文档格式解析"
 vol_short: "第二卷 · 格式解析"
@@ -9,9 +9,9 @@ date: "2026-11-27"
 desc: "OLE2 / CFB 复合文档：FIB、片段表、目录流。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part03-ooxml.html"
-nav_prev_title: "第四章 OOXML 格式"
+nav_prev_title: "第四章 OOXML 文件格式体系与解析"
 nav_next: "/office-kernel/part05-pdf.html"
-nav_next_title: "第六章 PDF 解析"
+nav_next_title: "第六章 PDF 文件结构与内容解析"
 level: "深入"
 prereq: "第三章、第四章"
 goals:
@@ -22,7 +22,7 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第五章 二进制 Office 逆向
+# 第五章 Office 二进制文件格式解析 逆向
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第四章 OOXML](part03-ooxml.html) | **下一章**：[第六章 PDF](part05-pdf.html)
@@ -37,12 +37,12 @@ goals:
 
 ---
 
-## 5.1 `.doc` 总图 {#ch-5-1}
+## 5.1 DOC 文件结构概述 {#ch-5-1}
 
 > **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2)
 > **相关**：[5.2 正文](#ch-5-2) · [5.5 归一化](#ch-5-5)
 
-### 问题
+### 技术问题
 
 `.doc` 的入口只有一个 512 字节的 **FIB**（File Information Block），
 但 FIB 有多个版本（Word 6/95/97/2000/2002/2003），字段位置随版本变化。
@@ -69,7 +69,7 @@ Data           ← 可选
 | `fcClx` / `lcbClx` | 表流中 CLX（piece table）的位置 |
 | `fEncrypted` / `fObfuscated` | 是否加密（[3.3](part02-foundation.html#ch-3-3)） |
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -79,12 +79,12 @@ Data           ← 可选
 
 ---
 
-## 5.2 `.doc` 正文 {#ch-5-2}
+## 5.2 DOC 正文结构与文本解析 {#ch-5-2}
 
 > **前置**：[5.1](#ch-5-1) · [3.5 `fcCompressed`](part02-foundation.html#ch-3-5)
 > **相关**：[4.2 docx 正文](part03-ooxml.html#ch-4-2) · [10.3 双向转换](part09-model.html#ch-10-3)
 
-### 问题
+### 技术问题
 
 `.doc` 的正文**不是连续存放的**。它被切成若干 piece，每片记录"在流里的位置 + 在逻辑文档中的位置"。
 这套结构叫 **piece table**（物理名 `CLX` → `PlcPcd`）。
@@ -105,7 +105,7 @@ CLX
 `fCompressed` 为 1 时该 piece 是 8 位字符、且**字符数 = 字节数/2 里的字节数**（一字一字节），
 为 0 时是 UTF-16LE（一字两字节）。
 
-### 算法
+### 实现算法
 
 ```
 for i in 0..n-1:
@@ -131,7 +131,7 @@ for i in 0..n-1:
 
 属性是**操作码流**（`sprm` + 操作数），不是结构化字段。必须有张操作码表才能解。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -140,7 +140,7 @@ for i in 0..n-1:
 | `fCompressed` 当压缩 | 乱码但版式对 | [3.5](part02-foundation.html#ch-3-5) |
 | 按顺序读 piece 而不按 CP | 文字顺序错乱 | 按 CP 升序 |
 
-### 实践切片：样式继承链必须自带"访问集"
+### 工程实现分析：样式继承链必须自带"访问集"
 
 上面一句话带过了 `basedOn` 继承链。真实实现里，这条链是**递归**的，
 而递归的入口第一件事就是查 `seen`：
@@ -191,12 +191,12 @@ func (ss *docStylesheet) resolvePara(stds []stdRec, istd int, seen map[int]bool)
 
 ---
 
-## 5.3 `.xls`（BIFF8） {#ch-5-3}
+## 5.3 XLS 工作簿结构与 BIFF8 解析 {#ch-5-3}
 
 > **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2) · [4.6 xlsx 样式](part03-ooxml.html#ch-4-6)
-> **相关**：[5.5 归一化](#ch-5-5) · [13.5 表格交互](part12-edit-product.html#ch-13-5)
+> **相关**：[5.5 归一化](#ch-5-5) · [13.5 表格编辑与交互机制](part12-edit-product.html#ch-13-5)
 
-### 问题
+### 技术问题
 
 BIFF8 是**线性记录流**：`Record{id uint16, len uint16, payload}`。
 看起来最简单，实际上有三个"必须先建表再用"的结构。
@@ -239,7 +239,7 @@ type Formula struct {
 被拆成 `MSODRAWINGGROUP` + 若干 `MSODRAWING` 记录，
 每个形状用 `cObj` 里的 `FSPA` 结构定位（单位是 1/65536 pt 之类）。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -250,12 +250,12 @@ type Formula struct {
 
 ---
 
-## 5.4 `.ppt` {#ch-5-4}
+## 5.4 PPT 文件结构与内容解析 {#ch-5-4}
 
 > **前置**：[3.2 OLE2](part02-foundation.html#ch-3-2)
 > **相关**：[4.8 pptx 继承链](part03-ooxml.html#ch-4-8) · [11.12 画布版式](part10-layout.html#ch-11-12)
 
-### 问题
+### 技术问题
 
 `.ppt` 是**对象图**，不是记录流：持久对象（persist object）之间靠
 `(流内偏移, 实例号)` 互相引用。所以必须先把整个对象表建出来，才能解析任何一个对象。
@@ -289,7 +289,7 @@ Current User 流
 本仓库的选择：**只读，另存为 pptx**（`--cmd=export.pptx`），并在文档里说明
 "原文件不会被修改"。这是诚实的工程取舍，不是缺陷。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -300,7 +300,7 @@ Current User 流
 
 ---
 
-## 5.5 归一化策略 {#ch-5-5}
+## 5.5 多格式文档模型的统一映射策略 {#ch-5-5}
 
 > **前置**：[5.2](#ch-5-2) · [5.3](#ch-5-3) · [5.4](#ch-5-4) · [4.9 写回](part03-ooxml.html#ch-4-9)
 > **相关**：[10.1 语义真源](part09-model.html#ch-10-1) · [1.3 统一抽象](part00-intro.html#ch-1-3)
@@ -310,7 +310,7 @@ Current User 流
 
 *图 5-5　三条二进制 Reader（`.doc` / `.xls` / `.ppt`）各自解析，最终汇入同一套语义模型，再交给渲染与导出*
 
-### 问题
+### 技术问题
 
 如果为 doc/xls/ppt 各做一套排版引擎，工作量是 3 倍，而且三套引擎会逐渐分叉。
 所以必须**归化**：把旧格式读成 OOXML 模型，然后走同一条路。
@@ -339,7 +339,7 @@ Current User 流
 原则：**"我改了 A，但 B 没带过去" 必须写在结果里**，
 而不是静默丢失让用户下次发现。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|

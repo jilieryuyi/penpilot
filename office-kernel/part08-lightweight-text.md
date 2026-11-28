@@ -1,5 +1,5 @@
 ---
-title: "第九章 轻量文本格式"
+title: "第九章 结构化文本与轻量级文档格式"
 sub: "9"
 vol: "第二卷 · 文档格式解析"
 vol_short: "第二卷 · 格式解析"
@@ -9,9 +9,9 @@ date: "2026-11-27"
 desc: "Markdown、RTF、纯文本与方言差异。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part07-comic-metafile.html"
-nav_prev_title: "第八章 漫画与元文件"
+nav_prev_title: "第八章 漫画文档与图形元文件格式"
 nav_next: "/office-kernel/part09-model.html"
-nav_next_title: "第十章 统一文档模型"
+nav_next_title: "第十章 统一文档模型设计与实现"
 level: "进阶"
 prereq: "第三章"
 goals:
@@ -22,22 +22,22 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第九章 轻量文本格式
+# 第九章 结构化文本与轻量级文档格式
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第八章 漫画与元文件](part07-comic-metafile.html) | **下一章**：[第十章 统一文档模型](part09-model.html)
+> **上一章**：[第八章 漫画文档与图形元文件格式](part07-comic-metafile.html) | **下一章**：[第十章 统一文档模型设计与实现](part09-model.html)
 
 前面的章节都在「猜字节」（嗅探、拆容器），本章开始「读语法」——RTF / HTML / Markdown 都是**文本型格式**，结构可以直接看见，不必先解一层容器。
 轻量格式的共同约定是容错优先：被规范判为不合法的输入在实际文件中经常出现，而用户仍期待看到内容。因此解析器的目标不是判定非法，而是尽量读出可用结构。
 
 ---
 
-## 9.1 RTF {#ch-9-1}
+## 9.1 RTF 文档结构与控制字解析 {#ch-9-1}
 
 > **前置**：[3.5 编码](part02-foundation.html#ch-3-5)
-> **相关**：[10.3 双向转换](part09-model.html#ch-10-3) · [11.5 段落布局](part10-layout.html#ch-11-5)
+> **相关**：[10.3 双向转换](part09-model.html#ch-10-3) · [11.5 段落布局与行框计算](part10-layout.html#ch-11-5)
 
-### 问题
+### 技术问题
 
 RTF 用纯 ASCII 表达"带格式的富文本"。语法只有四类元素，但编码回退规则很绕。
 
@@ -89,7 +89,7 @@ RTF 用纯 ASCII 表达"带格式的富文本"。语法只有四类元素，但�
 **列边界是累加值**（`\cellx1000\cellx2000` 表示两列，边界在 1000 与 2000 twip），
 不是每列宽度。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -101,12 +101,12 @@ RTF 用纯 ASCII 表达"带格式的富文本"。语法只有四类元素，但�
 
 ---
 
-## 9.2 HTML {#ch-9-2}
+## 9.2 HTML 文档结构与内容解析 {#ch-9-2}
 
-> **前置**：[9.3 Markdown](#ch-9-3)
-> **相关**：[7.1 EPUB](part06-ebook.html#ch-7-1) · [7.6 CHM](part06-ebook.html#ch-7-6) · [12.7 HTML 后端](part11-render.html#ch-12-7)
+> **前置**：[9.3 Markdown 语法结构与解析](#ch-9-3)
+> **相关**：[7.1 EPUB 文件结构与内容组织](part06-ebook.html#ch-7-1) · [7.6 CHM](part06-ebook.html#ch-7-6) · [12.7 HTML 后端](part11-render.html#ch-12-7)
 
-### 问题
+### 技术问题
 
 HTML 是 CHM、EPUB、Markdown 渲染、导出六个出口的**共同落点**。
 所以这一节讲的不是"写个 HTML 解析器"，而是"**怎么把 HTML 变成排版树**"。
@@ -148,7 +148,7 @@ HTML 表格默认 `auto`：列宽由内容决定。这和 docx 的 `auto` 是同
 （[11.6](part10-layout.html#ch-11-6)），可以共用同一套算法。
 `colspan`/`rowspan` 的处理也与 `gridSpan`/`vMerge` 同构。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -160,17 +160,17 @@ HTML 表格默认 `auto`：列宽由内容决定。这和 docx 的 `auto` 是同
 
 ---
 
-## 9.3 Markdown {#ch-9-3}
+## 9.3 Markdown 语法结构与解析 {#ch-9-3}
 
-> **前置**：[9.2 HTML](#ch-9-2)
-> **相关**：[13.3 前端编辑器内核](part12-edit-product.html#ch-13-3) · [8.5 WMF](part07-comic-metafile.html#ch-8-5)
+> **前置**：[9.2 HTML 文档结构与内容解析](#ch-9-2)
+> **相关**：[13.3 前端编辑器内核](part12-edit-product.html#ch-13-3) · [8.5 WMF 图元记录与图形解析](part07-comic-metafile.html#ch-8-5)
 
 
 ![图 9-3](assets/fig-09-1-md-two-pass.svg)
 
 *图 9-3　Markdown 的两段式解析，以及「递归函数里带 `lastIndex` 的全局正则会死循环」这条坑*
 
-### 问题
+### 技术问题
 
 Markdown 只有两个难点，但每一个都能让程序**死掉**或**卡死**：
 
@@ -230,7 +230,7 @@ dev 模式下 React 的 "Too many re-renders" 保护帮不上忙，
 简化实现可以覆盖 95% 的文档，但**必须知道自己在简化什么**，
 并在 [9.2](#ch-9-2) 的 HTML 出口保持兼容。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -239,7 +239,7 @@ dev 模式下 React 的 "Too many re-renders" 保护帮不上忙，
 | 强调只看星号个数 | `**a*b**` 错 | 左右邻接规则 |
 | 列表懒续行不支持 | 多段落列表项被切开 | 实现懒续行 |
 
-### 实践切片：两条管线，一套语义
+### 工程实现分析：两条管线，一套语义
 
 上面那个死循环发生在**前端**（浏览器里的 Markdown 预览）。而 Go 侧解析
 Markdown 时走的是完全不同的路。`markdown/file.go` 的类型注释把这条线画得很清楚：
@@ -287,12 +287,12 @@ type File struct {
 
 ---
 
-## 9.4 CSV 与纯文本 {#ch-9-4}
+## 9.4 CSV 数据格式与纯文本处理 {#ch-9-4}
 
 > **前置**：[3.5 编码](part02-foundation.html#ch-3-5) · [2.6 嗅探](ch01-format-map.html#ch-2-6)
-> **相关**：[4.5 xlsx 稀疏](part03-ooxml.html#ch-4-5) · [13.5 表格交互](part12-edit-product.html#ch-13-5)
+> **相关**：[4.5 xlsx 稀疏](part03-ooxml.html#ch-4-5) · [13.5 表格编辑与交互机制](part12-edit-product.html#ch-13-5)
 
-### 问题
+### 技术问题
 
 CSV 只有一条标准（RFC 4180），但真实 CSV 有**四种方言**，
 而判定"这是不是 CSV"比解析它更难。
@@ -346,7 +346,7 @@ UTF-16LE   → Excel 导出的 "Unicode 文本"
 
 第 3 条决定渲染方式：用等宽字体 + 保留空格（与 [9.2](#ch-9-2) 的 `<pre>` 同一处理）。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -365,4 +365,4 @@ UTF-16LE   → Excel 导出的 "Unicode 文本"
 3. Markdown：两段式（块级 → 行内）；**递归行内正则必须每次 `new RegExp`**，否则冻死页面。
 4. CSV：四种方言 + 嗅探判据 + 编码回退并记录；纯文本的三件事是编码、换行、是否等宽。
 
-到这里"读"的部分基本齐了。下一章开始搭**全书的中枢**：[第十章 统一文档模型](part09-model.html)。
+到这里"读"的部分基本齐了。下一章开始搭**全书的中枢**：[第十章 统一文档模型设计与实现](part09-model.html)。

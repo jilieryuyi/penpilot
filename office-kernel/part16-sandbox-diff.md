@@ -1,17 +1,17 @@
 ---
-title: "第十七章 事务、Diff 与人机回环"
+title: "第十七章 文档事务管理、差异比较与人机协作"
 sub: "17"
-vol: "第五卷 · AI 原生文档内核"
-vol_short: "第五卷 · AI 内核"
+vol: "第五卷 · 智能文档处理与 AI 集成"
+vol_short: "第五卷 · 智能文档处理"
 order: 16
 book: true
 date: "2026-11-27"
 desc: "事务、差分、回滚与确认：让改错的东西能撤回。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part15-agent-tools.html"
-nav_prev_title: "第十六章 Agent 原子工具设计学"
+nav_prev_title: "第十六章 Agent 工具接口设计与执行控制"
 nav_next: "/office-kernel/part17-architecture-perf.html"
-nav_next_title: "第十八章 架构演进与性能"
+nav_next_title: "第十八章 文档处理引擎的架构演进与性能优化"
 level: "深入"
 prereq: "第十六章"
 goals:
@@ -22,10 +22,10 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第十七章 事务、Diff 与人机回环
+# 第十七章 文档事务管理、差异比较与人机协作
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第十六章 Agent 原子工具设计学](part15-agent-tools.html)　|　**下一章**：[第十八章 架构演进与性能](part17-architecture-perf.html)
+> **上一章**：[第十六章 Agent 工具接口设计与执行控制](part15-agent-tools.html)　|　**下一章**：[第十八章 文档处理引擎的架构演进与性能优化](part17-architecture-perf.html)
 
 ---
 
@@ -42,14 +42,14 @@ goals:
 
 ---
 
-## 17.1 事务边界：整批原子还不够 {#ch-17-1}
+## 17.1 批量编辑的事务边界与原子性控制 {#ch-17-1}
 
 
 ![图 17-1](assets/fig-17-1-landing-gates.svg)
 
 *图 17-1　落地四关的顺序不能换：能力门 → 独占声明 → 修订号核对 → 应用与整批回滚*
 
-### 问题：一次"接受修订"为什么必须独占
+### 技术问题：一次"接受修订"为什么必须独占
 
 先看一个看起来很自然的写法：把"接受第 3 到第 9 个字的修订"和"把第 40 段改成居中对齐"
 放进同一批 op，一次请求发过去。
@@ -75,7 +75,7 @@ func editorEditCheckExclusive(ops []editorEditOp) error {
 }
 ```
 
-### 数据结构：独占理由其实是三类
+### 数据结构设计：独占理由其实是三类
 
 把 `editorEditCheckExclusive` 里的十条理由逐条读一遍，会发现它们只归三类。
 这个归纳比记住十个 `const` 更有用。
@@ -111,7 +111,7 @@ func editorEditCheckExclusive(ops []editorEditOp) error {
 判据是"**回执的可解释性**"：如果最终状态依赖顺序、而回执不携带顺序信息，
 那这个批次就不该存在。
 
-### 算法：整批原子 ⇒ 独占声明 ⇒ 落前核对
+### 实现算法：整批原子 ⇒ 独占声明 ⇒ 落前核对
 
 一套完整的落地路径有四关，顺序不能换：
 
@@ -165,7 +165,7 @@ func editorEditCheckExclusive(ops []editorEditOp) error {
 > **通用判据**：撤销要么"重放逆操作"，要么"整块写回"。选后者的信号是：
 > **这个操作在内部做了不止一件你没看见的事。**
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 **陷阱 1：把独占做成"运行时发现冲突再回滚"。**
 那时已经改了一半，而且回滚覆盖不到的部件（页眉）已经写进去了。
@@ -180,9 +180,9 @@ func editorEditCheckExclusive(ops []editorEditOp) error {
 
 ---
 
-## 17.2 回滚的诚实边界 {#ch-17-2}
+## 17.2 回滚机制的适用范围与一致性限制 {#ch-17-2}
 
-### 问题：RollbackBatch 不是"恢复到上一个版本"
+### 技术问题：RollbackBatch 不是"恢复到上一个版本"
 
 一个很容易形成的误解：`RollbackBatch()` 等于"取消这一批"。实际它的覆盖范围是**有限的**：
 
@@ -206,7 +206,7 @@ func editorEditCheckExclusive(ops []editorEditOp) error {
 注意这个失败模式：**正文干净了、`comments.xml` 里多了一条没有锚点的批注**。
 打开文档时 Word 不会报错，那条批注只是"看不见"。
 
-### 数据结构：五类快照 + 一张图
+### 数据结构设计：五类快照 + 一张图
 
 网格侧的破坏性操作各自有专属快照类型：
 
@@ -225,7 +225,7 @@ chartBefore  map[int]*xlsx.ChartInsertSnapshot         // 插图表（带工作�
 因为"恢复到什么状态"是**语义**，不是字节。`ChartInsertSnapshot` 必须记住
 "追加前有几个锚点"，否则撤销时你不知道该删到第几个就停。
 
-### 算法：会话层的三个"必须一起做"
+### 实现算法：会话层的三个"必须一起做"
 
 回滚除了 `RollbackBatch`，还有会话状态要收尾。源码把这件事写成了硬约束：
 
@@ -257,7 +257,7 @@ chartBefore  map[int]*xlsx.ChartInsertSnapshot         // 插图表（带工作�
 后果是：写回失败时，会话里那份文档已经**被改了一半**。
 所以必须 `source = append([]byte(nil), source...)` 先拷一份 —— 一行代码，换掉一整类幽灵 bug。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 **陷阱 1：以为"回滚成功"就等于"状态干净"。**
 正文回滚了、部件没回滚，症状是"Word 提示文件损坏"或"批注变孤儿"。
@@ -275,7 +275,7 @@ chartBefore  map[int]*xlsx.ChartInsertSnapshot         // 插图表（带工作�
 
 ---
 
-## 17.3 字节、结构与像素三类差异 {#ch-17-3}
+## 17.3 字节级、结构级与视觉级差异比较 {#ch-17-3}
 
 "改对了没有"这个问题，用不同的尺子量会得到**互相矛盾**的答案。
 所以需要三类独立的差异记录，各自回答不同问题。
@@ -369,7 +369,7 @@ func (d RasterDiff) NeedsRasterFallback() bool {
 `raster_diff` 失败时不要去 diff 字节（它只会告诉你"很多部件不同"），
 而要去看是哪一页、再比较那一页的 display list。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 **陷阱 1：用字节 diff 判"有没有改动"。** 永远不等（时间戳）。
 **陷阱 2：用像素 diff 判"改得对不对"。** 字体回退会让整页变红，看起来像"改错了"。
@@ -381,9 +381,9 @@ func (d RasterDiff) NeedsRasterFallback() bool {
 
 ---
 
-## 17.4 人机回环与建议稿的三种状态 {#ch-17-4}
+## 17.4 人机协作流程与编辑建议状态管理 {#ch-17-4}
 
-### 问题：一个"应用"按钮能有多难
+### 技术问题：一个"应用"按钮能有多难
 
 建议稿（[15.3](part14-ai-bridge.html#ch-15-3)）在界面上的形态是：
 一段新文本 + 一个"应用"按钮。这个按钮其实有**四种状态**，而只有第一种直观：
@@ -402,7 +402,7 @@ func (d RasterDiff) NeedsRasterFallback() bool {
 理由在 [16.3](part15-agent-tools.html#ch-16-3) 讲过：**可应用的建议是有时效的**。
 跨会话保留的只能是"曾经建议过什么"，不能是"现在还能不能用"。
 
-### 算法：AI 侧与独占约束的互动
+### 实现算法：AI 侧与独占约束的互动
 
 [17.1](#ch-17-1) 的独占检查在 AI 侧有一个直接后果：
 **工具必须一次只发一条独占 op。**
@@ -443,7 +443,7 @@ accept_revision 必须单独一批 …… 请拆成两次请求
 - **人**负责"这份清单我认不认"；
 - **落地层**负责"机械地、可回滚地执行"，出错代价由事务边界限定。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 **陷阱 1：把"过期"做成"自动应用到新版本"。**
 这会造成一个不易察觉的问题：同一句话在新文档里可能指向完全不同的位置。

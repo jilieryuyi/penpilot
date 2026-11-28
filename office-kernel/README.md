@@ -23,12 +23,12 @@ tags: ["Office", "文档引擎"]
 
 | 你是 | 走这条路线 |
 |---|---|
-| **就想搞清楚"这文件到底是什么"** | [1.1 为什么自主实现](part00-intro.html#ch-1-1) → [第二章 格式分类](ch01-format-map.html) → [2.5 格式识别表](ch01-format-map.html#ch-2-5) → 直接跳到你关心的那一类 |
-| **要动手写解析器** | [第二章](ch01-format-map.html) → [第三章 容器、压缩与编码基础](part02-foundation.html) → 你这类格式 → [第十章 中间表示](part09-model.html) |
+| **就想搞清楚"这文件到底是什么"** | [1.1 为什么自主实现](part00-intro.html#ch-1-1) → [第二章 文档格式体系与分类](ch01-format-map.html) → [2.5 文档格式特征与识别依据](ch01-format-map.html#ch-2-5) → 直接跳到你关心的那一类 |
+| **要动手写解析器** | [第二章](ch01-format-map.html) → [第三章 文件容器、压缩与编码基础](part02-foundation.html) → 你这类格式 → [第十章 中间表示](part09-model.html) |
 | **要做"能看"** | 同上，然后跳到 [第十一章 排版](part10-layout.html) → [第十二章 绘制](part11-render.html) |
 | **要做"能改"** | 上面全部 + [第十三章 回写与产品化](part12-edit-product.html) |
 | **要给 AI 改文档** | [第十五章 为什么不能直接喂 XML](part14-ai-bridge.html#ch-15-1) → [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) → [第十六章 原子工具](part15-agent-tools.html) → [第十七章 事务与回滚](part16-sandbox-diff.html) |
-| **要做性能 / 进大厂面** | [14.5 零拷贝与缓存预算](part13-methodology.html#ch-14-5) → [14.6 多端宿主隔离](part13-methodology.html#ch-14-6) → [18.3 增量重算](part17-architecture-perf.html#ch-18-3) → [18.5 基线问题](part17-architecture-perf.html#ch-18-5) → [18.6 8.8 倍差异](part17-architecture-perf.html#ch-18-6) |
+| **要做性能 / 进大厂面** | [14.5 零拷贝与缓存预算](part13-methodology.html#ch-14-5) → [14.6 多运行环境下的宿主隔离机制](part13-methodology.html#ch-14-6) → [18.3 增量重算](part17-architecture-perf.html#ch-18-3) → [18.5 基线问题](part17-architecture-perf.html#ch-18-5) → [18.6 8.8 倍差异](part17-architecture-perf.html#ch-18-6) |
 | **只是故障了来查** | [附录 D 故障速查表](appendix.html#app-d) → [附录 F 症状速查](appendix.html#app-f) → [开发案例](postmortems.html) |
 | **就想马上动手** | [附录 G 动手实验台](lab.html)：L1 拆包 / L2 命令行 / L3 探针 / L4 加工具 |
 | **先建立术语基础** | [基本概念](mental-models.html)：8 个基础概念，每个都对应到一节正文 |
@@ -81,7 +81,7 @@ tags: ["Office", "文档引擎"]
 |---|---|---|
 | 15 确定性内核 × 概率性模型 | [part14-ai-bridge.md](part14-ai-bridge.html) | [15.1 为什么不喂 XML](part14-ai-bridge.html#ch-15-1) · [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) · [15.3 降维与回编](part14-ai-bridge.html#ch-15-3) |
 | 16 Agent 原子工具设计学 | [part15-agent-tools.md](part15-agent-tools.html) | [16.1 循环控制](part15-agent-tools.html#ch-16-1) · [16.2 工具五字段](part15-agent-tools.html#ch-16-2) · [16.3 快慢分离](part15-agent-tools.html#ch-16-3) |
-| 17 事务、Diff 与人机回环 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [17.1 事务边界](part16-sandbox-diff.html#ch-17-1) · [17.2 回滚的诚实边界](part16-sandbox-diff.html#ch-17-2) · [17.3 三类差异](part16-sandbox-diff.html#ch-17-3) · [17.4 人机回环](part16-sandbox-diff.html#ch-17-4) |
+| 17 事务、Diff 与人机回环 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [17.1 事务边界](part16-sandbox-diff.html#ch-17-1) · [17.2 回滚机制的适用范围与一致性限制](part16-sandbox-diff.html#ch-17-2) · [17.3 三类差异](part16-sandbox-diff.html#ch-17-3) · [17.4 人机回环](part16-sandbox-diff.html#ch-17-4) |
 
 **第六卷《架构演进与性能》——演进顺序与性能实测**
 
@@ -124,20 +124,20 @@ tags: ["Office", "文档引擎"]
 
 > **L1 是分水岭。** 绝大多数"打不开"死在这里（找不到 `word/document.xml`、
 > 找不到 `WordDocument` 流、把 EXTH 121 的哨兵当成 KF8 段头），
-> 而不是 L2 的语义问题。详见 [1.2 三条主线](part00-intro.html#ch-1-2)。
+> 而不是 L2 的语义问题。详见 [1.2 文档处理系统的核心技术体系](part00-intro.html#ch-1-2)。
 
 ### 轴二：文档版式（"页从哪来"）
 
 `flow` 流式 / `grid` 网格 / `canvas` 画布 / `fixed` 固定页。
 版式决定引擎、能力上限、以及**哪些编辑在语义上成立**。
-详见 [2.2 四种文档版式](ch01-format-map.html#ch-2-2)。
+详见 [2.2 文档布局模型与组织方式](ch01-format-map.html#ch-2-2)。
 
 ### 轴三：能力层级 Tier（"允许做什么"）
 
 `只读批注` ⊂ `完全编辑`，`对象编辑` ⊂ `完全编辑`，但
 **`单元格编辑` 与 `对象编辑` 互不包含**。
 所以对外暴露的是 `AllowedOps()` 列表而不是等级名。
-详见 [13.8 能力矩阵与门禁](part12-edit-product.html#ch-13-8)。
+详见 [13.8 功能能力矩阵与质量准入机制](part12-edit-product.html#ch-13-8)。
 
 ---
 
@@ -146,8 +146,8 @@ tags: ["Office", "文档引擎"]
 本书所有内部链接都锚在 `#ch-x-y` 上，与正文小节的标题编号一一对应，**改标题不会断链**：
 
 ```markdown
-[3.2 OLE2 / CFB](part02-foundation.html#ch-3-2)
-[11.3 断行算法](part10-layout.html#ch-11-3)
+[3.2 OLE2 复合文件结构](part02-foundation.html#ch-3-2)
+[11.3 文本断行与换行算法算法](part10-layout.html#ch-11-3)
 ```
 
 每章开头有 `> 前置：…`（读它之前最好先读哪些），
@@ -157,11 +157,11 @@ tags: ["Office", "文档引擎"]
 典型的跳跃例子：
 
 - 只想搞懂"为什么我的中文段落右侧参差不齐" →
-  [11.3 断行](part10-layout.html#ch-11-3) → [11.2 字体度量](part10-layout.html#ch-11-2) → [3.6 单位](part02-foundation.html#ch-3-6)
+  [11.3 文本断行与换行算法](part10-layout.html#ch-11-3) → [11.2 字体度量](part10-layout.html#ch-11-2) → [3.6 单位](part02-foundation.html#ch-3-6)
 - 只想搞懂"回写后 Word 报文件损坏" →
-  [13.2 回写 OOXML](part12-edit-product.html#ch-13-2) → [4.9 关系网](part03-ooxml.html#ch-4-9) → [3.4 XML 层](part02-foundation.html#ch-3-4)
+  [13.2 OOXML 文档修改与回写](part12-edit-product.html#ch-13-2) → [4.9 关系网](part03-ooxml.html#ch-4-9) → [3.4 XML 层](part02-foundation.html#ch-3-4)
 - 只想搞懂"为什么 PDF 里的中文复制出来是乱码" →
-  [6.3 PDF 字体](part05-pdf.html#ch-6-3) → [3.5 编码](part02-foundation.html#ch-3-5)
+  [6.3 PDF 字体结构与字符映射](part05-pdf.html#ch-6-3) → [3.5 编码](part02-foundation.html#ch-3-5)
 
 ---
 
@@ -238,8 +238,8 @@ mermaid 块按「跨渲染器最小公共集」写，避免各端版本差异：
 
 渲染实拍是用来堵「你怎么证明这排版真是你自己画的」这个问题的：
 
-- **图 11-3**（§11.3 断行）：中文断行、标点不落行首、中英混排、西文单词不断开；
-- **图 12-5**（§12.5 位图后端）：标题层级、粗斜体、行内代码、列表悬挂缩进、引用缩进、等宽代码块、三线表格。
+- **图 11-3**（§11.3 文本断行与换行算法）：中文断行、标点不落行首、中英混排、西文单词不断开；
+- **图 12-5**（§12.5 位图渲染与像素处理）：标题层级、粗斜体、行内代码、列表悬挂缩进、引用缩进、等宽代码块、三线表格。
 
 复现方式（生成的中间文件不随书提交）：
 

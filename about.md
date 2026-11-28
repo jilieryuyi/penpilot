@@ -8,7 +8,7 @@ permalink: /about.html
 <div class="qr-float">{% include qr.html %}</div>
 
 
-# 关于本站
+# 关于本书
 
 《文档引擎：从文件解析到排版渲染与智能编辑》的在线阅读版，用 **GitHub Pages + Jekyll** 生成，没有后端，内容全部来自仓库中的 Markdown。
 

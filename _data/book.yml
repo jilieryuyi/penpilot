@@ -8,7 +8,7 @@
 # 校验：python tools/check_stats.py   （不一致就红，CI 与本地都可跑）
 
 title: 文档引擎
-subtitle: 从文件解析到排版渲染与智能编辑
+subtitle: 文件格式解析、排版渲染与结构化编辑
 
 # ── 现状（已交付，站点上真实可点的东西）────────────────────────────
 now:
@@ -65,21 +65,21 @@ volumes:
     promise: 只留一份语义真源，再把它排成几何与像素
   - vol: 4
     cn: "四"
-    name: 编辑、回写与工程质量
+    name: 文档编辑与工程质量
     chapters: 2
     range: "13、14"
     keys: 结构化编辑 · 事务 · Diff · 保真 · 测试
     promise: 改得动、改得准、证明没改错：事务、保真、测试与宿主
   - vol: 5
     cn: "五"
-    name: AI 原生文档内核
+    name: 智能文档处理与 AI 集成
     chapters: 3
     range: "15–17"
     keys: 稳定寻址 · Agent 工具 · 事务 · 人机协作
     promise: 让概率性模型安全操作确定性内核：地址、工具、回环
   - vol: 6
     cn: "六"
-    name: 架构演进与性能
+    name: 系统架构与性能优化
     chapters: 1
     range: "18"
     keys: 工程演进 · 性能基线 · 增量计算 · 优化复盘
@@ -88,26 +88,26 @@ volumes:
 # ── 附录结构（A–H 的编号与归属）────────────────────────────────
 appendix:
   - id: A
-    title: 术语表
+    title: 技术术语表
     page: appendix.md
   - id: B
-    title: 单位换算表
+    title: 文档度量单位换算表
     page: appendix.md
   - id: C
-    title: 嗅探决策树
+    title: 文件格式识别决策树
     page: appendix.md
   - id: D
-    title: 故障速查表
+    title: 典型故障与解决方案索引
     page: appendix.md
   - id: E
-    title: 包结构速查
+    title: 文件包结构速查表
     page: appendix.md
   - id: F
-    title: 症状速查
+    title: 故障现象与定位方法索引
     page: appendix.md
   - id: G
-    title: 动手实验台
+    title: 实验与实践
     page: lab.md
   - id: H
-    title: 参考文献与规范清单
+    title: 参考文献与技术规范
     page: references.md

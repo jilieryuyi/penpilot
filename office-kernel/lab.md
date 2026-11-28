@@ -1,5 +1,5 @@
 ---
-title: "附录 G 动手实验台"
+title: "附录 G 实验与实践"
 sub: "附G"
 vol: "附录"
 vol_short: "附录"
@@ -9,9 +9,9 @@ date: "2026-11-27"
 desc: "四级动手实验：从认得字节到写回文档，每级都能验证一件事。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/appendix.html"
-nav_prev_title: "附录 A–F"
+nav_prev_title: "附录 A—F：术语、规范与技术索引"
 nav_next: "/office-kernel/references.html"
-nav_next_title: "附录 H 参考文献与规范清单"
+nav_next_title: "附录 H 参考文献与技术规范"
 level: "入门"
 prereq: "第一至三章"
 goals:
@@ -20,10 +20,10 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 附录 G 动手实验台（Lab）
+# 附录 G 实验与实践
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }}) · [附录 A–F](appendix.html)
-> **相关**：[14.2 探针文化](part13-methodology.html#ch-14-2) · [14.3 基准与回归](part13-methodology.html#ch-14-3) · [16.2 工具契约](part15-agent-tools.html#ch-16-2)
+> **相关**：[14.2 运行时观测与诊断机制](part13-methodology.html#ch-14-2) · [14.3 性能基准测试与回归验证](part13-methodology.html#ch-14-3) · [16.2 工具契约](part15-agent-tools.html#ch-16-2)
 
 ---
 
@@ -44,7 +44,7 @@ goals:
 
 ---
 
-## L1 拆包：把"文件格式"变成"文件" {#lab-1}
+## L1 ZIP 与 OPC 文件包结构解析实验 {#lab-1}
 
 ### 目标
 
@@ -107,7 +107,7 @@ Get-Content $env:TEMP\lab1\word\document.xml -TotalCount 20
 
 ---
 
-## L2 命令行：用一条断言推翻一个猜测 {#lab-2}
+## L2 基于命令行的文件结构验证实验 {#lab-2}
 
 ### 目标
 
@@ -173,7 +173,7 @@ curl.exe "http://127.0.0.1:<port>/api/editor/pages?from=0&to=1"
 
 ---
 
-## L3 探针：让页面自己报告 {#lab-3}
+## L3 文档处理过程的运行时观测实验 {#lab-3}
 
 ### 目标
 
@@ -290,7 +290,7 @@ mimetypes.add_type("text/css", ".css")
 
 ---
 
-## L4 加一个工具：让系统告诉你还漏了什么 {#lab-4}
+## L4 工具接口扩展与能力检查实验 {#lab-4}
 
 ### 目标
 
@@ -372,7 +372,7 @@ go test ./cmd -run TestAIToolRegistryShape -count=1
 
 ---
 
-## 四级之后的下一步
+## 后续学习与实践方向
 
 到这里你已经能：
 

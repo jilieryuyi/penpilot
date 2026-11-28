@@ -1,9 +1,9 @@
 # ---------- 基本信息 ----------
 title: 文档引擎
-subtitle: 从文件解析到排版渲染与智能编辑
-series: 手搓 Office 内核 · 技术专著
-tagline: Office、PDF、电子书格式解析与编辑内核实战
-description: 从文件最底层的字节结构出发，逐步构建一个能读懂、能呈现、能编辑、能写回、并能与 AI 安全协作的文档处理引擎。
+subtitle: 文件格式解析、排版渲染与结构化编辑
+series: 文档处理系统设计与实现 · 技术专著
+tagline: Office、PDF 与电子书格式的解析、处理及编辑引擎实现
+description: 从文件格式的字节结构出发，实现文档解析、结构建模、排版渲染、结构化编辑与文档回写，并讨论智能模型与文档内核的协作机制。
 author: 黄药师
 lang: zh-CN
 timezone: Asia/Shanghai

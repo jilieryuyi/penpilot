@@ -1,5 +1,5 @@
 ---
-title: "第七章 电子书与帮助文档"
+title: "第七章 电子书与帮助文档格式解析"
 sub: "7"
 vol: "第二卷 · 文档格式解析"
 vol_short: "第二卷 · 格式解析"
@@ -9,9 +9,9 @@ date: "2026-11-27"
 desc: "EPUB、MOBI / KF8、CHM 与帮助文档。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part05-pdf.html"
-nav_prev_title: "第六章 PDF 解析"
+nav_prev_title: "第六章 PDF 文件结构与内容解析"
 nav_next: "/office-kernel/part07-comic-metafile.html"
-nav_next_title: "第八章 漫画与元文件"
+nav_next_title: "第八章 漫画文档与图形元文件格式"
 level: "进阶"
 prereq: "第三章；第六章（PDF 的对象与流思路可复用）"
 goals:
@@ -22,10 +22,10 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第七章 电子书与帮助文档
+# 第七章 电子书与帮助文档格式解析
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第六章 PDF](part05-pdf.html) | **下一章**：[第八章 漫画与元文件](part07-comic-metafile.html)
+> **上一章**：[第六章 PDF](part05-pdf.html) | **下一章**：[第八章 漫画文档与图形元文件格式](part07-comic-metafile.html)
 
 电子书是重排版（reflow）最典型的场景。
 没有固定页、没有绝对版面，只有「一串内容 + 一套样式（CSS）」，页数由**窗口宽度**决定。
@@ -33,12 +33,12 @@ goals:
 
 ---
 
-## 7.1 EPUB {#ch-7-1}
+## 7.1 EPUB 文件结构与内容组织 {#ch-7-1}
 
-> **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1) · [9.2 HTML](part08-lightweight-text.html#ch-9-2)
-> **相关**：[9.3 Markdown](part08-lightweight-text.html#ch-9-3) · [13.3 编辑器内核](part12-edit-product.html#ch-13-3)
+> **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1) · [9.2 HTML 文档结构与内容解析](part08-lightweight-text.html#ch-9-2)
+> **相关**：[9.3 Markdown 语法结构与解析](part08-lightweight-text.html#ch-9-3) · [13.3 编辑器内核](part12-edit-product.html#ch-13-3)
 
-### 问题
+### 技术问题
 
 EPUB 是一个 ZIP，但它**不用 OPC**，而是自己的 OCF 约定：
 
@@ -81,7 +81,7 @@ EPUB 的正文是 XHTML，所以渲染等价于"HTML → 流式排版"。
 本仓库的做法是**归化成内部的流式文档模型**（不是直接套 WebView），
 这样分页、页码、页眉页脚才能统一（[11.8](part10-layout.html#ch-11-8)）。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -93,12 +93,12 @@ EPUB 的正文是 XHTML，所以渲染等价于"HTML → 流式排版"。
 
 ---
 
-## 7.2 ODT / OTT {#ch-7-2}
+## 7.2 OpenDocument 文本格式解析 {#ch-7-2}
 
 > **前置**：[3.1 ZIP 与 OPC](part02-foundation.html#ch-3-1)
 > **相关**：[4.2 docx 正文](part03-ooxml.html#ch-4-2) · [10.3 双向转换](part09-model.html#ch-10-3)
 
-### 问题
+### 技术问题
 
 ODT 和 docx **几乎同构**：都是 ZIP + 一个主 `content.xml` + 样式。
 差别在命名空间与几处语义。所以它可以复用 [4.2](part03-ooxml.html#ch-4-2) 的整套正文流代码。
@@ -131,7 +131,7 @@ ODT 的标题**不一定**带 `text:outline-level`：
 此时级别来自**样式名/样式定义**。只读属性会得到"全书没有大纲"，
 这是 ODT 最典型的坑（`text:outline-level` 继承）。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -142,12 +142,12 @@ ODT 的标题**不一定**带 `text:outline-level`：
 
 ---
 
-## 7.3 PalmDB 底座 {#ch-7-3}
+## 7.3 PalmDB 数据库结构 {#ch-7-3}
 
 > **前置**：[3.5 压缩](part02-foundation.html#ch-3-5)
-> **相关**：[7.4 MOBI7](#ch-7-4) · [7.5 KF8/AZW3](#ch-7-5)
+> **相关**：[7.4 MOBI7 文件结构与内容解析](#ch-7-4) · [7.5 KF8/AZW3](#ch-7-5)
 
-### 问题
+### 技术问题
 
 MOBI / AZW3 / AZW / PRC **全都是 PalmDB 容器**。
 所以这三个格式的解析应该共用一层，否则会写三遍同样的记录表解析。
@@ -176,7 +176,7 @@ Record[1..]           ← 文本记录（每片通常 ≤4096 字节）
 
 比 [2.6](ch01-format-map.html#ch-2-6) 的顺序表更细：`IsMobi` 判的正是 `BOOK`/`MOBI` 这两处。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -186,12 +186,12 @@ Record[1..]           ← 文本记录（每片通常 ≤4096 字节）
 
 ---
 
-## 7.4 MOBI7 {#ch-7-4}
+## 7.4 MOBI7 文件结构与内容解析 {#ch-7-4}
 
 > **前置**：[7.3](#ch-7-3) · [3.5 PalmDOC / HUFF](part02-foundation.html#ch-3-5)
 > **相关**：[7.5 KF8/AZW3](#ch-7-5)
 
-### 问题
+### 技术问题
 
 MOBI7 是"文字 + 少量标记"的格式，看起来简单，但**它的图片索引与目录都在独立结构里**，
 而且这些结构有十几种版本变体。
@@ -226,7 +226,7 @@ MOBI7 的图片**不是标记，而是按偏移引用**：
 `recindex` 从 1 开始。这行标记要自己扫（正则或简单状态机），
 扫不到就"有文字没图"。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -235,7 +235,7 @@ MOBI7 的图片**不是标记，而是按偏移引用**：
 | `textEncoding` 当 UTF-8 | 西文变乱码 | 读字段 |
 | EXTH 长度不跳过填充 | 后续字段全错 | 每条 4 字节对齐 |
 
-### 实践切片：坏一条记录，不能毁整本书
+### 工程实现分析：坏一条记录，不能毁整本书
 
 PalmDOC 的解压主循环只有四种分支（字面字节 / 短复制 / 回溯复制 / 结束），
 但 `mobi/palmdoc.go` 在每个分支上都留了**容错出口**，而且注释写得比代码长：
@@ -287,9 +287,9 @@ MOBI 有一种常见的尾部裁剪（去掉记录末尾的无用字节）并不
 
 ---
 
-## 7.5 KF8 / AZW3 {#ch-7-5}
+## 7.5 KF8 / AZW3 文件结构与内容解析 {#ch-7-5}
 
-> **前置**：[7.4](#ch-7-4) · [9.2 HTML](part08-lightweight-text.html#ch-9-2)
+> **前置**：[7.4](#ch-7-4) · [9.2 HTML 文档结构与内容解析](part08-lightweight-text.html#ch-9-2)
 > **相关**：[2.4 嗅探顺序](ch01-format-map.html#ch-2-4) · [7.6 LIT/CHM](#ch-7-6)
 
 
@@ -297,7 +297,7 @@ MOBI 有一种常见的尾部裁剪（去掉记录末尾的无用字节）并不
 
 *图 7-5　KF8 文件的双段结构与「这就是一本 combo」需要同时成立的三条判据*
 
-### 问题
+### 技术问题
 
 一个 `.azw3` 文件里**可以同时装两本书**：老的 MOBI7 段 + 新的 KF8 段。
 这叫"双段"（combo）文件。判定"到底有没有 KF8 段"是本章唯一真正的难点。
@@ -330,7 +330,7 @@ frag 表里每条：insertOffset + fragData → 拼回完整的 XHTML
 KF8 的正文本质是 **XHTML + CSS 子集**（`<mbp:pagebreak>` 之类的私有标签要在预处理里转成标准元素）。
 所以渲染可以复用 [9.2](part08-lightweight-text.html#ch-9-2) 的 HTML 路径。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -341,12 +341,12 @@ KF8 的正文本质是 **XHTML + CSS 子集**（`<mbp:pagebreak>` 之类的私�
 
 ---
 
-## 7.6 LIT 与 CHM {#ch-7-6}
+## 7.6 LIT 与 CHM 格式解析 {#ch-7-6}
 
 > **前置**：[3.5 LZX](part02-foundation.html#ch-3-5)
-> **相关**：[9.2 HTML](part08-lightweight-text.html#ch-9-2) · [8.4 WMF/EMF](part07-comic-metafile.html#ch-8-4)
+> **相关**：[9.2 HTML 文档结构与内容解析](part08-lightweight-text.html#ch-9-2) · [8.4 WMF/EMF](part07-comic-metafile.html#ch-8-4)
 
-### 问题
+### 技术问题
 
 这两个格式**没有血缘关系**，但结构惊人相似：
 都是一个容器 + 一组"目录/索引" + 大量 HTML 页 + 图片。
@@ -389,7 +389,7 @@ CHM 文件的前几百字节里可能碰巧出现 `<html`，先判 HTML 就会�
 `.chw` 是 CHM 的**索引文件**（只有关键词索引，没有正文主题）。
 遇到它应当明确提示"这是索引文件，请打开同名 .chm"，而不是报"不支持"。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 | 陷阱 | 症状 | 验证 |
 |---|---|---|
@@ -408,4 +408,4 @@ CHM 文件的前几百字节里可能碰巧出现 `<html`，先判 HTML 就会�
 4. KF8 判定要三条判据，尤其 **EXTH 121 的 `0xFFFFFFFF` 哨兵**。
 5. LIT 与 CHM 都是"容器 + 目录 + HTML"，共用"解压后按清单取文件"的套路。
 
-下一章离开文字：[第八章 漫画与元文件](part07-comic-metafile.html)。
+下一章离开文字：[第八章 漫画文档与图形元文件格式](part07-comic-metafile.html)。

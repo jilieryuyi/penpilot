@@ -1,17 +1,17 @@
 ---
-title: "第十六章 Agent 原子工具设计学"
+title: "第十六章 Agent 工具接口设计与执行控制"
 sub: "16"
-vol: "第五卷 · AI 原生文档内核"
-vol_short: "第五卷 · AI 内核"
+vol: "第五卷 · 智能文档处理与 AI 集成"
+vol_short: "第五卷 · 智能文档处理"
 order: 15
 book: true
 date: "2026-11-27"
 desc: "工具契约、粒度、幂等与撤销：给模型一把好用的铲子。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part14-ai-bridge.html"
-nav_prev_title: "第十五章 确定性内核 × 概率性模型"
+nav_prev_title: "第十五章 确定性文档内核与概率性模型的协同机制"
 nav_next: "/office-kernel/part16-sandbox-diff.html"
-nav_next_title: "第十七章 事务、Diff 与人机回环"
+nav_next_title: "第十七章 文档事务管理、差异比较与人机协作"
 level: "深入"
 prereq: "第十五章"
 goals:
@@ -22,10 +22,10 @@ goals:
 
 <div class="qr-float">{% include qr.html %}</div>
 
-# 第十六章 Agent 原子工具设计学
+# 第十六章 Agent 工具接口设计与执行控制
 
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
-> **上一章**：[第十五章 确定性内核 × 概率性模型](part14-ai-bridge.html)　|　**下一章**：[第十七章 事务、Diff 与人机回环](part16-sandbox-diff.html)
+> **上一章**：[第十五章 确定性文档内核与概率性模型的协同机制](part14-ai-bridge.html)　|　**下一章**：[第十七章 文档事务管理、差异比较与人机协作](part16-sandbox-diff.html)
 
 ---
 
@@ -40,7 +40,7 @@ goals:
 
 ---
 
-## 16.1 Agent 工具调用的循环控制 {#ch-16-1}
+## 16.1 Agent 工具调用循环的控制与终止机制 {#ch-16-1}
 
 
 ![图 16-1](assets/fig-16-1-three-gates.svg)
@@ -168,7 +168,7 @@ aiLoopMaxOpsPerStep = 20000
 
 ```
  "没有找到包含「第三章」的内容。
-   当前文档的顶层标题有：第一章 导读 / 第二章 格式分类 / 第三章 容器、压缩与编码基础 / 第四章 OOXML 格式"
+   当前文档的顶层标题有：第一章 文档处理引擎概述 / 第二章 文档格式体系与分类 / 第三章 文件容器、压缩与编码基础 / 第四章 OOXML 文件格式体系与解析"
 ```
 
 区别在于：**反例给的是"下一步动作"，正例给的是"事实"**。
@@ -178,7 +178,7 @@ aiLoopMaxOpsPerStep = 20000
 如果只报"参数不合法"，模型会试 `yellow` → `#ff0` → `#FFFF00` 三次。
 直接在第一句话里写清"只认六位十六进制"，一次就过。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 **陷阱：把"熔断"写成"静默返回空结果"。**
 模型收到空结果会认为"查了，没有"，然后编造。熔断必须产生一条**人能看见**的 `Stop`。
@@ -195,7 +195,7 @@ type aiToolModelCaller func(ctx context.Context, msgs []editorAIChatMessage) (ed
 
 ---
 
-## 16.2 工具描述字段与各自的代价 {#ch-16-2}
+## 16.2 工具接口定义及关键参数设计 {#ch-16-2}
 
 ### 一个工具长什么样
 
@@ -342,7 +342,7 @@ require.Contains(t, src, "setup.AllowAll || aiToolDangerAuthorized(userText)")
 
 ---
 
-## 16.3 快慢分离：循环不落地，落地不循环 {#ch-16-3}
+## 16.3 工具调用与文档修改执行的解耦 {#ch-16-3}
 
 
 ![图 16-3](assets/fig-16-3-reason-act-split.svg)
@@ -455,7 +455,7 @@ aiTraceToolOutputRunes = 1200  // 单条输出截断长度
 `created` 是"这份文件诞生的时刻"，被覆盖一次就永久丢失。
 这也是"另存为副本"与"保存原文件"在元数据层的唯一区别：**副本继承 `created`，但刷新 `modified`**。
 
-### 陷阱与验证
+### 实现难点与验证方法
 
 **陷阱 1：把"轨迹上限"和"对话历史上限"合并成同一个计数。**
 两者增长速率完全不同（工具轨迹一轮可以几十条，对话一轮一条），
