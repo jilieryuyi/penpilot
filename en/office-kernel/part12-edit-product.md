@@ -11,8 +11,8 @@ desc: "Covers structured document editing, interaction models, file write-back, 
 tags: ["Office", "Document Engine", "Editing"]
 nav_prev: "/en/office-kernel/part11-render.html"
 nav_prev_title: "Chapter 12 — Document Graphics Rendering and Output Backends"
-nav_next: "/office-kernel/part13-methodology.html"
-nav_next_title: "Chapter 14 — Engineering Quality Assurance and Verification (Chinese source)"
+nav_next: "/en/office-kernel/part13-methodology.html"
+nav_next_title: "Chapter 14 — Engineering Quality Assurance and Verification"
 level: "Advanced"
 prereq: "Chapters 10 and 12"
 goals:
