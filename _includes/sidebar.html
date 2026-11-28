@@ -1,4 +1,4 @@
-{%- assign books = site.pages | where_exp: "p", "p.book == true" | sort: "order" -%}
+{%- if page.lang == "en" -%}{%- assign books = site.pages | where: "lang", "en" | where_exp: "p", "p.book == true" | sort: "order" -%}{%- else -%}{%- assign books = site.pages | where_exp: "p", "p.book == true" | where_exp: "p", "p.lang != 'en'" | sort: "order" -%}{%- endif -%}
 {%- assign vols = books | group_by: "vol" -%}
 {%- assign L = site.data.book.now.labels -%}
 {%- comment -%}
@@ -12,18 +12,18 @@
     <button type="button" class="tree-search-clear" id="treeSearchClear" aria-label="清空">×</button>
   </div>
   <nav class="tree" id="tree">
-    <a class="tree-link tree-link--home{% if page.url == '/' %} active{% endif %}" href="{{ '/' | relative_url }}">总览</a>
+    <a class="tree-link tree-link--home{% if page.url == '/' or page.url == '/en/' %} active{% endif %}" href="{% if page.lang == 'en' %}{{ '/en/' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}">{% if page.lang == 'en' %}Overview{% else %}总览{% endif %}</a>
 
     {%- for zk in zone_keys -%}
-      {%- assign zlabel = L.nav_body | default: '正文' -%}
-      {%- if zk == 'guide' -%}{%- assign zlabel = L.nav_guide | default: '导读' -%}{%- endif -%}
-      {%- if zk == 'ref' -%}{%- assign zlabel = L.nav_ref | default: '参考' -%}{%- endif -%}
+      {%- assign zlabel = L.nav_body | default: '正文' -%}{%- if page.lang == 'en' -%}{%- assign zlabel = 'Main Text' -%}{%- endif -%}
+      {%- if zk == 'guide' -%}{%- assign zlabel = L.nav_guide | default: '导读' -%}{%- if page.lang == 'en' -%}{%- assign zlabel = 'Introduction' -%}{%- endif -%}{%- endif -%}
+      {%- if zk == 'ref' -%}{%- assign zlabel = L.nav_ref | default: '参考' -%}{%- if page.lang == 'en' -%}{%- assign zlabel = 'References' -%}{%- endif -%}{%- endif -%}
       {%- comment -%} 先数一遍：本分区没有内容就不输出分区头，避免空标题 {%- endcomment -%}
       {%- assign zcount = 0 -%}
       {%- for v in vols -%}
         {%- assign vz = 'body' -%}
-        {%- if v.name contains '前言' -%}{%- assign vz = 'guide' -%}{%- endif -%}
-        {%- if v.name contains '附录' -%}{%- assign vz = 'ref' -%}{%- endif -%}
+        {%- if v.name contains '前言' or v.name contains 'Preface' -%}{%- assign vz = 'guide' -%}{%- endif -%}
+        {%- if v.name contains '附录' or v.name contains 'Appendix' -%}{%- assign vz = 'ref' -%}{%- endif -%}
         {%- if vz == zk -%}{%- assign zcount = zcount | plus: 1 -%}{%- endif -%}
       {%- endfor -%}
       {%- if zcount > 0 -%}
@@ -31,8 +31,8 @@
         <div class="tree-zone-label">{{ zlabel }}</div>
         {%- for v in vols -%}
           {%- assign vz = 'body' -%}
-          {%- if v.name contains '前言' -%}{%- assign vz = 'guide' -%}{%- endif -%}
-          {%- if v.name contains '附录' -%}{%- assign vz = 'ref' -%}{%- endif -%}
+          {%- if v.name contains '前言' or v.name contains 'Preface' -%}{%- assign vz = 'guide' -%}{%- endif -%}
+          {%- if v.name contains '附录' or v.name contains 'Appendix' -%}{%- assign vz = 'ref' -%}{%- endif -%}
           {%- if vz != zk -%}{%- continue -%}{%- endif %}
         <details class="tree-group tree-group--{{ zk }}" open>
           <summary>{{ v.items.first.vol_short | default: v.name }}</summary>
@@ -65,8 +65,7 @@
     {%- endfor %}
 
     <div class="tree-zone tree-zone--tools">
-      <a class="tree-link{% if page.url == '/catalog.html' %} active{% endif %}" href="{{ '/catalog.html' | relative_url }}">目录</a>
-      <a class="tree-link{% if page.url == '/about.html' %} active{% endif %}" href="{{ '/about.html' | relative_url }}">关于</a>
+      {% if page.lang == "en" %}<a class="tree-link{% if page.url == '/en/catalog.html' %} active{% endif %}" href="{{ '/en/catalog.html' | relative_url }}">Contents</a><a class="tree-link{% if page.url == '/en/about.html' %} active{% endif %}" href="{{ '/en/about.html' | relative_url }}">About</a>{% else %}<a class="tree-link{% if page.url == '/catalog.html' %} active{% endif %}" href="{{ '/catalog.html' | relative_url }}">目录</a><a class="tree-link{% if page.url == '/about.html' %} active{% endif %}" href="{{ '/about.html' | relative_url }}">关于</a>{% endif %}
     </div>
   </nav>
 </aside>
