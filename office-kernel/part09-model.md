@@ -261,7 +261,7 @@ PPTX 转 DOCX 的实现路径是：先将幻灯片转换为 display list，再�
 |---|---|---|
 | 抹掉专有信息 | 保存后效果丢失 | `Extension.penpilot.*` 旁路 |
 | 严格数字类型 | 前端回传 `12.0000001` 报错 | `CeNum`（底层 `int`，先 `math.Round`） |
-| 未知字段丢弃 | 新版本前端的字段被旧后端吃掉 | 保留 |
+| 未知字段被丢弃 | 新版本前端写入的字段在旧版本后端处理后丢失 | 保留未知字段 |
 | ID 不稳定 | 编辑后选区跳到别处 | ID 由后端分配并保持 |
 | 发 `type:'list'` 容器 | 同一 `w:numId` 的 21 段变成 21 个一级列表 | CE 侧展平成普通元素 + `listId`（见 `ListID` 注释） |
 | 假设所有格式都能回写 | 号称"统一模型"却只有 docx 存得回去 | 按上文两套统一层分别记账 |
@@ -356,7 +356,7 @@ docx → 模型 → docx → 模型 → docx
 
 | 层 | 单位 | 理由 |
 |---|---|---|
-| 格式层 | 原样（twip/EMU/…） | 不回写就不能换单位 |
+| 格式层 | 保留原始单位（twip/EMU/…） | 单位转换应在明确的模型边界内执行，并在回写时恢复目标格式要求的单位 |
 | **语义层** | **pt（float64）** | 唯一统一单位 |
 | 布局层 | pt | 与语义一致，避免来回换算 |
 | 前端交互 | px（CSS） | 浏览器原生 |
@@ -433,8 +433,8 @@ type CeNum int
 
 | 表达 | 出处 | 处理 |
 |---|---|---|
-| `srgbClr val="4472C4"` | DrawingML | 直接用 |
-| `sysClr val="windowText"` + `lastClr` | 系统色 | 用 `lastClr` 兜底 |
+| `srgbClr val="4472C4"` | DrawingML | 按 sRGB 分量解析 |
+| `sysClr val="windowText"` + `lastClr` | 系统色 | 在无法解析系统颜色时参考 `lastClr` |
 | `prstClr val="red"` | 预设色名 | 查预设表 |
 | `schemeClr val="accent1"` | 主题色 | 查主题 → 再应用调制 |
 | `w:themeColor` + `w:themeShade/themeTint` | WordprocessingML | 十六进制调制，公式不同于 `lumMod` |
@@ -458,7 +458,7 @@ docDefaults → 段落样式（含 basedOn 链）→ 字符样式 → 直接格�
 |---|---|---|
 | 忽略 `lumMod/lumOff` | 颜色偏亮 | 应用调制 |
 | `themeTint` 用错公式 | 深色变浅 | 按规范算 |
-| `sysClr` 不看 `lastClr` | 颜色丢失 | 兜底 |
+| 未处理 `sysClr` 的 `lastClr` | 系统颜色无法解析时可能丢失颜色信息 | 参考 `lastClr` 进行回退处理 |
 | 样式覆盖当"取最后一个" | 部分属性丢失 | 逐属性覆盖 |
 
 ---
@@ -516,7 +516,7 @@ num(numId) → abstractNumId + startOverride[]
 | `startOverride` 忽略 | 每节重新从 1 开始/不从 1 开始 | 读 override |
 | 合并文档不重编号 | 编号交错 | 重编号 |
 
-### 工程实现分析：CE 模型中的列表结构表示
+### 工程实现分析：CE 模型的列表结构表示
 
 以上描述的是格式层的编号结构。转换到语义层时（[10.1](#ch-10-1)），列表容器会按前端数据契约展开为段落元素及其列表属性。若展开和还原逻辑不一致，问题可能表现为列表结构丢失，而不只是编号计数错误。
 
