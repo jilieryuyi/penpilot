@@ -2,7 +2,11 @@
 layout: default
 ---
 <article class="book">
+  {% if page.lang == "en" %}
+  <p class="crumb"><a href="{{ '/en/catalog.html' | relative_url }}">← Back to contents</a> · <a href="{{ '/en/catalog.html' | relative_url }}">Contents</a>{% if page.vol %} · {{ page.vol }}{% endif %}</p>
+  {% else %}
   <p class="crumb"><a href="{{ '/' | relative_url }}">← 返回全书目录</a> · <a href="{{ '/catalog.html' | relative_url }}">目录</a>{% if page.vol %} · {{ page.vol }}{% endif %}</p>
+  {% endif %}
 
   {% if page.goals or page.level %}
   <aside class="chap-meta">
@@ -11,12 +15,12 @@ layout: default
       {% if page.vol %}<span class="cm-vol">{{ page.vol }}</span>{% endif %}
     </div>
     {% if page.goals %}
-    <p class="cm-title">本章重点</p>
+    <p class="cm-title">{% if page.lang == "en" %}Chapter objectives{% else %}本章重点{% endif %}</p>
     <ul class="cm-goals">
       {% for g in page.goals %}<li>{{ g }}</li>{% endfor %}
     </ul>
     {% endif %}
-    {% if page.prereq %}<p class="cm-prereq"><strong>前置知识：</strong>{{ page.prereq }}</p>{% endif %}
+    {% if page.prereq %}<p class="cm-prereq"><strong>{% if page.lang == "en" %}Prerequisites:{% else %}前置知识：{% endif %}</strong>{{ page.prereq }}</p>{% endif %}
   </aside>
   {% endif %}
 
