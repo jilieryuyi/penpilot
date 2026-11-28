@@ -40,6 +40,8 @@ STALE = [
     (r"22\s*个书中页面", "23 个书中页面（含 references.md）"),
     (r"24\s*个\s*`?\.md", "25 个 .md"),
     (r"chapters\.size\s*\}\}\s*章\s*\{\{\s*vols\.size", "读 site.data.book.now.labels.footer，别现算"),
+    # 手写卷次行（卷名/章号应全部从 _data/book.yml 派生）
+    (r"\|\s*第[一二三四五六七八九十]卷\s*第\s*\d", "该表应由 {% for v in site.data.book.volumes %} 生成"),
 ]
 
 errors: list[str] = []
@@ -98,7 +100,7 @@ def parse_book_yml(text: str) -> dict:
             m = re.match(r"^  - vol:\s*(\d+)", line)
             if m:
                 out["volumes"].append({"vol": int(m.group(1))})
-            m = re.match(r"^    (name|chapters|range):\s*(.+)$", line)
+            m = re.match(r"^    (name|chapters|range|cn|keys|promise):\s*(.+)$", line)
             if m and out["volumes"]:
                 v = uncomment(m.group(2)).strip('"')
                 out["volumes"][-1][m.group(1)] = int(v) if v.isdigit() else v
@@ -204,6 +206,102 @@ def main() -> int:
     if got_dist != want_dist:
         errors.append(f"卷次章数分布不一致：book.yml {want_dist} vs 实际 {got_dist}")
 
+    # ★ labels 里的「文字版数字」必须跟数字字段同步。
+    # 首页标题用中文（「六卷导读」），页脚用阿拉伯数字（「18 章 6 卷」），
+    # 两套写法一旦各写各的，就会变成「六卷」和「8 卷」共存。
+    def _cn(n: int) -> str:
+        d = "零一二三四五六七八九"
+        if n < 10:
+            return d[n]
+        if n < 20:
+            return "十" + (d[n % 10] if n % 10 else "")
+        return d[n // 10] + "十" + (d[n % 10] if n % 10 else "")
+
+    want_vol_cn = f"{_cn(now.get('volumes') or 0)}卷"
+    if labels.get("volumes_cn") != want_vol_cn:
+        errors.append(
+            f"labels.volumes_cn 应为「{want_vol_cn}」，book.yml 写「{labels.get('volumes_cn')}」"
+        )
+
+    # ★★ 核心校验：每章的 order 是否真的落在它自称那一卷的章号区间里。
+    # 只查「每卷几章」不够 —— 那查不出「第十一章被标成第四卷」这种错。
+    CN = "一二三四五六七八九十"
+    vol_re = re.compile(r"^第([一二三四五六七八九十\d]+)卷\s*·\s*(.+)$")
+    ch_by_no: dict[int, tuple[int, str, str]] = {}
+    for p, fm in chapters:
+        name = fm["vol"]
+        m = vol_re.match(name)
+        if not m:
+            errors.append(f"{p.name} 的 vol 格式不规范（应为「第 X 卷 · 卷名」）：{name}")
+            continue
+        cn, vname = m.group(1), m.group(2).strip()
+        vno = CN.index(cn) + 1 if cn in CN else int(cn)
+        # 章号 = order + 1（order 从 0 起：part00-intro=0 即第一章）
+        try:
+            no = int(fm["order"]) + 1
+        except (KeyError, ValueError):
+            errors.append(f"{p.name} 缺少可解析的 order")
+            continue
+        ch_by_no[no] = (vno, vname, p.name)
+
+    def expand_range(s: str) -> set[int]:
+        out: set[int] = set()
+        for part in re.split(r"[、,，]", str(s)):
+            part = part.strip()
+            m = re.match(r"^(\d+)\s*[–\-—~]\s*(\d+)$", part)
+            if m:
+                out.update(range(int(m.group(1)), int(m.group(2)) + 1))
+            elif part.isdigit():
+                out.add(int(part))
+        return out
+
+    covered: set[int] = set()
+    for v in data["volumes"]:
+        vno = v.get("vol")
+        if vno is None:
+            errors.append("book.yml volumes 里有一卷缺 vol 字段")
+            continue
+        # 中文序数：首页/大纲用「第X卷」渲染，cn 写错会让两处一起错
+        want_cn = CN[vno - 1] if 1 <= vno <= len(CN) else None
+        if v.get("cn") != want_cn:
+            errors.append(f"第{vno}卷的 cn 应为「{want_cn}」，book.yml 写「{v.get('cn')}」")
+        # roadmap 关键词：首页技术路线图直接渲染它
+        if not v.get("keys"):
+            errors.append(f"第{vno}卷缺 keys（首页技术路线图的关键词串）")
+        want = expand_range(v.get("range", ""))
+        got = {no for no, (vn, _, _) in ch_by_no.items() if vn == vno}
+        covered |= got
+        if not want:
+            errors.append(f"第{vno}卷的 range 无法解析：「{v.get('range')}」")
+        elif want != got:
+            errors.append(
+                f"第{vno}卷章号不一致：range「{v.get('range')}」→ {sorted(want)}，"
+                f"实际 front matter 里有 {sorted(got)}"
+            )
+        for no, (vn, vname, fname) in ch_by_no.items():
+            if vn == vno and vname != v.get("name"):
+                errors.append(
+                    f"{fname}（第 {no} 章）卷名「{vname}」与 book.yml「{v.get('name')}」不一致"
+                )
+    # 章号必须连续无洞、无重号
+    all_nos = set(ch_by_no)
+    if len(all_nos) != len(chapters):
+        errors.append(
+            f"章号重复：{len(chapters)} 个章节页面只占 {len(all_nos)} 个章号（检查 order）"
+        )
+    expect_nos = set(range(1, (now.get("chapters") or 0) + 1))
+    if all_nos != expect_nos:
+        errors.append(
+            f"章号不连续：实际 {sorted(all_nos)}，应为 1–{now.get('chapters')}"
+            f"（缺 {sorted(expect_nos - all_nos)}，多 {sorted(all_nos - expect_nos)}）"
+        )
+    # 有章号却不属于任何一卷（例如 vol 写成了 book.yml 里不存在的「第七卷」）
+    if all_nos - covered:
+        errors.append(
+            f"这些章号不属于 book.yml 的任何一卷：{sorted(all_nos - covered)}"
+            "（检查 front matter 的 vol）"
+        )
+
     # 附录编号 ↔ 页面归属
     want_ids = [a["id"] for a in data["appendix"]]
     if want_ids != [chr(ord("A") + i) for i in range(len(want_ids))]:
@@ -220,6 +318,29 @@ def main() -> int:
             errors.append(
                 f"附录 {a['id']} 标题对不上：book.yml “{want_title}” vs 页面 “{got_title}”"
             )
+
+    # ★ labels 是「给页面直接渲染的文字」，最容易在数字变更后忘记同步。
+    # 线上就长期挂着「附录 A–G」和「18 章 8 卷」——三处数字各说各话。
+    want_appx = f"附录 {want_ids[0]}–{want_ids[-1]}" if want_ids else None
+    if want_appx and labels.get("appendix") != want_appx:
+        errors.append(
+            f"labels.appendix 应为「{want_appx}」，book.yml 写「{labels.get('appendix')}」"
+        )
+    stats_txt = labels.get("stats") or ""
+    for frag in (
+        f"{now.get('chapters')} 章",
+        f"{now.get('volumes')} 卷",
+        f"心智模型 {now.get('mental_models')}",
+        f"事故解剖 {now.get('postmortems')}",
+        want_appx,
+    ):
+        if want_appx and frag not in stats_txt:
+            errors.append(f"labels.stats 缺「{frag}」，当前为：{stats_txt}")
+    if labels.get("footer") != f"{now.get('chapters')} 章 {now.get('volumes')} 卷":
+        errors.append(
+            f"labels.footer 应为「{now.get('chapters')} 章 {now.get('volumes')} 卷」，"
+            f"book.yml 写「{labels.get('footer')}」"
+        )
     # 每页 title 必须带「附录」
     for p, fm in appendix_pages:
         if not fm.get("title", "").startswith("附录"):
@@ -229,9 +350,12 @@ def main() -> int:
     for path in sorted(ROOT.rglob("*")):
         if path.suffix not in SCAN_SUFFIX or not path.is_file():
             continue
-        if any(part in {".git", "_site", "node_modules", "vendor"} for part in path.parts):
-            continue
-        if path.name == "check_stats.py":
+        # ★ 规则定义处必须能引用被禁字符串（本脚本的黑名单、CI 的产物断言都是）。
+        #   不排除它们，校验会把自己判成违规 —— 这是任何「禁止词表」的自指问题。
+        if any(
+            part in {".git", "_site", "node_modules", "vendor", ".github", "tools"}
+            for part in path.parts
+        ):
             continue
         rel = path.relative_to(ROOT)
         try:

@@ -1,0 +1,56 @@
+name: book-consistency
+
+# 为什么需要这条流水线：
+#   GitHub Pages 是「尽力而为」的构建 —— 自定义检查没法在构建期跑，
+#   Liquid 渲染失败 / 校验脚本报错都不会让发布停下来，
+#   于是线上会长期挂着一份「看起来发布了，其实是旧结构」的站点。
+#   这个 workflow 把 check_stats.py 的结论变成红叉：数据不一致就不许合并。
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  consistency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 1) 唯一真源 ↔ 带 front matter + 正文标题 三方比对（卷次、章号、附录、术语）
+      - name: 统计口径 / 卷次章号 / 附录编号一致性
+        run: python tools/check_stats.py
+
+      # 2) 站内链接与锚点可达
+      - name: 链接与锚点校验
+        run: python tools/verify_links.py
+
+      # 3) 真构建一次：让 Liquid 语法错、_data 引用错当场失败，
+      #    而不是等 Pages 静默降级成旧页面。
+      - name: Jekyll 构建（Liquid 错误即失败）
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      # 4) 产物断言：旧口径不许随构建产物一起上线。
+      #    这几条都是真实上线过的错：页脚写「8 卷」、统计写「附录 A–G」。
+      - name: 构建产物禁止出现过期表述
+        run: |
+          set -e
+          fail=0
+          check() {
+            if grep -rIl -- "$1" _site --include='*.html' >/dev/null 2>&1; then
+              echo "::error::构建产物里仍有过期表述：$1 —— $2"
+              fail=1
+            fi
+          }
+          check '8 卷'      '全书只有 6 卷，页脚请读 site.data.book.now.labels.footer'
+          check '附录 A–G'  '附录已到 H，请读 site.data.book.now.labels.appendix'
+          check '六卷二十二章' '目标提法已统一，请读 site.data.book.target.label'
+          exit $fail

@@ -14,10 +14,11 @@ layout: default
     <p class="subtitle">{{ site.subtitle }}</p>
     <p class="tagline">{{ site.tagline }}</p>
     <div class="stats">
-      <span><strong>{{ book.chapters }}</strong> 章 · <strong>{{ book.volumes }}</strong> 卷</span>
-      <span>心智模型 {{ book.mental_models }} · 事故解剖 {{ book.postmortems }}</span>
+      <span><strong>{{ book.chapters }}</strong> 章正文 · <strong>{{ book.volumes }}</strong> 卷</span>
+      <span>心智模型 {{ book.mental_models }} · 事故案例 {{ book.postmortems }}</span>
       <span>{{ book.labels.appendix }} · 持续更新中</span>
     </div>
+    <p class="muted pages-note">共 {{ book.pages }} 篇可读页面：{{ book.labels.pages_breakdown }}</p>
   </div>
   <figure class="cover-art">
     <a href="{{ '/assets/img/cover.png' | relative_url }}" target="_blank" rel="noopener">
@@ -38,12 +39,10 @@ layout: default
   <h2>技术路线图</h2>
   <p class="muted">六卷不是并列的六个专题，而是一条逐层加深的工程链路：先建立字节与格式认知，再逐个格式打通解析，随后收敛到统一模型并向上生长出排版与渲染，接着闭合编辑回写与保真验证，最后交付给 AI 协作，并以一场架构与性能复盘收束全书。</p>
   <div class="roadmap">
-    <div class="rm-step"><span class="rm-no">第一卷</span><strong>文档世界与基础原理</strong><em>字节 · 容器 · 编码 · 度量</em></div>
-    <div class="rm-step"><span class="rm-no">第二卷</span><strong>文档格式解析</strong><em>OOXML / 旧二进制 / PDF / 电子书 / 图元 / 轻文本</em></div>
-    <div class="rm-step"><span class="rm-no">第三卷</span><strong>统一模型与排版渲染</strong><em>AST · IR · 寻址 · 字体 · 断行 · 分页 · Display list</em></div>
-    <div class="rm-step"><span class="rm-no">第四卷</span><strong>编辑、回写与工程质量</strong><em>事务 · 回写 · 保真 · 测试 · 宿主</em></div>
-    <div class="rm-step"><span class="rm-no">第五卷</span><strong>AI 原生文档内核</strong><em>地址 · 工具 · 回环 · 审计</em></div>
-    <div class="rm-step"><span class="rm-no">第六卷</span><strong>架构演进与性能硬仗</strong><em>运行形态 · 增量 · 内存 · 基线</em></div>
+    {%- comment -%} 六卷路线图从 _data/book.yml 派生：卷名与关键词都不在这里手抄 {%- endcomment -%}
+    {%- for v in site.data.book.volumes %}
+    <div class="rm-step"><span class="rm-no">第{{ v.cn }}卷</span><strong>{{ v.name }}</strong><em>{{ v.keys }}</em></div>
+    {%- endfor %}
   </div>
 
   <h2>三条阅读路线</h2>
@@ -61,13 +60,13 @@ layout: default
     <li><strong>不要求</strong>预先熟悉 Office 文件的内部结构，也不要求用过本书的参考实现。</li>
   </ul>
 
-  <h2>六卷导读</h2>
+  <h2>{{ book.labels.volumes_cn }}导读</h2>
   <table class="vol-table">
     <thead><tr><th>卷</th><th>解决的问题</th><th>篇幅</th></tr></thead>
     <tbody>
       {%- comment -%} 卷名、篇幅、一句话全部来自 _data/book.yml，正文不再抄一遍数字 {%- endcomment -%}
       {%- for v in site.data.book.volumes %}
-      <tr><td><strong>第{{ v.vol }}卷 · {{ v.name }}</strong></td><td>{{ v.promise }}</td><td>{{ v.chapters }} 章</td></tr>
+      <tr><td><strong>第{{ v.cn }}卷 · {{ v.name }}</strong></td><td>{{ v.promise }}</td><td>{{ v.chapters }} 章</td></tr>
       {%- endfor %}
       <tr><td><strong>{{ book.labels.appendix }}</strong></td><td>速查与实验：术语、单位、嗅探树、踩坑、包结构、症状、实验台、文献出处</td><td>{{ book.appendix_pages }} 篇 · {{ book.appendix_sections }} 节</td></tr>
     </tbody>

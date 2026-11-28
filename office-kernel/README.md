@@ -249,18 +249,15 @@ cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_pn
 
 ## 全书状态
 
+> 下表由 `_data/book.yml` 的 `volumes:` 生成，卷次与章号只在那一处维护。
+> 增删章节后跑一次 `python tools/check_stats.py`，本表会自动跟着变。
+
 | 范围 | 状态 |
 |---|---|
-| 第一卷 第 1–3 章 | ✅ 已成稿 |
-| 第二卷 第 4–9 章 | ✅ 已成稿 |
-| 第三卷 第 10 章 | ✅ 已成稿 |
-| 第四卷 第 11–12 章 | ✅ 已成稿 |
-| 第四卷 第 13、14 章（14.5 / 14.6 已扩写） | ✅ 已成稿 |
-| 第五卷 第 15–17 章 | ✅ 已成稿 |
-| 第六卷 第 18 章（架构复盘卷） | ✅ 已成稿 |
-| 两个侧栏（心智模型 / 事故解剖室） | ✅ 已成稿 |
-| 附录 A–F / 附录 G 实验台 / 附录 H 文献清单 | ✅ 已成稿 |
-| 出版版目标目录（六卷二十二章）与缺口对照 | [OUTLINE.md](OUTLINE.html) |
+{% for v in site.data.book.volumes %}| 第{{ v.cn }}卷 第 {{ v.range }} 章 | ✅ 已成稿 |
+{% endfor %}| 两个侧栏（心智模型 / 事故解剖室） | ✅ 已成稿 |
+| {{ site.data.book.now.labels.appendix }}：A–F 速查表 / G 实验台 / H 文献清单 | ✅ 已成稿 |
+| 出版版目标：{{ site.data.book.target.label }}，与逐条缺口对照 | [OUTLINE.md](OUTLINE.html) |
 
 ### 三条建议读法
 

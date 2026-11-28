@@ -45,6 +45,8 @@ a:hover { text-decoration: underline; }
 .hero p { margin: 0 0 18px; color: var(--ink-soft); max-width: 640px; }
 .stats { display: flex; flex-wrap: wrap; gap: 22px; font-size: 14px; color: var(--ink-soft); }
 .stats strong { color: var(--accent); font-size: 20px; margin-right: 4px; }
+/* 「共 23 篇可读页面」的构成说明：补充信息，刻意压到统计行之下、字号更小 */
+.pages-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); opacity: .78; }
 
 /* 二维码卡片：文案与结构统一在 _includes/qr.html，各页共用此样式 */
 .qr {
