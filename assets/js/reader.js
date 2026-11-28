@@ -27,6 +27,12 @@
       a.classList.toggle('active', hit);
       if (hit) openNode(a.closest('.tree-node'), true);
     });
+
+    /* 就地换页时同步更新独立导航项，避免「总览」等旧高亮状态残留 */
+    [].forEach.call(tree.querySelectorAll('.tree-link'), function (a) {
+      var u = new URL(a.href, location.href);
+      a.classList.toggle('active', u.pathname === (path || location.pathname));
+    });
   }
 
   /* ---------- 滚动联动：按视口内当前小节切换侧栏高亮 ---------- */
