@@ -37,8 +37,8 @@ goals:
 
 | 档案 | 记录了什么 |
 |---|---|
-| [`LARGE_DOCX_STREAM_ARCHITECTURE.md`](../../LARGE_DOCX_STREAM_ARCHITECTURE.md) | **WASM 时代**的完整架构（主线程 / WASM Worker / Go WASM 三层）与内存约束 |
-| [`editor/README.md`](../../editor/README.md) | **服务端时代**的架构宣告："前端已无 WASM 运行时" |
+| `examples/wasm/main.go` | WASM 示例入口；WASM 时代的架构约束与角色划分见本章 18.1 |
+| `cmd/`、`editor/js/canvas-replay.js` | 服务端文档处理接口与浏览器绘制回放的主要实现入口 |
 | `docx_perf_report.md` · `office_perf_report.md` · `xlsx_formula_perf_report.md` · `pdf_perf_report.md` | 四组性能实验记录，包含 pprof 分析结果及 A/B 对比数据 |
 | `ast/dirty.go` · `edit/dirty.go` | 增量重算的**真实**失效表，注释里记着故障现场 |
 | [`capability/format.go`](../../capability/format.go) | 记录十二个阶段能力变化的兼容层：涵盖四种版式、四档能力及三种打开路径 |
@@ -80,7 +80,7 @@ goals:
 | 6 | `--debug` 对拍 WPS | "看起来对"不够，要能量出差异 | 没人说得清"这一页差在哪" ⇒ 修渲染全靠肉眼 | `cmd/debug.go:28` 注释；`wpsCompareSupported`；`wpsXLSXExportRev = "xlsx-snap-v8"` |
 | 7 | `--cmd=open` 服务端渲染 HTML（view） | 要给别人看，对方不装客户端 | 静态 HTML 只能看不能改；大文档全量转 HTML 慢 | `cmd/open.go:19` + `render/html_*.go` 共 15 个文件 |
 | 8 | 纯前端 JS 解析 | 不想装服务端，全部在浏览器里做 | **性能不行 + 前后端渲染不一致** | 已全部删除；只剩"缺席"可查（`ui/package.json` 无任何解析库） |
-| 9 | WASM | 把 Go 内核**原样**搬进浏览器，避免两份实现 | **性能还是不行**（4 GiB 墙 / SAB 需 COI / 无 sysfont），且同协议仍是两份实现 | `examples/wasm/main.go`（`syscall/js`）；`LARGE_DOCX_STREAM_ARCHITECTURE.md` |
+| 9 | WASM | 把 Go 内核**原样**搬进浏览器，避免两份实现 | **性能还是不行**（4 GiB 墙 / SAB 需 COI / 无 sysfont），且同协议仍是两份实现 | `examples/wasm/main.go`（`syscall/js`）；WASM 时代的架构设计记录 |
 | 10 | `--editor`：服务端 Go 排版 + LDL2 回放 | 将计算任务迁移至服务端，浏览器保留交互能力 | ——（该运行形态仍在使用） | `editor/README.md:5-7` |
 | 11 | 补齐编辑能力 | 从"能看"到"能改" | 四种版式不能用同一档能力，一套工具条服务不了四种文档 | `capability/capability.go:23` 的 `Tier` 四档 |
 | 12 | AI 编辑（模型在文档里） | 让模型直接改文档 | 模型不能直接改文件 ⇒ 必须夹一层工具与回执 | `cmd/editor_ai_tool_*.go`（**143 个文件**，工具表 138 条）；`editor/js/ai-drawer.js` |
@@ -130,7 +130,7 @@ goals:
 
 于是"前后端一致"从一个**代码对齐问题**变成了一个**协议问题**：
 LDL2 对绘制指令的字节语义作出统一约定，但不同回放端仍可能因字体、图形 API 或设备环境差异产生不同输出，因此需要跨端对照测试。
-`editor/README.md` 对这件事的表述只有两句，但两句都是判决书：
+当前服务端实现将文档解析、排版和写回放在服务端执行，浏览器负责接收并回放按页下发的绘制指令。相关实现可从 `cmd/` 中的编辑器接口及 `editor/js/canvas-replay.js` 入手核查：
 
 > docx 解析/排版/写回**全在服务端**（`penpilot --editor`），前端只回放按页下发的绘制指令
 > 前端已无 WASM 运行时，也不再本地解包 OPC / 本地导出 docx。
