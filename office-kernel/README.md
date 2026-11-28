@@ -26,7 +26,7 @@ tags: ["Office", "文档引擎"]
 | **实现文件格式解析器** | [第二章](ch01-format-map.html) → [第三章 文件容器、压缩与编码基础](part02-foundation.html) → 你这类格式 → [第十章 中间表示](part09-model.html) |
 | **实现文档显示与渲染** | 同上，然后跳到 [第十一章 排版](part10-layout.html) → [第十二章 绘制](part11-render.html) |
 | **实现文档编辑与回写** | 上面全部 + [第十三章 回写与产品化](part12-edit-product.html) |
-| **集成语言模型进行文档处理** | [第十五章 为什么不能直接喂 XML](part14-ai-bridge.html#ch-15-1) → [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) → [第十六章 原子工具](part15-agent-tools.html) → [第十七章 事务与回滚](part16-sandbox-diff.html) |
+| **集成语言模型进行文档处理** | [第十五章 语言模型与原始 XML 的处理边界](part14-ai-bridge.html#ch-15-1) → [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) → [第十六章 原子工具](part15-agent-tools.html) → [第十七章 事务与回滚](part16-sandbox-diff.html) |
 | **研究性能优化与系统设计** | [14.5 零拷贝与缓存预算](part13-methodology.html#ch-14-5) → [14.6 多运行环境下的宿主隔离机制](part13-methodology.html#ch-14-6) → [18.3 增量重算](part17-architecture-perf.html#ch-18-3) → [18.5 基线问题](part17-architecture-perf.html#ch-18-5) → [18.6 8.8 倍差异](part17-architecture-perf.html#ch-18-6) |
 | **查阅故障案例** | [附录 D 典型故障与解决方案索引](appendix.html#app-d) → [附录 F 故障现象与定位方法索引](appendix.html#app-f) → [典型故障分析](postmortems.html) |
 | **开展实践操作** | [附录 G 动手实验台](lab.html)：L1 拆包 / L2 命令行 / L3 探针 / L4 加工具 |
@@ -78,9 +78,9 @@ tags: ["Office", "文档引擎"]
 
 | 章 | 文件 | 章节 |
 |---|---|---|
-| 15 确定性内核 × 概率性模型 | [part14-ai-bridge.md](part14-ai-bridge.html) | [15.1 为什么不喂 XML](part14-ai-bridge.html#ch-15-1) · [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) · [15.3 降维与回编](part14-ai-bridge.html#ch-15-3) |
-| 16 Agent 原子工具设计学 | [part15-agent-tools.md](part15-agent-tools.html) | [16.1 循环控制](part15-agent-tools.html#ch-16-1) · [16.2 工具五字段](part15-agent-tools.html#ch-16-2) · [16.3 快慢分离](part15-agent-tools.html#ch-16-3) |
-| 17 事务、Diff 与人机回环 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [17.1 事务边界](part16-sandbox-diff.html#ch-17-1) · [17.2 回滚机制的适用范围与一致性限制](part16-sandbox-diff.html#ch-17-2) · [17.3 三类差异](part16-sandbox-diff.html#ch-17-3) · [17.4 人机回环](part16-sandbox-diff.html#ch-17-4) |
+| 15 确定性内核 × 概率性模型 | [part14-ai-bridge.md](part14-ai-bridge.html) | [15.1 原始 XML 的处理局限](part14-ai-bridge.html#ch-15-1) · [15.2 文档元素的稳定寻址](part14-ai-bridge.html#ch-15-2) · [15.3 Markdown 中间表示与结构回编](part14-ai-bridge.html#ch-15-3) |
+| 16 Agent 原子工具设计学 | [part15-agent-tools.md](part15-agent-tools.html) | [16.1 工具调用循环的控制与终止](part15-agent-tools.html#ch-16-1) · [16.2 工具接口与参数设计](part15-agent-tools.html#ch-16-2) · [16.3 工具调用与修改执行的解耦](part15-agent-tools.html#ch-16-3) |
+| 17 事务、Diff 与人机回环 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [17.1 批量编辑的事务边界与原子性控制](part16-sandbox-diff.html#ch-17-1) · [17.2 回滚机制的适用范围与一致性限制](part16-sandbox-diff.html#ch-17-2) · [17.3 三类差异比较](part16-sandbox-diff.html#ch-17-3) · [17.4 人机协作与建议状态管理](part16-sandbox-diff.html#ch-17-4) |
 
 **第六卷《架构演进与性能》——系统架构演进及性能评估**
 
@@ -89,7 +89,7 @@ tags: ["Office", "文档引擎"]
 
 | 章 | 文件 | 章节 |
 |---|---|---|
-| 18 架构演进与性能 | [part17-architecture-perf.md](part17-architecture-perf.html) | [18.0 演进谱系](part17-architecture-perf.html#ch-18-0) · [18.1 WASM → 服务端](part17-architecture-perf.html#ch-18-1) · [18.2 大文档 cliff](part17-architecture-perf.html#ch-18-2) · [18.3 增量重算](part17-architecture-perf.html#ch-18-3) · [18.4 内存战役](part17-architecture-perf.html#ch-18-4) · [18.5 基线问题](part17-architecture-perf.html#ch-18-5) · [18.6 8.8 倍差异](part17-architecture-perf.html#ch-18-6) · [18.7 自以为在省](part17-architecture-perf.html#ch-18-7) · [18.8 内核能力的外部集成](part17-architecture-perf.html#ch-18-8) |
+| 18 架构演进与性能 | [part17-architecture-perf.md](part17-architecture-perf.html) | [18.0 系统架构演进与功能能力依赖](part17-architecture-perf.html#ch-18-0) · [18.1 从 WASM 到服务端](part17-architecture-perf.html#ch-18-1) · [18.2 大型文档的分段解析与渐进式布局](part17-architecture-perf.html#ch-18-2) · [18.3 增量计算与布局失效管理](part17-architecture-perf.html#ch-18-3) · [18.4 内存占用优化与原因分析](part17-architecture-perf.html#ch-18-4) · [18.5 PPTX 性能测试与基线分析](part17-architecture-perf.html#ch-18-5) · [18.6 XLSX 公式计算性能对比](part17-architecture-perf.html#ch-18-6) · [18.7 PDF 渲染优化策略及效果](part17-architecture-perf.html#ch-18-7) · [18.8 文档内核的外部集成](part17-architecture-perf.html#ch-18-8) |
 
 **贯穿式侧栏（不占章号，任意处可跳读）**
 
@@ -195,7 +195,7 @@ tags: ["Office", "文档引擎"]
 | 文档内核 | document kernel | 只负责「字节 ↔ 语义 ↔ 版面」的确定性部分，不含 UI 与业务 |
 | 部件 | Part | OOXML 包内的逻辑单元，有固定的内容类型；不能按文件名猜用途 |
 | 关系 | Relationship | Part 之间的有向引用（`.rels`），是定位资源的唯一正规入口 |
-| 文本运行段 | Run | 共享同一组字符属性的连续文本；编辑的最小单元 |
+| 文本片段 | run | 具有相同字符格式属性的连续文本；常用的文本编辑单位 |
 | 中间表示 | IR, intermediate representation | 各格式解析后的统一语义树；全书唯一的语义真源 |
 | 文档版式模型 | document layout model | `flow` 流式 / `grid` 网格 / `canvas` 画布 / `fixed` 固定页，规定页面生成方式及相应的布局约束 |
 | 解析深度 | L0–L3 | 认得 / 拆开 / 读懂 / 写回；L1 是绝大多数「打不开」的分水岭 |
