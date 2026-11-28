@@ -11,8 +11,8 @@ desc: "Covers display lists, glyph handling, graphics rasterization and the impl
 tags: ["Office", "Document Engine", "Rendering"]
 nav_prev: "/en/office-kernel/part10-layout.html"
 nav_prev_title: "Chapter 11 — Document Layout Engine Design and Implementation"
-nav_next: "/office-kernel/part12-edit-product.html"
-nav_next_title: "Chapter 13 — Document Editing System Design and Implementation (Chinese source)"
+nav_next: "/en/office-kernel/part12-edit-product.html"
+nav_next_title: "Chapter 13 — Document Editing System Design and Implementation"
 level: "Advanced"
 prereq: "Chapter 11"
 goals:
