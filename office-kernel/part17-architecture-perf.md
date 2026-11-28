@@ -80,8 +80,8 @@ goals:
 | 6 | `--debug` 对拍 WPS | "看起来对"不够，要能量出差异 | 没人说得清"这一页差在哪" ⇒ 修渲染全靠肉眼 | `cmd/debug.go:28` 注释；`wpsCompareSupported`；`wpsXLSXExportRev = "xlsx-snap-v8"` |
 | 7 | `--cmd=open` 服务端渲染 HTML（view） | 要给别人看，对方不装客户端 | 静态 HTML 只能看不能改；大文档全量转 HTML 慢 | `cmd/open.go:19` + `render/html_*.go` 共 15 个文件 |
 | 8 | 纯前端 JS 解析 | 不想装服务端，全部在浏览器里做 | **性能不行 + 前后端渲染不一致** | 已全部删除；只剩"缺席"可查（`ui/package.json` 无任何解析库） |
-| 9 | WASM | 把 Go 内核**原样**搬进浏览器，避免两份实现 | **性能还是不行**（4 GiB 墙 / SAB 需 COI / 无 sysfont），且同协议仍是两份实现 | `examples/wasm/main.go`（`syscall/js`）；WASM 时代的架构设计记录 |
-| 10 | `--editor`：服务端 Go 排版 + LDL2 回放 | 将计算任务迁移至服务端，浏览器保留交互能力 | ——（该运行形态仍在使用） | `editor/README.md:5-7` |
+| 9 | WASM | 把 Go 内核**原样**搬进浏览器，避免两份实现 | **性能还是不行**（4 GiB 墙 / SAB 需 COI / 无 sysfont），且同协议仍是两份实现 | `examples/wasm/main.go`（`syscall/js`）；本章 18.1 对该阶段架构约束的归纳 |
+| 10 | `--editor`：服务端 Go 排版 + LDL2 回放 | 将计算任务迁移至服务端，浏览器保留交互能力 | ——（该运行形态仍在使用） | `cmd/` 中的编辑器接口与 `editor/js/canvas-replay.js` |
 | 11 | 补齐编辑能力 | 从"能看"到"能改" | 四种版式不能用同一档能力，一套工具条服务不了四种文档 | `capability/capability.go:23` 的 `Tier` 四档 |
 | 12 | AI 编辑（模型在文档里） | 让模型直接改文档 | 模型不能直接改文件 ⇒ 必须夹一层工具与回执 | `cmd/editor_ai_tool_*.go`（**143 个文件**，工具表 138 条）；`editor/js/ai-drawer.js` |
 | 13 | + DeepSeek Harness 插件（dsh） | 用户的工作台不是我们的壳，但他要**在我们的内核上**改文档 | 宿主是被热重载的 TS 插件，后端不是 ⇒ 进程生命周期没人管 | `cmd/dsh_bridge*.go`（4 个）+ `--dsh-bridge` 旗标；`dsh/plugin/` |
@@ -109,7 +109,7 @@ goals:
 **第二次：采用 WASM 运行时**
 
 这次聪明了：不重写，把 Go 内核**原样**编译到 WASM，逻辑上只有一份实现。
-但 `LARGE_DOCX_STREAM_ARCHITECTURE.md` 记下了它真实的天花板（[18.1](#ch-18-1) 有全表）：
+该方案的主要约束包括以下几项（详见 [18.1](#ch-18-1)）：
 
 - 32 位地址空间 ⇒ **4 GiB 地址空间上限**，文件导入规模受到约 1 GiB 的限制；
 - `SharedArrayBuffer` 需要 COI（跨源隔离）头，宿主不一定给；
@@ -212,7 +212,7 @@ LDL2 对绘制指令的字节语义作出统一约定，但不同回放端仍可
   这一代连遗骸都不剩，只剩"缺席"本身可查。
 - **WASM**：`examples/wasm/main.go` 还在，是个 `syscall/js` 的最小示例
   （`office "penpilot"` + `ExportText` / `ExportImages`），是当时将整个内核编译为 WASM 的示例入口；
-  完整架构留在 `LARGE_DOCX_STREAM_ARCHITECTURE.md`。
+  当前仓库保留了最小 WASM 示例入口；相关运行结构已在本节归纳说明。
 
 对于已删除的实现，不能仅凭当前代码结构推断其历史状态。相关结论应由历史档案与当前仓库结构共同支持：一方面核对设计记录，另一方面确认对应实现是否已从现有代码中移除。
 
@@ -256,7 +256,7 @@ LDL2 对绘制指令的字节语义作出统一约定，但不同回放端仍可
 
 ### 数据结构设计：WASM 时代的三层与两类线协议
 
-`LARGE_DOCX_STREAM_ARCHITECTURE.md` §2 留了一张完整的角色图，三层职责是：
+WASM 时代的运行结构可按以下三层职责理解：
 
 ```
 主线程（UI / canvas-editor）
@@ -320,12 +320,10 @@ Go WASM（wasm/editor + docx/）
 
 本节的关键在于区分执行位置与处理语义：**迁移改变的是计算任务的执行位置，而不是计算结果所遵循的协议语义。**
 
-`editor/README.md` 的开头是新的架构宣告：
+当前服务端实现将 DOCX 解析、排版和写回放在服务端执行，浏览器负责接收并回放按页下发的绘制指令。相关实现可从 `cmd/` 中的编辑器接口及 `editor/js/canvas-replay.js` 入手核查：
 
 ```
-docx 解析/排版/写回**全在服务端**（`penpilot --editor`），前端只回放按页下发的绘制指令：
-`/api/editor/pages` 返回 LDL2 二进制（`display.Op` 记录），`js/canvas-replay.js` 解码后画到画布。
-前端已无 WASM 运行时，也不再本地解包 OPC / 本地导出 docx。
+`/api/editor/pages` 返回 LDL2 二进制（`display.Op` 记录），`editor/js/canvas-replay.js` 解码后绘制到画布。
 ```
 
 对比上一节的 WASM 图，可以看到**只有执行者变了**：
@@ -391,7 +389,7 @@ Go 侧导出 HTML 时又内嵌了一份。
 
 ### 数据结构设计：五个目标，五条互不干扰的约束
 
-`LARGE_DOCX_STREAM_ARCHITECTURE.md` §1 将用户体验要求归纳为五项可独立验证的设计目标：
+结合该方案的运行约束，可将用户体验要求归纳为五项可独立验证的设计目标：
 
 | 目标 | 做法 |
 |---|---|
