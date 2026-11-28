@@ -456,7 +456,7 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 
 本仓库的 `collab/` 采用 OT（Operational Transformation）方案。该选择与当前操作模型及服务端架构有关。OT 与 CRDT 在一致性条件、操作表示、元数据管理和实现复杂度方面各有取舍，不能仅凭文档长度断定某一种方案的资源开销必然更低。
 
-### 操作必须带稳定 ID
+### 操作标识符的稳定性要求
 
 ```
 不稳定：insert at offset 5      ← 别人插了字，5 就不是那个 5 了
@@ -562,7 +562,7 @@ TierCellEdit ⊂ TierFullEdit            ← 但 cellEdit ⊄ objectEdit
 
 Electron 桌面应用与 VS Code 扩展可以复用同一套前端编辑界面及核心逻辑。两种宿主的主要差异在于进程模型、生命周期管理、权限边界和文件系统访问接口。
 
-### Electron 的两个硬约束
+### Electron 集成的两项关键约束
 
 1. **IPC 桥的异步方法必须返回 Promise**。
    通过 `ipcRenderer.invoke` 发起的调用返回 Promise，前端可据此处理异步结果和异常。
