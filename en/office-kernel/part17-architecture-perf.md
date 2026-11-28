@@ -670,3 +670,219 @@ A footnote under opt2 records another rollback:
 
 The report does not provide a further explanation for the rollback, so no technical defect should be inferred from it. The record does show why performance experiments should preserve results for rejected or reverted approaches, preventing the same experiment from being repeated without new evidence.
 
+## 18.5 Anomalous Baselines and Comparative Analysis in PPTX Performance Tests {#ch-18-5}
+
+> **Prerequisite:** [18.4](#ch-18-4) · [12.1 Display Lists]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }})
+> **Related:** [4.7 Drawing Objects and Charts]({{ '/en/office-kernel/part03-ooxml.html#ch-4-7' | relative_url }}) · [14.3 Benchmarks]({{ '/en/office-kernel/part13-methodology.html#ch-14-3' | relative_url }})
+
+### Engineering Problem
+
+The first conclusion in `office_perf_report.md` is that the performance problem in these formats was not simply insufficient processing speed:
+
+> **The baselines for `pptx` and `ppt` were pathological, not merely slow.**
+
+This finding indicates that performance analysis should not immediately proceed to local hot-spot optimization. The usual process is “locate hot spots → implement micro-optimizations → measure the gain.” In this case, however, the principal overhead came from **incorrect behavior**. The incorrect behavior had to be fixed before the remaining performance could be evaluated.
+
+### Data Structure: Measurements from the Anomalous Baseline
+
+| Package | Sample | Input bytes | Baseline wall time | Baseline allocation |
+|---|---|---:|---:|---:|
+| `pptx` | `.ppsx` | 27,324,659 | 29,979 ms | 1,331 MB |
+| `ppt` | `.ppt` | 25,340,416 | 534 ms | 1,473.8 MB |
+| `xls` | `.xls` | 2,889,728 | 2,824.1 ms | 81.9 MB |
+| `doc` | `.doc` | 3,140,389 | 1,266.8 ms | 373.9 MB |
+
+Consider the `ppt` row: **a 25 MB input causes 1.47 GB of allocations**—approximately 58 times the input size. This ratio can be used as an anomaly signal. A parser that builds a DOM or AST may commonly allocate around 3–10 times the input size. When the ratio is substantially higher, inspect for repeated data expansion or incorrect length calculations.
+
+### Implementation Analysis: Two Amplifiers
+
+**1. PPT: allocating a byte buffer using an incorrect length**
+
+> The PPT path allocates a **1.44 GB oversized buffer** for a 25 MB file.
+
+The root cause is an incorrect calculation in the container-record layer of how many bytes should be read. The key distinction is between the allocated length and the actual number of bytes read: `make` allocates and zeroes memory for the requested length immediately, even if only a small amount of data is read afterward. The allocation cost is therefore determined by the incorrect length field, not by the amount of data actually consumed.
+
+**2. PPTX: decoding and re-encoding every image**
+
+Pprof evidence (`build/zz_perf/pptx_prof1/`):
+
+| Symbol | Cumulative allocation/time | Interpretation |
+|---|---:|---|
+| `image/png.(*Encoder).Encode` | **1,383.19 MB** | Re-encodes every image as PNG |
+| `image/png.Decode` | 889.09 MB | Full image decoding |
+| `image.NewNRGBA` | 820.62 MB | Decoded pixel buffers |
+| `image/jpeg.Decode` | 389.84 MB | Full image decoding |
+| `base64.EncodeToString` | 511.28 MB | Data URL generation |
+| `flate.findMatch` | 12.53 s | PNG compression time |
+
+Call chain: `display.EncodeAssetImage` ← `AddImageOpts` ← `AddImage` ← `pptx.slidePageToEditorDisplay` (cumulative 27.47 s).
+
+The report summarizes the cause as follows:
+
+> The image's only consumer is the browser display, but the server performs the complete `Decode → resample → png.Encode → base64` pipeline.
+
+In this sample, 15 pages and 56 images caused approximately 1.3 GB of allocations. This was not merely an image-processing speed problem: the server performed decoding, resampling, PNG encoding and Base64 conversion that were not necessary for browser display. The browser could have decoded the JPEG directly. Repeated conversion increased data size and CPU cost and could also introduce image-quality loss.
+
+### Implementation Risks and Verification
+
+| Pitfall | Symptom | Verification |
+|---|---|---|
+| `alloc / input size > 20` | Strong signal of abnormal expansion | Calculate the ratio first |
+| Allocation remains at a constant large scale regardless of input | A length field may be used incorrectly | Dump and inspect that field |
+| Force all images through one encoding path | Images are transcoded unnecessarily | Permit original-byte pass-through |
+| Optimize without checking for pathological behavior | Parameters are tuned around a bug | Ask whether the measured number is plausible |
+
+### Engineering Analysis: Original-Image Pass-Through and Fallback Paths
+
+The fix was not to “remove image processing,” but to **split the processing path**:
+
+```go
+// pptx/render_layout.go
+type slideMediaImage struct {
+    lazy *base.LazyImage
+    raw  []byte
+}
+```
+
+```go
+// pptx/editor_display.go
+func slideEditorImageRef(ab *display.AssetBuilder, img image.Image) string {
+    if mi, ok := img.(*slideMediaImage); ok {
+        if mime, raw, ok2 := display.PassthroughEncoded(mi.raw); ok2 {
+            if ref := ab.AddEncoded(mime, raw); ref != "" { return ref }
+        }
+    }
+    return ab.AddImage(img)
+}
+```
+
+The check in `display.PassthroughEncoded` (`display/assets.go:204`) asks whether the bytes are already in an image format that the browser can display directly. If so, the original bytes are registered as an asset; otherwise, the normal encoding path is used.
+
+The report identifies **three categories that must use the fallback path**:
+
+> Rasterized chart output, rasterized EMF/WMF/SVG output, and extremely large images exceeding the absolute pixel limit must fall back to normal encoding.
+
+Original-byte pass-through is therefore a conditional bypass, not an unconditional removal of image processing. These three categories are cases in which the source bytes are not directly usable by the browser: charts must first be rendered from vector instructions, metafiles must be rasterized on the Go side, and extremely large images must be dimension-limited.
+
+The measured results were:
+
+| Metric | Baseline | Final | Change |
+|---|---:|---:|---|
+| `wall_ms` | 29,979 | **247** | −99.2% (≈121×) |
+| `total_alloc_mb` | 1,331 | **92.8** | −93.0% |
+| `mallocs` | 25,245,275 | **189,690** | −99.2% |
+| `num_gc` | 10 | 0.5 | — |
+
+**The approximately 121-fold improvement primarily came from correcting an existing logic error, not from ordinary local tuning.** The report explicitly makes this distinction in its first conclusion, so that gains from fixing incorrect behavior are not mistaken for routine optimization gains.
+
+The third example from the same report is `xls`: **a 28-fold speedup with only a 6.2% reduction in allocations**.
+
+> The 28-fold XLS improvement is an architectural gain: three `binary.Read` calls plus one `*bytes.Reader` per record (approximately 300,000 small objects) were replaced with one 256 KB `bufio` layer and an embedded `bytes.Reader`. Allocations changed only slightly (81.9 → 76.8 MB, because they were already relatively low), while CPU time fell by 96%.
+
+The three sources of performance gain should therefore be distinguished:
+
+| Category | Allocation | Time | Example |
+|---|---|---|---|
+| Correcting pathological behavior | Large reduction | Large reduction | Oversized 1.44 GB PPT buffer |
+| Removing unnecessary conversions | Large reduction | Large reduction | PPTX image transcoding |
+| Architectural change (fewer objects/system calls) | Small reduction | Large reduction | XLS `bufio` path |
+
+If these gains are combined into a single performance-improvement figure, it becomes difficult to determine whether the next priority should be a logic defect, data-conversion overhead or architectural cost.
+
+---
+
+## 18.6 Comparative Performance Experiments for the XLSX Formula Engine {#ch-18-6}
+
+> **Prerequisite:** [4.6 Styles and Formulas]({{ '/en/office-kernel/part03-ooxml.html#ch-4-6' | relative_url }}) · [18.5](#ch-18-5)
+> **Related:** [14.3 Performance Benchmarks]({{ '/en/office-kernel/part13-methodology.html#ch-14-3' | relative_url }})
+
+### Engineering Problem
+
+`xlsx_formula_perf_report.md` records a problem whose repair cost was relatively low but whose performance impact was substantial:
+
+```
+range      (=SUM($A$1:$A$2000))       → 1,162.7 ms / 818.35 MB
+rangesheet (=SUM(Data!$A$1:$A$2000))  →    17.35 ms /   4.14 MB
+                                         8.8× time / 198× allocation
+```
+
+**The same code, the same probe and the same range differ only by the worksheet prefix `Data!`.**
+
+The worksheet-qualified range uses an index cache; the local range rescans from the beginning on every evaluation. The report classifies this as a **structural problem, not a gap that micro-optimizations can close**.
+
+### Data Structure: Turning the Performance Gap into a Regression Metric
+
+The issue was discovered and kept fixed through a **control workload**:
+
+| Workload | Shape | Purpose |
+|---|---|---|
+| `range` | 500 cells containing `=SUM($A$1:$A$2000)` | Local range (slow path) |
+| `rangesheet` | 500 cells containing `=SUM(Data!$A$1:$A$2000)` | Worksheet-qualified range (fast path) |
+
+The report puts the purpose directly in the probe source comment:
+
+> **Purpose of `rangesheet`:** it is the control group for `range`. The only difference is that the formula text includes `Data!`. The difference between the two workloads represents the **upper bound of the benefit** that could be obtained by caching local ranges as well. This comment is in the probe source to prevent later developers from deleting the control.
+
+This paired experiment turns a performance hypothesis into a measurable baseline. Without a control group, the 1.16-second result for `range` might be mistaken for the inherent cost of summing a formula range, leaving the missing local-range cache undiscovered.
+
+### Implementation Analysis: Seven Optimizations and Their Attributed Effects
+
+| # | Change | Measured effect | Risk |
+|---|---|---|---|
+| 1 | Promote `operatorPrecedence` / `operatorCalc` to package-level maps | Per-cell arithmetic: −31.5% allocation / −38% allocation count | None (extraction only) |
+| 2 | Preallocate stacks in `algorithm` / `eval` | Same workload improvements | None |
+| 3 | Short-circuit `hasFloat` by token type | `rangesheet` CPU −14.9% | None |
+| 4 | Zero-copy single-argument `formulaSUM` (`refTokens` dual loading) | Main cause of the 97.2% allocation reduction in `rangesheet` | Low |
+| 5 | Preallocate `tableCells` | Main cause of the 25.4% allocation reduction in `lookup` | None |
+| 6 | Replace `tableRowNumbers` with a bitmap (`[]bool`) | Removes `map[int]struct{}` and `sort.Ints` | Low |
+| 7 | Add the `rangesheet` probe tier | Makes the 8.8× difference a regression-gate metric | None |
+
+The common feature of items 1 and 2 is that maps are moved from function-local scope to package-level variables. Reconstructing a `map[string]int` on every evaluation creates a fixed overhead that is easy to overlook. Even if one operation takes only hundreds of nanoseconds, repeating it 500,000 times can accumulate into hundreds of milliseconds.
+
+### Implementation Risks and Verification
+
+| Pitfall | Symptom | Verification |
+|---|---|---|
+| No control workload | The slow path is treated as normal | Two workloads with the same shape and one distinguishing suffix |
+| Include worksheet construction in the timed region | The benchmark measures XML writing rather than formula evaluation | Use `DisableFormula(true)` during construction |
+| Reuse the same `*File` | Later rounds hit caches and become meaningless | Create a new file for every round |
+| Use a relative output path | Results are written under the package directory and cannot be found | `*_FOUT` must be an absolute path |
+| Inspect only wall time | ±10% noise obscures the result | Prefer allocation and allocation-count metrics |
+
+### Engineering Analysis: Three Measurement Constraints
+
+Section 3.2 of the report summarizes three requirements, each intended to prevent a different source of measurement bias.
+
+**1. Do not time worksheet construction.**
+
+```
+DisableFormula(true) → write 2,000 rows → SetDisableFormula(false) → evaluate each cell
+```
+
+If formula calculation is not disabled during construction, the measurement includes worksheet XML generation and cannot isolate the performance of the formula engine.
+
+**2. Create a new `*File` for every round.**
+
+`calcResults`, `calculation` and `sheetRefCells` are all **document-level caches**. Reusing the same document object may cause later rounds to hit those caches extensively, making the measurements incomparable.
+
+The corresponding guard is a cross-round `fingerprint` check: if the number of successful results and allocation measurements do not agree, the benchmark fails immediately.
+
+**3. Use allocation as the primary stable metric.**
+
+> In this experiment environment, repeated `alloc` / `mallocs` measurements were relatively stable. For example, three `lookup` runs measured 1740.10 / 1740.11 / 1740.12 MB.
+
+The contrast is clear:
+
+```
+alloc   1740.10 / 1740.11 / 1740.12 MB   ← 0.001% variation
+wall    1,111.3 / 1,162.7 / 1,177.6 ms   ← 6% variation
+```
+
+A general measurement principle follows: **when running performance experiments on a shared machine, measure metric variability before evaluating the gain.** If the variability exceeds the observed improvement, that metric can identify order-of-magnitude anomalies but should not be used as proof that an optimization succeeded.
+
+The report's conclusion for the `range` tier is deliberately conservative:
+
+> For this tier, accept only the “6.9% reduction in mallocs”; **do not claim a time improvement**.
+
+This distinction between evidence and conclusion is central to the credibility of the experiment. A report should not overstate the result simply because one metric shows a large improvement in another workload.
+
