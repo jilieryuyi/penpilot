@@ -169,7 +169,7 @@ type Revision struct {
 ③ 输入：通过隐藏的 textarea 等输入代理接收 IME 事件，并由编辑内核维护光标和选区状态
 ```
 
-### 为什么排版必须共用
+### 编辑器与导出流程共用排版能力的原因
 
 如果前端采用浏览器 DOM 排版，而后端使用独立的 Go 排版实现，字体度量、换行规则和分页策略的差异可能导致：
 
@@ -249,7 +249,7 @@ IME 组合输入期间（`compositionstart` 至 `compositionend`），应区分�
 
 ### 工程实现分析：三层命中各自在算什么
 
-#### ① run 层：必须**倒序**扫，因为要的是 topmost
+#### ① run 层：按逆序确定最上层命中对象
 
 ```go
 // HitTestPage finds the topmost text run at (x,y) in page coordinates (pt).
@@ -341,7 +341,7 @@ return int(float64(len([]rune(r.Text)))*frac + 0.5)
 跨行跨列：  (rowSpan, colSpan) ← 合并后，逻辑地址仍按左上角
 ```
 
-### 三套必须一致的地址
+### 三类寻址结果的一致性要求
 
 | 层 | 地址 |
 |---|---|
