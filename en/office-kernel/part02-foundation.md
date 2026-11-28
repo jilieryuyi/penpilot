@@ -31,7 +31,7 @@ This chapter introduces foundational technologies shared by multiple document fo
 
 ## 3.1 ZIP Containers and OPC Package Structure {#ch-3-1}
 
-![Figure 3-1]({{ '/office-kernel/assets/fig-03-1-opc-package.svg' | relative_url }})
+![Figure 3-1]({{ '/en/office-kernel/assets/fig-03-1-opc-package.svg' | relative_url }})
 
 *Figure 3-1. OPC package structure and parsing sequence: read content-type declarations, parse relationships and locate target parts.*
 
@@ -113,7 +113,7 @@ The initial scan is O(number of parts), because the package metadata must be rea
 
 ## 3.2 OLE2 Compound File Structure {#ch-3-2}
 
-![Figure 3-2]({{ '/office-kernel/assets/fig-03-2-cfb-layers.svg' | relative_url }})
+![Figure 3-2]({{ '/en/office-kernel/assets/fig-03-2-cfb-layers.svg' | relative_url }})
 
 *Figure 3-2. Principal CFB addressing structures: Header, FAT, Directory and MiniFAT/Stream. The signature identifies an OLE2 container, not the specific Office format stored inside it.*
 
@@ -270,7 +270,7 @@ The PDF permissions field (`/P`) is a 32-bit integer. Its relevant bits declare 
 
 ## 3.4 XML Parsing and Implementation Choices {#ch-3-4}
 
-![Figure 3-4]({{ '/office-kernel/assets/fig-03-3-dom-vs-encodingxml.svg' | relative_url }})
+![Figure 3-4]({{ '/en/office-kernel/assets/fig-03-3-dom-vs-encodingxml.svg' | relative_url }})
 
 *Figure 3-4. DOM parsing and structured decoding with `encoding/xml`: differences and their effects on write-back.*
 
