@@ -14,6 +14,9 @@ The English edition is being translated chapter by chapter from the Chinese sour
 - [Core Concepts and Technical Principles]({{ '/en/office-kernel/mental-models.html' | relative_url }})
 - [Chapter 1 — Overview of Document-Processing Engines]({{ '/en/office-kernel/part00-intro.html' | relative_url }})
 - [Chapter 2 — Document Format Families and Classification]({{ '/en/office-kernel/ch01-format-map.html' | relative_url }})
+- [Chapter 3 — File Containers, Compression and Encoding]({{ '/en/office-kernel/part02-foundation.html' | relative_url }})
+- [Chapter 4 — OOXML Formats and Parsing]({{ '/en/office-kernel/part03-ooxml.html' | relative_url }})
+- [Chapter 5 — Parsing Binary Office Formats]({{ '/en/office-kernel/part04-binary-office.html' | relative_url }})
 
 ## Appendices and Reference Material
 
