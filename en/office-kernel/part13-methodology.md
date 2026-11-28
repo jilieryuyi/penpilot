@@ -11,8 +11,8 @@ desc: "Covers document-fidelity testing, diagnostic probes, performance benchmar
 tags: ["Office", "Document Engine", "Quality Assurance"]
 nav_prev: "/en/office-kernel/part12-edit-product.html"
 nav_prev_title: "Chapter 13 — Document Editing System Design and Implementation"
-nav_next: "/office-kernel/part14-ai-bridge.html"
-nav_next_title: "Chapter 15 — Collaboration Between a Deterministic Document Kernel and Probabilistic Models (Chinese source)"
+nav_next: "/en/office-kernel/part14-ai-bridge.html"
+nav_next_title: "Chapter 15 — Collaboration Between a Deterministic Document Kernel and Probabilistic Models"
 level: "Advanced"
 prereq: "Chapter 11 is recommended as prior reading; this chapter can also be revisited alongside it."
 goals:
