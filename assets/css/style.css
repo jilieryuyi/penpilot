@@ -277,9 +277,9 @@ pre.mermaid-fallback { border-style: dashed; }
 
 /* 书名页 */
 .hero.cover {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: flex-start; justify-content: space-between;
   gap: clamp(24px, 3.4vw, 52px);
-  padding: 44px 0 40px; border-bottom: 2px solid var(--line);
+  padding: 48px 0 44px; border-bottom: 2px solid var(--line);
   background: linear-gradient(180deg, #fbf8f1 0%, transparent 100%);
 }
 .hero.cover .hero-main { flex: 1 1 auto; min-width: 0; max-width: 620px; }
