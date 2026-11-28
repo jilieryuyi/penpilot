@@ -134,7 +134,7 @@ The current implementation supports only clear-version PDG. For fast-version fil
 > **Prerequisite:** [3.5 BZZ / IW44]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }})
 > **Related:** [6.4 Image Filters]({{ '/en/office-kernel/part05-pdf.html#ch-6-4' | relative_url }}) · [12.3 Graphics Rasterization]({{ '/en/office-kernel/part11-render.html#ch-12-3' | relative_url }})
 
-![Figure 8-3]({{ '/office-kernel/assets/fig-08-1-djvu-layers.svg' | relative_url }})
+![Figure 8-3]({{ '/en/office-kernel/assets/fig-08-1-djvu-layers.svg' | relative_url }})
 
 *Figure 8-3. DjVu block tree and three-layer composition: background, foreground and hidden text.*
 
