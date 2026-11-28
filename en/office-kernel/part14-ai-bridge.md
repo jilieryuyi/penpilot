@@ -11,8 +11,8 @@ desc: "Defines the division of responsibilities between a deterministic document
 tags: ["Office", "Document Engine", "AI"]
 nav_prev: "/en/office-kernel/part13-methodology.html"
 nav_prev_title: "Chapter 14 — Engineering Quality Assurance and Verification"
-nav_next: "/office-kernel/part15-agent-tools.html"
-nav_next_title: "Chapter 16 — Agent Tool Interfaces and Execution Control (Chinese source)"
+nav_next: "/en/office-kernel/part15-agent-tools.html"
+nav_next_title: "Chapter 16 — Agent Tool Interfaces and Execution Control"
 level: "Advanced"
 prereq: "Chapter 13"
 goals:
