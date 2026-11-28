@@ -30,7 +30,7 @@ goals:
 在本参考实现里，OOXML 的 AST 被用作语义处理的主要基础，旧格式向它归一化（[5.5](part04-binary-office.html#ch-5-5)），编辑器模型也以它为基准（[10.1](part09-model.html#ch-10-1)）。这是架构选择，不是 OOXML 标准的规定；选择理由、替代方案与代价见 10.1。
 这一类格式同时决定能否正确读取与能否写回，两类失败都集中在这里。
 
-> **概念对照**：包的组成与寻址见[基本概念 1](mental-models.html#mm-1)。`[Content_Types].xml` 声明每个部件的类型，`_rels` 声明部件之间的引用；两者是两份独立的记录，4.9 与本集案例 4（[已删除图片仍在包内](postmortems.html#pm-4)）讨论的都是这两份记录不一致的情形。
+> **概念对照**：包的组成与寻址见[核心概念 1](mental-models.html#mm-1)。`[Content_Types].xml` 声明每个部件的类型，`_rels` 声明部件之间的引用；两者是两份独立的记录，4.9 与本集案例 4（[已删除图片仍在包内](postmortems.html#pm-4)）讨论的都是这两份记录不一致的情形。
 
 ---
 
@@ -475,7 +475,7 @@ type SharedFormulaOptions struct {
 
 **① "组的划分与序号不在这里推断"** —— 写入函数只**照抄**调用方给的 `Si` 与 `Reference`，
 不做任何"我猜这一组是哪几个格"的推断。原因：共享公式组的真实来源常常是 BIFF 的
-`ShrFmla` 记录（[5.3 xls 的 XF](part04-binary-office.html#ch-5-3)），推断会和原件打架。
+`ShrFmla` 记录（[5.3 xls 的 XF](part04-binary-office.html#ch-5-3)），推断会和原件不一致。
 
 **② 锚点没有正文就不写。**
 

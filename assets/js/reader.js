@@ -29,6 +29,47 @@
     });
   }
 
+  /* ---------- 滚动联动：按视口内当前小节切换侧栏高亮 ---------- */
+  var spyLockUntil = 0;
+  var spyRaf = 0;
+
+  function lockSpy(ms) {
+    spyLockUntil = Date.now() + (ms || 600);
+  }
+
+  function setActiveSection(id) {
+    var path = location.pathname;
+    [].forEach.call(tree.querySelectorAll('.tree-subitem'), function (a) {
+      var u = new URL(a.href, location.href);
+      var hit = !!id && u.pathname === path && normHash(u.hash) === '#' + id;
+      a.classList.toggle('active', hit);
+      if (hit) openNode(a.closest('.tree-node'), false);
+    });
+  }
+
+  function spy() {
+    spyRaf = 0;
+    if (Date.now() < spyLockUntil) return;
+    var heads = [].slice.call(pane.querySelectorAll('h2[id]'));
+    if (!heads.length) return;
+    var line = 120;   /* 视口顶部往下 120px 作为判定线 */
+    var current = '';
+    for (var i = 0; i < heads.length; i++) {
+      var r = heads[i].getBoundingClientRect();
+      if (r.top <= line) current = heads[i].id;
+      else break;
+    }
+    setActiveSection(current);
+  }
+
+  function queueSpy() {
+    if (spyRaf) return;
+    spyRaf = window.requestAnimationFrame(spy);
+  }
+
+  window.addEventListener('scroll', queueSpy, { passive: true });
+  window.addEventListener('resize', queueSpy);
+
   function openNode(node, exclusive) {
     if (!node) return;
     if (exclusive) {
@@ -54,6 +95,7 @@
 
   /* ---------- 页内锚点 ---------- */
   function scrollToHash(hash) {
+    lockSpy(700);
     if (!hash) { window.scrollTo(0, 0); return; }
     var id = decodeURIComponent(hash.slice(1));
     var el = document.getElementById(id);
@@ -105,6 +147,7 @@
         markActive(target.pathname, target.hash);
         scrollToHash(target.hash);
         bindNav();
+        setTimeout(queueSpy, 120);
       })
       .catch(function () {
         location.href = url;
@@ -115,6 +158,7 @@
     a.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
       e.preventDefault();
+      lockSpy(900);
       /* 小节点击立即切换高亮，不等 fetch 完成 */
       if (a.classList.contains('tree-subitem')) {
         [].forEach.call(tree.querySelectorAll('.tree-subitem'), function (s) {
@@ -266,6 +310,7 @@
 
   bindNav();
   markActive(location.pathname, location.hash);
+  queueSpy();
   if (location.hash) {
     /* 浏览器自带的锚点定位在长页面里偶尔会落到空白处，这里再按 id 精确对齐一次 */
     setTimeout(function () {

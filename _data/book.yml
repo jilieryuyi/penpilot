@@ -21,7 +21,7 @@ now:
   pages: 23               # 书中页面：book: true 的页面数 = 18 章 + 2 侧栏 + 3 附录页
   md_files: 25            # office-kernel/ 下 .md 总数（再加上 README.md / OUTLINE.md）
   labels:
-    stats: "18 章正文 · 6 卷 · 基本概念 8 · 开发案例 9 · 附录 A–H"
+    stats: "18 章正文 · 6 卷 · 核心概念 8 · 典型故障 9 · 附录 A–H"
     footer: "18 章 6 卷"
     chapters: "18 章"
     volumes: "6 卷"
@@ -32,7 +32,7 @@ now:
     nav_body: "正文"
     nav_ref: "参考"
     # ★ 23 篇容易被误读成「23 个正式章节」，所以必须把构成说清楚
-    pages_breakdown: "18 章正文 + 基本概念 1 篇 + 开发案例 1 篇 + 附录 3 页（A–F / G / H）"
+    pages_breakdown: "18 章正文 + 核心概念 1 篇 + 典型故障分析 1 篇 + 附录 3 页（A—F / G / H）"
 
 # ── 出版目标（路线图，不是已完成的事实）──────────────────────────
 target:

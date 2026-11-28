@@ -28,7 +28,7 @@ tags: ["Office", "文档引擎"]
 ### 甲区 · 现状速览
 
 - **{{ site.data.book.now.chapters }} 章 · {{ site.data.book.now.volumes }} 卷**：{% for v in site.data.book.volumes %}第{{ v.vol }}卷 {{ v.chapters }} 章{% unless forloop.last %} · {% endunless %}{% endfor %}
-- **两个贯穿式侧栏**：[心智模型 {{ site.data.book.now.mental_models }} 个](mental-models.html) · [案例复盘 {{ site.data.book.now.postmortems }} 例](postmortems.html)
+- **两个前置栏目**：[核心概念 {{ site.data.book.now.mental_models }} 个](mental-models.html) · [典型故障分析 {{ site.data.book.now.postmortems }} 例](postmortems.html)
 - **{{ site.data.book.now.labels.appendix }}**（{{ site.data.book.now.appendix_pages }} 页 / {{ site.data.book.now.appendix_sections }} 节）：
   [A–F 速查表](appendix.html) · [G 动手实验台](lab.html) · [H 参考文献与规范清单](references.html)
 - 甲区的权威列表是站点[目录]({{ '/catalog.html' | relative_url }})，不是这份大纲。
@@ -84,8 +84,8 @@ tags: ["Office", "文档引擎"]
 > 1. v1 按「格式优先」组织（先格式分类，再逐类拆解析）—— 这条**保持不变**，它是全书的组织基础。
 > 2. 新增**第四卷《AI 原生内核与实现难点》**（第 15–17 章）：确定性内核对上概率性模型之后，
 >    多出来的一整类问题（不可变寻址、原子工具、熔断、事务边界、三本 diff 账）。
-> 3. 新增两个**贯穿式侧栏**（不是章，可以任一处跳读）：[基本概念](mental-models.html) 与
->    [开发案例](postmortems.html)。
+> 3. 新增两个**贯穿式侧栏**（不是章，可以任一处跳读）：[核心概念](mental-models.html) 与
+>    [典型故障分析](postmortems.html)。
 > 4. 新增 **附录 G 动手实验台**（L1–L4 四级），让「读完」变成「能做」。
 > 5. 第十四章从 4 节扩到 **6 节**：补 14.5 零拷贝与缓存预算、14.6 多运行环境下的宿主隔离机制。
 >
@@ -163,8 +163,8 @@ tags: ["Office", "文档引擎"]
 
 | 侧栏 | 定位 | 什么时候看 |
 |---|---|---|
-| [基本概念](mental-models.html) | 8 个基础概念（包结构 / 四种文档版式 / 字体度量 / 三层模型 / 显示列表 / 双地址 / 内核与模型分工 / 事务边界） | **第一次读某章之前**，先建立直觉 |
-| [开发案例](postmortems.html) | 9 例真实事故，按「症状 → 误判 → 真因 → 判据」写 | **读完之后**，看自己会不会误判 |
+| [核心概念](mental-models.html) | 八项核心技术概念（包结构 / 布局模型 / 字体度量与断行 / 分层模型 / 显示列表 / 语义与几何寻址 / 内核与模型分工 / 事务与回滚） | **第一次读某章之前**，先建立整体认识 |
+| [典型故障分析](postmortems.html) | 9 个典型故障，按「症状 → 误判 → 真因 → 判据」写 | **读完之后**，看自己会不会误判 |
 
 ---
 
@@ -442,7 +442,7 @@ tags: ["Office", "文档引擎"]
 - 出版目标：{{ site.data.book.target.label }} · 约 104 节
 - 现状（甲区，见第 0 节）：{{ site.data.book.now.chapters }} 章 / {{ site.data.book.now.volumes }} 卷
 - 每章 3000–5000 字 + 2–4 张图/表 + 1 个可复现的最小例子
-- 全书约 **34 万字**（正文）+ 两个贯穿式侧栏 + 附录 G 实验台
+- 全书约 **34 万字**（正文）+ 两个前置栏目 + 附录 G 实验台
 
 **写作顺序（实际执行）**：
 
@@ -450,14 +450,14 @@ tags: ["Office", "文档引擎"]
 2. 第三章（容器、压缩与编码基础）—— 所有格式共用
 3. 第四章起逐类深入：OOXML → 二进制 Office → PDF → 电子书 → 漫画/扫描 → 轻量文本
 4. 第二卷（模型与排版）→ 第三卷（回写/编辑/工程）
-5. **先钉体例，再写新卷**：基本概念 → 开发案例 → 第四卷 → 实验台 → 回填旧章节
-   （顺序理由：新卷要引用心智模型与旧章节锚点，倒过来改两遍）
+5. **先钉体例，再写新卷**：核心概念 → 典型故障分析 → 第四卷 → 实验台 → 回填旧章节
+   （顺序理由：新卷要引用核心概念与旧章节锚点，倒过来改两遍）
 
 ---
 
 ## 已交付
 
-**正文 {{ site.data.book.now.chapters }} 章（{{ site.data.book.now.volumes }} 卷）+ {{ site.data.book.now.labels.appendix }}（{{ site.data.book.now.appendix_pages }} 页）+ 两个侧栏（心智模型 / 开发案例），共 {{ site.data.book.now.pages }} 个书中页面；另加 README、OUTLINE 两份说明文件，合计 {{ site.data.book.now.md_files }} 个 `.md`：**
+**正文 {{ site.data.book.now.chapters }} 章（{{ site.data.book.now.volumes }} 卷）+ {{ site.data.book.now.labels.appendix }}（{{ site.data.book.now.appendix_pages }} 页）+ 两个前置栏目（核心概念 / 典型故障分析），共 {{ site.data.book.now.pages }} 个书中页面；另加 README、OUTLINE 两份说明文件，合计 {{ site.data.book.now.md_files }} 个 `.md`：**
 
 | 文件 | 对应章节 |
 |---|---|
@@ -480,7 +480,7 @@ tags: ["Office", "文档引擎"]
 | `part15-agent-tools.md` | 第十六章 Agent 工具接口设计与执行控制 |
 | `part16-sandbox-diff.md` | 第十七章 文档事务管理、差异比较与人机协作 |
 | `part17-architecture-perf.md` | 第十八章 文档处理引擎的架构演进与性能优化（18.0–18.8） |
-| `mental-models.md` | 侧栏：8 个基本概念 + 概念索引 |
+| `mental-models.md` | 侧栏：8 个核心概念 + 概念索引 |
 | `postmortems.md` | 侧栏：9 例案例 + 4 条排查纪律 |
 | `appendix.md` | 附录 A–F |
 | `lab.md` | 附录 G 动手实验台 |

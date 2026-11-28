@@ -29,9 +29,9 @@ tags: ["Office", "文档引擎"]
 | **要做"能改"** | 上面全部 + [第十三章 回写与产品化](part12-edit-product.html) |
 | **要给 AI 改文档** | [第十五章 为什么不能直接喂 XML](part14-ai-bridge.html#ch-15-1) → [15.2 不可变寻址](part14-ai-bridge.html#ch-15-2) → [第十六章 原子工具](part15-agent-tools.html) → [第十七章 事务与回滚](part16-sandbox-diff.html) |
 | **要做性能 / 进大厂面** | [14.5 零拷贝与缓存预算](part13-methodology.html#ch-14-5) → [14.6 多运行环境下的宿主隔离机制](part13-methodology.html#ch-14-6) → [18.3 增量重算](part17-architecture-perf.html#ch-18-3) → [18.5 基线问题](part17-architecture-perf.html#ch-18-5) → [18.6 8.8 倍差异](part17-architecture-perf.html#ch-18-6) |
-| **只是故障了来查** | [附录 D 故障速查表](appendix.html#app-d) → [附录 F 症状速查](appendix.html#app-f) → [开发案例](postmortems.html) |
+| **只是故障了来查** | [附录 D 典型故障与解决方案索引](appendix.html#app-d) → [附录 F 故障现象与定位方法索引](appendix.html#app-f) → [典型故障分析](postmortems.html) |
 | **就想马上动手** | [附录 G 动手实验台](lab.html)：L1 拆包 / L2 命令行 / L3 探针 / L4 加工具 |
-| **先建立术语基础** | [基本概念](mental-models.html)：8 个基础概念，每个都对应到一节正文 |
+| **先建立术语基础** | [核心概念](mental-models.html)：8 个基础概念，每个都对应到一节正文 |
 
 ---
 
@@ -96,8 +96,8 @@ tags: ["Office", "文档引擎"]
 
 | 文件 | 什么时候看 |
 |---|---|
-| [mental-models.md](mental-models.html) —— 基本概念（8 个） | **读某章之前**：集装箱码头 / 四种房子 / 三层档案 / 灯光单 / 门牌号 vs GPS / 手术刀+实习生 / 围挡+验收单 … |
-| [postmortems.md](postmortems.html) —— 开发案例（9 例） | **读完之后**：按「症状 → 误判 → 真因 → 判据」写，每例都指向真章节 |
+| [mental-models.md](mental-models.html) —— 核心概念与技术原理（八项） | **读某章之前**：OPC 包结构与部件关系 / 文档布局模型及其分类 / 字体度量与文本断行 / 文档数据模型分层 / 显示列表 / 语义与几何寻址 / 内核与模型的分工 / 事务与回滚 |
+| [postmortems.md](postmortems.html) —— 典型故障分析（9 例） | **读完之后**：按「症状 → 误判 → 真因 → 判据」写，每例都指向真章节 |
 
 **附录**
 
@@ -265,7 +265,7 @@ cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_pn
 | 范围 | 状态 |
 |---|---|
 {% for v in site.data.book.volumes %}| 第{{ v.cn }}卷 第 {{ v.range }} 章 |  已成稿 |
-{% endfor %}| 两个侧栏（心智模型 / 开发案例） |  已成稿 |
+{% endfor %}| 两个前置栏目（核心概念 / 典型故障分析） |  已成稿 |
 | {{ site.data.book.now.labels.appendix }}：A–F 速查表 / G 实验台 / H 文献清单 |  已成稿 |
 | 出版版目标：{{ site.data.book.target.label }}，与逐条缺口对照 | [OUTLINE.md](OUTLINE.html) |
 
@@ -275,7 +275,7 @@ cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_pn
 2. **倒着读**（18 → 15 → 17 → 14 → 13）：适合已经在做产品、马上要接 AI 的人。
    先看“性能天花板在哪”（第十八章的四个倍数与三条墙），
    再看代价（事务、回滚与三类 diff），再回头补解析与排版。
-3. **按症状读**：[附录 F](appendix.html#app-f) 或 [开发案例](postmortems.html) 找现象 →
+3. **按症状读**：[附录 F](appendix.html#app-f) 或 [典型故障分析](postmortems.html) 找现象 →
    跳到对应章 → 顺“前置”行往上追。这条路线最快，但只适合救火。
 
 ---
@@ -292,7 +292,7 @@ cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_pn
 
 **用词约定**（口语表述 → 出版表述）：手搓 → 自主实现 / 从零构建；血泪经验 → 工程实践与实测记录；翻车点 → 典型故障；天书 → 无法正确提取的文本；死循环解剖 → 死循环问题分析；把内核借出去 → 内核能力的外部集成；三笔债 → 三类工程成本。
 
-**术语纪律**：正文不使用生活类比替代定义。每个术语首次出现时给出定义、格式依据与判据；跨章复用的八个基础概念集中在[基本概念](mental-models.html)，正文只引用，不复述。
+**术语纪律**：正文不使用生活类比替代定义。每个术语首次出现时给出定义、格式依据与判据；跨章复用的八个基础概念集中在[核心概念](mental-models.html)，正文只引用，不复述。
 
 ### 每章的知识链路
 

@@ -307,7 +307,7 @@ graph TD
 
 | 坑 | 症状 |
 |---|---|
-| 模块级全局正则递归 | 页面冻死（不报错） |
+| 模块级全局正则递归 | 页面无响应（不报错） |
 | 全局的当前样式/当前 CTM 不进栈 | 深层后格式错乱 |
 | clip 不进栈 | 后续内容被裁掉 |
 | 单例缓存被并发改 | 随机错乱 |
@@ -490,7 +490,7 @@ graph TD
 | 整页白屏（无错误提示） | 桥接方法非 Promise / Proxy 没赋上 | [13.9](part12-edit-product.html#ch-13-9)、[14.2](part13-methodology.html#ch-14-2) |
 | canvas 尺寸为 0 | 未设视图边界 | [13.9](part12-edit-product.html#ch-13-9) |
 | 中文输入法候选框飘到角落 | 隐藏 textarea 未跟随光标 | [12.7](part11-render.html#ch-12-7) |
-| 页面冻死但不报错 | 递归 + 全局正则 `lastIndex` | [9.3](part08-lightweight-text.html#ch-9-3) |
+| 页面无响应但不报错 | 递归 + 全局正则 `lastIndex` | [9.3](part08-lightweight-text.html#ch-9-3) |
 | markdown/html/txt 打不开 | 门禁用 `Integrated()` | [13.8](part12-edit-product.html#ch-13-8) |
 | 以为 xlsx 能编辑图表 | 层级做成线性链 | [13.8](part12-edit-product.html#ch-13-8) |
 | AI 说改好了但屏幕没变 | AI 直接改 OOXML 文件 | [13.9](part12-edit-product.html#ch-13-9) |

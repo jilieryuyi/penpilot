@@ -19,7 +19,7 @@ goals:
 
 # 典型故障分析
 
-> **导航**：[总目录]({{ '/catalog.html' | relative_url }})｜[基本概念](mental-models.html)
+> **导航**：[总目录]({{ '/catalog.html' | relative_url }})｜[核心概念](mental-models.html)
 > **用法**：每条记录按同一结构整理：现象 → 误判方向（misdiagnosis path） → 转折点 → 真因 → 判据。重点在「误判方向」一节，
 > 因为实际排查中大部分时间消耗在错误方向上。
 
@@ -426,9 +426,9 @@ func (r *styleResolver) styleChain(styleID string) []*base.Element {
 | [3](#pm-3) | `xref` 后直接 `trailer` | 循环第一动作是"无消费前瞻" | |
 | [4](#pm-4) | 残留图片 | 几份清单就要几次同步 | |
 | [5](#pm-5) | 新输入的点开就没了 | "不存在"不能兜底成"空" | |
-| [6](#pm-6) | 页面静默冻死 | 递归里不许复用带 `lastIndex` 的正则 | |
+| [6](#pm-6) | 页面静默无响应 | 递归里不许复用带 `lastIndex` 的正则 | |
 | [7](#pm-7) | 双击整行变蓝 | 先看几何范围，再判"谁画的" | |
 | [8](#pm-8) | 新的打开还是旧的 | 产物名必须自带唯一性 | |
 | [9](#pm-9) | 样式继承成环 | 文件驱动的链必须带 `seen` | |
 
-**按症状反查**：见 [附录 F 症状速查](appendix.html#app-f)；**按格式反查**：见 [附录 D 故障速查表](appendix.html#app-d)。
+**按症状反查**：见 [附录 F 故障现象与定位方法索引](appendix.html#app-f)；**按格式反查**：见 [附录 D 典型故障与解决方案索引](appendix.html#app-d)。

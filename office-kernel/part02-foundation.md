@@ -31,7 +31,7 @@ goals:
 这七个格式（docx / xlsx / pptx / epub / odt / cbz / pdg）的 L1 拆包建在同一层容器上，共用 ZIP 与 OPC。
 容器层处理不干净时，这七个格式会同时失败。此时现象通常是「文件打不开」，而原因往往在容器（中央目录、关系表、Content_Types），不在语义层。
 
-> **概念对照**：容器与内容的关系见[基本概念 1](mental-models.html#mm-1)；容器、压缩、XML 为什么要分三层，见[基本概念 3](mental-models.html#mm-3)。本章处理的都是这一类“从容器中取出内容”的操作。
+> **概念对照**：容器与内容的关系见[核心概念 1](mental-models.html#mm-1)；容器、压缩、XML 为什么要分三层，见[核心概念 3](mental-models.html#mm-3)。本章处理的都是这一类“从容器中取出内容”的操作。
 
 ---
 
