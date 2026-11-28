@@ -23,7 +23,7 @@
       {%- for v in vols -%}
         {%- assign vz = 'body' -%}
         {%- if v.name contains '前言' or v.name contains 'Preface' -%}{%- assign vz = 'guide' -%}{%- endif -%}
-        {%- if v.name contains '附录' or v.name contains 'Appendix' -%}{%- assign vz = 'ref' -%}{%- endif -%}
+        {%- if v.name contains '附录' or v.name contains 'Appendic' -%}{%- assign vz = 'ref' -%}{%- endif -%}
         {%- if vz == zk -%}{%- assign zcount = zcount | plus: 1 -%}{%- endif -%}
       {%- endfor -%}
       {%- if zcount > 0 -%}
@@ -32,7 +32,7 @@
         {%- for v in vols -%}
           {%- assign vz = 'body' -%}
           {%- if v.name contains '前言' or v.name contains 'Preface' -%}{%- assign vz = 'guide' -%}{%- endif -%}
-          {%- if v.name contains '附录' or v.name contains 'Appendix' -%}{%- assign vz = 'ref' -%}{%- endif -%}
+          {%- if v.name contains '附录' or v.name contains 'Appendic' -%}{%- assign vz = 'ref' -%}{%- endif -%}
           {%- if vz != zk -%}{%- continue -%}{%- endif %}
         <details class="tree-group tree-group--{{ zk }}" open>
           <summary>{{ v.items.first.vol_short | default: v.name }}</summary>
