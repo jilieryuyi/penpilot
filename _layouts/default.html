@@ -38,7 +38,7 @@
   </header>
 
   <div class="wrap">
-    <div class="layout">
+    <div class="layout{% if page.url == '/' %} layout-home{% endif %}">
       {% include sidebar.html %}
       <div class="pane" id="pane">
         {{ content }}

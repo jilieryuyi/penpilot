@@ -230,8 +230,9 @@ a:hover { text-decoration: underline; }
   }
   .overview { max-width: none; }
   /* 首页：目录整块高近一屏，会把封面与导读顶出首屏 ⇒ 内容排在目录之前；
-     其他页面仍保持「目录在前」，便于章节间跳转。 */
-  .layout:has(.hero.cover) .pane { order: -1; }
+     其他页面仍保持「目录在前」，便于章节间跳转。
+     用 _layouts/default.html 输出的 layout-home 类判断，不依赖 :has()。 */
+  .layout.layout-home .pane { order: -1; }
 }
 
 /* 卷标题（旧版首页分组，保留） */
@@ -280,9 +281,10 @@ pre.mermaid-fallback { border-style: dashed; }
 
 /* 书名页 */
 .hero.cover {
-  display: flex; align-items: flex-start; justify-content: space-between;
+  /* 封面比文字块高得多，垂直居中让人物视线落在封面中线上，上下留白更均衡 */
+  display: flex; align-items: center; justify-content: space-between;
   gap: clamp(24px, 3.4vw, 52px);
-  padding: 48px 0 44px; border-bottom: 2px solid var(--line);
+  padding: 44px 0 40px; border-bottom: 2px solid var(--line);
   background: linear-gradient(180deg, #fbf8f1 0%, transparent 100%);
 }
 .hero.cover .hero-main { flex: 1 1 auto; min-width: 0; max-width: 620px; }
@@ -401,11 +403,10 @@ pre.mermaid-fallback { border-style: dashed; }
    ★ 必须放在 .hero.cover 定义之后：同优先级选择器靠后生效，
      写在前面的媒体查询会被基础规则覆盖（踩过一次）。 */
 @media (max-width: 900px) {
-  .hero.cover {
-    flex-direction: column; align-items: flex-start; gap: 22px;
-    padding: 34px 0 30px;
-  }
-  .hero.cover .cover-img { max-width: 240px; }
+  /* 900 以下仍保持「左文右封」并排：容器 860px 足够，竖排会拉出一屏空白。
+     只为封面留足下限，避免 21vw 在 900px 时缩到 189px 显得单薄。 */
+  .hero.cover { gap: 22px; padding: 34px 0 30px; }
+  .hero.cover .cover-img { max-width: 220px; }
   .hero.cover .hero-main { max-width: none; }
 }
 @media (max-width: 560px) {
