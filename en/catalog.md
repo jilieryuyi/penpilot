@@ -17,6 +17,7 @@ The English edition is being translated chapter by chapter from the Chinese sour
 - [Chapter 3 — File Containers, Compression and Encoding]({{ '/en/office-kernel/part02-foundation.html' | relative_url }})
 - [Chapter 4 — OOXML Formats and Parsing]({{ '/en/office-kernel/part03-ooxml.html' | relative_url }})
 - [Chapter 5 — Parsing Binary Office Formats]({{ '/en/office-kernel/part04-binary-office.html' | relative_url }})
+- [Chapter 6 — PDF Structure and Content Parsing]({{ '/en/office-kernel/part05-pdf.html' | relative_url }})
 
 ## Appendices and Reference Material
 
