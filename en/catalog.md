@@ -42,4 +42,4 @@ This English edition contains the translated main text, core concepts, failure a
 
 The English edition preserves chapter numbering, section anchors, code identifiers, technical qualifications and cross-reference intent. Established English terminology is used where available. Names of APIs, file parts, data structures and test cases remain unchanged. Where an implementation-specific statement is made, it is not presented as a requirement of the underlying standard.
 
-The English edition will be expanded as each complete chapter and its navigation references are reviewed.
+The translated main text and reference sections are available through the links above. The English pages are maintained separately; the Chinese source files remain unchanged.
