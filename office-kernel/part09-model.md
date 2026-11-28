@@ -186,7 +186,7 @@ type Element struct {
 | 样式属性采用强类型字段，而非 `Props map[string]string` | 通用 map 难以在静态类型层面约束属性类型，并增加读取时的类型检查成本 |
 | 子元素字段为 `ValueList []Element`，而非 `Children []*Element` | 值类型与指针类型具有不同的复制和修改语义；当前 CE 数据契约采用值类型切片 |
 
-### `Extension`：唯一没有被统一的那个字段
+### `Extension`：扩展信息的承载方式
 
 `Extension` 用于承载当前强类型字段尚未覆盖的格式信息，键全部收在 `extension.penpilot` 这一个子命名空间下
 （`celement/para_ext.go` 里 `penpilotExtKey = "penpilot"`），
@@ -516,7 +516,7 @@ num(numId) → abstractNumId + startOverride[]
 | `startOverride` 忽略 | 每节重新从 1 开始/不从 1 开始 | 读 override |
 | 合并文档不重编号 | 编号交错 | 重编号 |
 
-### 工程实现分析：列表在 CE 里根本没有"容器"
+### 工程实现分析：CE 模型中的列表结构表示
 
 以上描述的是格式层的编号结构。转换到语义层时（[10.1](#ch-10-1)），列表容器会按前端数据契约展开为段落元素及其列表属性。若展开和还原逻辑不一致，问题可能表现为列表结构丢失，而不只是编号计数错误。
 
