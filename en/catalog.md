@@ -21,6 +21,7 @@ The English edition is being translated chapter by chapter from the Chinese sour
 - [Chapter 7 — E-book and Help-Document Formats]({{ '/en/office-kernel/part06-ebook.html' | relative_url }})
 - [Chapter 8 — Comic-Book Documents and Graphics Metafiles]({{ '/en/office-kernel/part07-comic-metafile.html' | relative_url }})
 - [Chapter 9 — Structured Text and Lightweight Document Formats]({{ '/en/office-kernel/part08-lightweight-text.html' | relative_url }})
+- [Chapter 10 — Unified Document Model Design and Implementation]({{ '/en/office-kernel/part09-model.html' | relative_url }})
 
 ## Appendices and Reference Material
 
