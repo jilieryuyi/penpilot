@@ -36,7 +36,7 @@ tags: ["Office", "文档引擎"]
 
 ## 全书链接总表
 
-**第一卷《文档版式与基础原理》——先建立字节、容器与度量的共同语言**
+**第一卷《文档格式与基础原理》——文档格式、容器结构与基础度量**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
@@ -44,7 +44,7 @@ tags: ["Office", "文档引擎"]
 | 2 格式分类与规范参考 | [ch01-format-map.md](ch01-format-map.html) | [2.1](ch01-format-map.html#ch-2-1) · [2.2](ch01-format-map.html#ch-2-2) · [2.3](ch01-format-map.html#ch-2-3) · [2.4](ch01-format-map.html#ch-2-4) · [2.5](ch01-format-map.html#ch-2-5) · [2.6](ch01-format-map.html#ch-2-6) · [2.7](ch01-format-map.html#ch-2-7) · [2.8](ch01-format-map.html#ch-2-8) |
 | 3 容器、压缩与编码基础 | [part02-foundation.md](part02-foundation.html) | [3.1](part02-foundation.html#ch-3-1) · [3.2](part02-foundation.html#ch-3-2) · [3.3](part02-foundation.html#ch-3-3) · [3.4](part02-foundation.html#ch-3-4) · [3.5](part02-foundation.html#ch-3-5) · [3.6](part02-foundation.html#ch-3-6) |
 
-**第二卷《文档格式解析》——逐类打通：从容器到语义**
+**第二卷《文档格式解析》——各类文档格式的结构与解析方法**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
@@ -55,7 +55,7 @@ tags: ["Office", "文档引擎"]
 | 8 漫画、扫描书与元文件 | [part07-comic-metafile.md](part07-comic-metafile.html) | [8.1](part07-comic-metafile.html#ch-8-1) · [8.2](part07-comic-metafile.html#ch-8-2) · [8.3](part07-comic-metafile.html#ch-8-3) · [8.4](part07-comic-metafile.html#ch-8-4) · [8.5](part07-comic-metafile.html#ch-8-5) |
 | 9 轻量文本格式 | [part08-lightweight-text.md](part08-lightweight-text.html) | [9.1](part08-lightweight-text.html#ch-9-1) · [9.2](part08-lightweight-text.html#ch-9-2) · [9.3](part08-lightweight-text.html#ch-9-3) · [9.4](part08-lightweight-text.html#ch-9-4) |
 
-**第三卷《统一模型与排版渲染》——只留一份语义真源，再把它排成几何**
+**第三卷《统一模型与排版渲染》——统一语义表示、版面计算与图形输出**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
@@ -63,18 +63,18 @@ tags: ["Office", "文档引擎"]
 | 11 排版引擎 | [part10-layout.md](part10-layout.html) | [11.1](part10-layout.html#ch-11-1) · [11.2](part10-layout.html#ch-11-2) · [11.3](part10-layout.html#ch-11-3) · [11.4](part10-layout.html#ch-11-4) · [11.5](part10-layout.html#ch-11-5) · [11.6](part10-layout.html#ch-11-6) · [11.7](part10-layout.html#ch-11-7) · [11.8](part10-layout.html#ch-11-8) · [11.9](part10-layout.html#ch-11-9) · [11.10](part10-layout.html#ch-11-10) · [11.11](part10-layout.html#ch-11-11) · [11.12](part10-layout.html#ch-11-12) · [11.13](part10-layout.html#ch-11-13) |
 | 12 绘制与输出后端 | [part11-render.md](part11-render.html) | [12.1](part11-render.html#ch-12-1) · [12.2](part11-render.html#ch-12-2) · [12.3](part11-render.html#ch-12-3) · [12.4](part11-render.html#ch-12-4) · [12.5](part11-render.html#ch-12-5) · [12.6](part11-render.html#ch-12-6) · [12.7](part11-render.html#ch-12-7) · [12.8](part11-render.html#ch-12-8) |
 
-**第四卷《编辑、回写与工程质量》——把像素变回可编辑、可保存、可验证的文件**
+**第四卷《编辑、回写与工程质量》——结构化编辑、文件回写与质量验证**
 
 | 章 | 文件 | 章节 |
 |---|---|---|
 | 13 编辑、回写与产品化 | [part12-edit-product.md](part12-edit-product.html) | [13.1](part12-edit-product.html#ch-13-1) · [13.2](part12-edit-product.html#ch-13-2) · [13.3](part12-edit-product.html#ch-13-3) · [13.4](part12-edit-product.html#ch-13-4) · [13.5](part12-edit-product.html#ch-13-5) · [13.6](part12-edit-product.html#ch-13-6) · [13.7](part12-edit-product.html#ch-13-7) · [13.8](part12-edit-product.html#ch-13-8) · [13.9](part12-edit-product.html#ch-13-9) · [13.10](part12-edit-product.html#ch-13-10) |
 | 14 工程方法论、性能与宿主 | [part13-methodology.md](part13-methodology.html) | [14.1](part13-methodology.html#ch-14-1) · [14.2](part13-methodology.html#ch-14-2) · [14.3](part13-methodology.html#ch-14-3) · [14.4](part13-methodology.html#ch-14-4) · [14.5](part13-methodology.html#ch-14-5) · [14.6](part13-methodology.html#ch-14-6) |
 
-**第五卷《AI 原生文档内核》——让概率性的调用者安全地操作确定性文档**
+**第五卷《AI 原生文档内核》——确定性文档处理与概率性模型调用的协同机制**
 
 > 前四卷处理的对象是确定性的：同样的字节输入，得到同样的结果。
 > 第五卷引入一个概率性的调用者：它可能选错工具、可能重复同一动作、也可能给出不成立的修改理由。
-> 这一卷不讨论如何提升模型能力，只讨论**模型出错时如何撤回到已知状态**。
+> 本卷重点讨论模型调用过程中的错误控制、操作撤销与状态恢复机制。
 
 | 章 | 文件 | 章节 |
 |---|---|---|
@@ -82,10 +82,10 @@ tags: ["Office", "文档引擎"]
 | 16 Agent 原子工具设计学 | [part15-agent-tools.md](part15-agent-tools.html) | [16.1 循环控制](part15-agent-tools.html#ch-16-1) · [16.2 工具五字段](part15-agent-tools.html#ch-16-2) · [16.3 快慢分离](part15-agent-tools.html#ch-16-3) |
 | 17 事务、Diff 与人机回环 | [part16-sandbox-diff.md](part16-sandbox-diff.html) | [17.1 事务边界](part16-sandbox-diff.html#ch-17-1) · [17.2 回滚机制的适用范围与一致性限制](part16-sandbox-diff.html#ch-17-2) · [17.3 三类差异](part16-sandbox-diff.html#ch-17-3) · [17.4 人机回环](part16-sandbox-diff.html#ch-17-4) |
 
-**第六卷《架构演进与性能》——演进顺序与性能实测**
+**第六卷《架构演进与性能》——系统架构演进及性能评估**
 
 > 前五卷描述最终的结构，第六卷描述这个结构形成的顺序，以及在真实文档上测到的性能数据。
-> 这一卷不引入新概念，只用已经讲过的机制解释三条曲线：文档变大、页数变多、内存变紧张。
+ > 本卷不再引入新的基础概念，而是结合前文介绍的机制，分析文档规模、页面数量与内存占用变化对系统性能的影响。
 
 | 章 | 文件 | 章节 |
 |---|---|---|
@@ -112,7 +112,7 @@ tags: ["Office", "文档引擎"]
 
 任何一段内容都可以用这三个维度定位，章节之间的跳转也沿这三个维度进行。
 
-### 轴一：解析深度 L0–L3（"我做到哪一步了"）
+### 轴一：解析深度 L0–L3（解析能力层级）
 
 | 级别 | 名称 | 判据 | 产物 |
 |---|---|---|---|
@@ -125,13 +125,13 @@ tags: ["Office", "文档引擎"]
 > 找不到 `WordDocument` 流、把 EXTH 121 的哨兵当成 KF8 段头），
 > 而不是 L2 的语义问题。详见 [1.2 文档处理系统的核心技术体系](part00-intro.html#ch-1-2)。
 
-### 轴二：文档版式（"页从哪来"）
+### 轴二：文档版式（页面生成机制）
 
 `flow` 流式 / `grid` 网格 / `canvas` 画布 / `fixed` 固定页。
 版式决定引擎、能力上限、以及**哪些编辑在语义上成立**。
 详见 [2.2 文档布局模型与组织方式](ch01-format-map.html#ch-2-2)。
 
-### 轴三：能力层级 Tier（"允许做什么"）
+### 轴三：能力层级 Tier（可执行操作范围）
 
 `只读批注` ⊂ `完全编辑`，`对象编辑` ⊂ `完全编辑`，但
 **`单元格编辑` 与 `对象编辑` 互不包含**。
@@ -142,16 +142,16 @@ tags: ["Office", "文档引擎"]
 
 ## 交叉引用约定
 
-本书所有内部链接都锚在 `#ch-x-y` 上，与正文小节的标题编号一一对应，**改标题不会断链**：
+本书正文内部链接统一使用 `#ch-x-y` 形式的显式锚点，并与小节编号对应。修改小节标题时，应保留相应锚点，以维持交叉引用的有效性：
 
 ```markdown
 [3.2 OLE2 复合文件结构](part02-foundation.html#ch-3-2)
-[11.3 文本断行与换行算法算法](part10-layout.html#ch-11-3)
+[11.3 文本断行与换行算法](part10-layout.html#ch-11-3)
 ```
 
 每章开头有 `> 前置：…`（读它之前最好先读哪些），
 结尾有 `> 相关：…`（同一条机制在别处怎么出现）。
-这两行是本书的"知识图谱"，**顺着读比顺着页码读更有效**。
+这两项信息用于标明章节之间的知识依赖关系，可作为补充阅读路径。
 
 典型的跳跃例子：
 
@@ -188,7 +188,7 @@ tags: ["Office", "文档引擎"]
 
 ## 术语约定
 
-正文优先用中文，括号里给英文原名，方便检索规范与源码符号。高频术语先在这里定一次：
+正文原则上采用中文术语，并在必要时注明英文原名或源代码标识，以便查阅相关规范和实现。主要术语约定如下：
 
 | 中文 | 英文 / 源码符号 | 注解 |
 |---|---|---|
@@ -227,15 +227,15 @@ GitHub 原生渲染 mermaid；本站则在浏览器端按需加载 `assets/js/me
 mermaid 块按「跨渲染器最小公共集」写，避免各端版本差异：只写 `graph LR/TD`、节点标签用引号包裹（含 `<br/>` 也放在引号内）、
 样式只给 `fill` / `stroke`，值里不带空格（`stroke-dasharray` 这类多值属性不用）；不写 `%%{init}%%` 指令。
 
-结构图只讲一件事：一张图对应一个「不画出来讲不清」的环节，配色有固定语义
+结构图应围绕单一主题展开，优先呈现仅凭文字难以清晰说明的结构或处理关系。图中颜色具有统一含义
 （蓝＝数据通路，橙＝注意，红＝陷阱，绿＝修复，灰＝背景/缺席，紫＝宿主与文本型）。
 
 矢量图里有两类画法：一类是**分层结构图**（一层的职责与它上一层的关系），
 一类是**过程图**——流程图（判定顺序、四关先后）、架构图（谁调谁、共用什么）、
-时序图（消息的先后与往返）。过程图只画「一次真实发生过的处理」，
+时序图（消息的先后与往返）。过程图仅描述有明确实现依据的处理流程，
 每一条消息、每一个分支都能在源码或章节正文里找到出处。
 
-渲染实拍是用来堵「你怎么证明这排版真是你自己画的」这个问题的：
+渲染示例用于展示本书所述排版内核的实际输出效果：
 
 - **图 11-3**（§11.3 文本断行与换行算法）：中文断行、标点不落行首、中英混排、西文单词不断开；
 - **图 12-5**（§12.5 位图渲染与像素处理）：标题层级、粗斜体、行内代码、列表悬挂缩进、引用缩进、等宽代码块、三线表格。
@@ -251,8 +251,7 @@ cmd.exe --input=build/bookfigs/shots/shot-mixed.md --cmd=export.docx --output=sh
 cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_png
 ```
 
-这三份测试文档（`shot-breaklines.md` / `shot-table.md` / `shot-mixed.md`）的措辞是刻意写的：
-专挑标点密集处、专挑长标识符、专挑跨页边界，目的是让排版缺陷无处可藏。
+三份测试文档（`shot-breaklines.md`、`shot-table.md` 和 `shot-mixed.md`）分别覆盖标点密集文本、长标识符及跨页边界等典型场景，用于检验排版算法在边界条件下的处理结果。
 
 ---
 
@@ -268,14 +267,11 @@ cmd.exe --input=shot-mixed.docx --cmd=render --format=png --output=shot-mixed_pn
 | {{ site.data.book.now.labels.appendix }}：A–F 速查表 / G 实验台 / H 文献清单 |  已成稿 |
 | 出版版目标：{{ site.data.book.target.label }}，与逐条缺口对照 | [OUTLINE.md](OUTLINE.html) |
 
-### 三条建议读法
+### 阅读路径建议
 
-1. **从头读**（1 → 18）：适合要真的写一个引擎的人。
-2. **倒着读**（18 → 15 → 17 → 14 → 13）：适合已经在做产品、马上要接 AI 的人。
-   先看“性能天花板在哪”（第十八章的四个倍数与三条墙），
-   再看代价（事务、回滚与三类 diff），再回头补解析与排版。
-3. **按症状读**：[附录 F](appendix.html#app-f) 或 [典型故障分析](postmortems.html) 找现象 →
-   跳到对应章 → 顺“前置”行往上追。这条路线最快，但只适合救火。
+1. **系统阅读**（第 1 章至第 18 章）：适合需要完整掌握文档处理引擎技术体系的读者。
+2. **专题阅读**（第 18 章、第 15–17 章、第 14 章及第 13 章）：适合重点关注系统架构、性能优化及智能模型集成的读者。可先阅读性能评估与架构演进，再结合事务、回滚和差异比较机制，回顾相关解析与排版基础。
+3. **按问题查阅**：可从[附录 F](appendix.html#app-f)或[典型故障分析](postmortems.html)查找相应现象，再阅读对应章节及其前置知识。本路径适用于定向查阅，不能替代系统学习。
 
 ---
 
