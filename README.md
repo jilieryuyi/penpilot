@@ -1,10 +1,10 @@
 # penpilot
 
-《文档引擎：从文件解析到排版渲染与智能编辑》——用 Go 实现一个能解析、能排版、能编辑、能回写的文档引擎。在线阅读版位于 `books/`。
+《文档引擎：从文件解析到排版渲染与智能编辑》——以 Go 语言实现文档解析、版面计算、结构化编辑与文件回写等核心功能。在线阅读版由 GitHub Pages 发布，正文与配套资料均维护在本仓库中。
 
 在线阅读：<https://jilieryuyi.github.io/penpilot/>
 
-## 结构
+## 仓库结构
 
 ```
 _config.yml            站点配置（url / baseurl / office-kernel 默认套 chapter 布局）
@@ -32,14 +32,14 @@ jekyll serve --baseurl ""
 
 打开 <http://127.0.0.1:4000/> 即可。
 
-## 说明
+## 内容维护
 
-正文只有 Markdown，页面上的卡片、导航、目录都由 front matter 汇总生成；加一篇只需补 front matter 和首行二维码。
+正文采用 Markdown 编写。页面导航、章节目录及相关索引由 Jekyll 根据页面元数据生成。新增章节时，应按现有 front matter 字段和正文模板补充内容，并同步检查目录与交叉引用。
 
 ## 联系作者
 
-有问题、想聊文档格式、或者想要最新版，扫这个码：
+如需反馈内容问题、讨论文档格式相关技术，或获取本书更新信息，可通过以下方式联系作者：
 
 <img src="https://jilieryuyi.github.io/penpilot/resources/wechat.png" alt="微信二维码" width="180">
 
-微信扫一扫 · 长按识别 — 联系作者
+微信扫码联系作者
