@@ -27,7 +27,7 @@ The preceding chapters introduced document parsing, model construction, layout a
 
 The discussion begins with two questions: editing granularity and the source of data used for saving. Character-format properties are generally attached to runs, so text editing must account for run boundaries. Saving, however, must be based on the document's semantic model, not on the rendered page image. Rendering is derived from semantic content and layout parameters; it cannot replace the original document structure as the source for write-back.
 
-> **Concept reference:** The distinction between semantic addressing and geometric addressing is described in [Core Concept 6]({{ '/en/office-kernel/mental-models.html#mm-6' | relative_url }}). Positional indexes may change when document structure changes, while page coordinates are affected by re-layout. Editing operations must select the appropriate addressing method for the task. Related failure cases are discussed in [Case 5]({{ '/office-kernel/postmortems.html#pm-5' | relative_url }}) and [Case 8]({{ '/office-kernel/postmortems.html#pm-8' | relative_url }}).
+> **Concept reference:** The distinction between semantic addressing and geometric addressing is described in [Core Concept 6]({{ '/en/office-kernel/mental-models.html#mm-6' | relative_url }}). Positional indexes may change when document structure changes, while page coordinates are affected by re-layout. Editing operations must select the appropriate addressing method for the task. Related failure cases are discussed in [Case 5]({{ '/en/office-kernel/postmortems.html#pm-5' | relative_url }}) and [Case 8]({{ '/en/office-kernel/postmortems.html#pm-8' | relative_url }}).
 
 ---
 
@@ -610,7 +610,7 @@ The fourth item is a constraint of this project's editing pipeline. AI-generated
 ## 13.10 Build Pipeline and Software Release {#ch-13-10}
 
 > **Prerequisite:** [13.9](#ch-13-9)
-> **Related:** [14.3 Benchmarks]({{ '/office-kernel/part13-methodology.html#ch-14-3' | relative_url }})
+> **Related:** [14.3 Benchmarks]({{ '/en/office-kernel/part13-methodology.html#ch-14-3' | relative_url }})
 
 ### Engineering Problem
 
@@ -678,4 +678,4 @@ Packaging: electron-builder packages for the target platform
 9. Capability gates must use **`Openable()`**. `cellEdit` and `objectEdit` are incomparable.
 10. IPC calls made through `ipcRenderer.invoke` should be handled as Promises. Release builds must keep artifact version information consistent.
 
-The next chapter explains how to verify that these mechanisms work correctly: [Chapter 14 — Engineering Quality Assurance and Verification]({{ '/office-kernel/part13-methodology.html' | relative_url }}).
+The next chapter explains how to verify that these mechanisms work correctly: [Chapter 14 — Engineering Quality Assurance and Verification]({{ '/en/office-kernel/part13-methodology.html' | relative_url }}).
