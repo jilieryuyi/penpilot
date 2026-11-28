@@ -762,7 +762,7 @@ z 序 = spTree 数组顺序
 ## 11.13 排版引擎的性能优化 {#ch-11-13}
 
 > **前置**：[11.11](#ch-11-11) · [11.12](#ch-11-12)
-> **相关**：[14.3 基准](part13-methodology.html#ch-14-3) · [LARGE_DOCX_STREAM_ARCHITECTURE.md](../../LARGE_DOCX_STREAM_ARCHITECTURE.md)
+> **相关**：[14.3 基准](part13-methodology.html#ch-14-3) · [18.2 大型文档的分段解析与渐进式布局](part17-architecture-perf.html#ch-18-2)
 
 ### 技术问题
 
@@ -781,7 +781,7 @@ z 序 = spTree 数组顺序
 
 - **一次性构建完整文档对象**，导致内存分配峰值升高；
 - **重复进行字符串拼接**，导致累计复制成本增加；
-- **XML 解析与布局计算同步耦合**，使数据读取和页面计算难以独立调度（参见 [LARGE_DOCX_STREAM_ARCHITECTURE](../../LARGE_DOCX_STREAM_ARCHITECTURE.md)）。
+- **XML 解析与布局计算同步耦合**，使数据读取和页面计算难以独立调度（参见[第十八章 18.2 大型文档的分段解析与渐进式布局](part17-architecture-perf.html#ch-18-2)）。
 
 ### 测量方法
 
