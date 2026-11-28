@@ -11,8 +11,8 @@ desc: "Covers CBZ/CBR comic archives, PDG and DjVu image documents, and the stru
 tags: ["Office", "Document Engine", "Graphics"]
 nav_prev: "/en/office-kernel/part06-ebook.html"
 nav_prev_title: "Chapter 7 — E-book and Help-Document Formats"
-nav_next: "/office-kernel/part08-lightweight-text.html"
-nav_next_title: "Chapter 9 — Structured Text and Lightweight Document Formats (Chinese source)"
+nav_next: "/en/office-kernel/part08-lightweight-text.html"
+nav_next_title: "Chapter 9 — Structured Text and Lightweight Document Formats"
 level: "Intermediate"
 prereq: "Chapter 3"
 goals:
