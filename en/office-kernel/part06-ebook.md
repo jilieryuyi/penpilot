@@ -274,7 +274,7 @@ Together with `textLength` validation, this approach reduces the chance that pad
 > **Prerequisite:** [7.4](#ch-7-4) · [9.2 HTML Document Structure and Parsing]({{ '/en/office-kernel/part08-lightweight-text.html#ch-9-2' | relative_url }})
 > **Related:** [2.4 Detection Order]({{ '/en/office-kernel/ch01-format-map.html#ch-2-4' | relative_url }}) · [7.6 LIT/CHM](#ch-7-6)
 
-![Figure 7-5]({{ '/office-kernel/assets/fig-07-1-kf8-combo.svg' | relative_url }})
+![Figure 7-5]({{ '/en/office-kernel/assets/fig-07-1-kf8-combo.svg' | relative_url }})
 
 *Figure 7-5. The dual-section layout of a KF8 file and the three conditions used together to identify a combo file.*
 
