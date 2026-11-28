@@ -6,7 +6,7 @@ vol_short: "第二卷 · 格式解析"
 order: 6
 book: true
 date: "2026-11-27"
-desc: "EPUB、MOBI / KF8、CHM 与帮助文档。"
+desc: "介绍 EPUB、MOBI/KF8 电子书格式，以及 CHM 帮助文档的容器结构、内容组织和导航机制。"
 tags: ["Office", "文档引擎"]
 nav_prev: "/office-kernel/part05-pdf.html"
 nav_prev_title: "第六章 PDF 文件结构与内容解析"
@@ -15,9 +15,9 @@ nav_next_title: "第八章 漫画文档与图形元文件格式"
 level: "进阶"
 prereq: "第三章；第六章（PDF 的对象与流思路可复用）"
 goals:
-  - "解析 EPUB 的 OCF 容器、OPF 清单与 NCX 导航"
-  - "区分 MOBI7 与 KF8/AZW3 的判定与文本存储"
-  - "处理 CHM/HTML Help 的目录与压缩流"
+  - "解析 EPUB 的 OCF 容器、OPF 包文档及导航结构"
+  - "识别 MOBI7 与 KF8/AZW3 格式，并理解其文本数据组织方式"
+  - "解析 CHM/HTML Help 的目录索引及压缩数据流"
 ---
 
 <div class="qr-float">{% include qr.html %}</div>
@@ -27,9 +27,7 @@ goals:
 > **导航**：[总目录]({{ '/catalog.html' | relative_url }})
 > **上一章**：[第六章 PDF](part05-pdf.html) | **下一章**：[第八章 漫画文档与图形元文件格式](part07-comic-metafile.html)
 
-电子书是重排版（reflow）最典型的场景。
-没有固定页、没有绝对版面，只有「一串内容 + 一套样式（CSS）」，页数由**窗口宽度**决定。
-流式文档（flow）的核心问题在这里第一次出现：页的位置由排版计算得出，而不是文件里预先存好的（[11.8](part10-layout.html#ch-11-8)）。
+电子书是流式排版（reflow）的典型应用。与固定版式文档不同，电子书通常由结构化内容和样式规则组成，页面数量及分页位置会随显示区域、字体和排版参数变化。对于流式文档，页面位置由排版过程动态计算，而不是预先存储在文件中（见[11.8](part10-layout.html#ch-11-8)）。
 
 ---
 
@@ -40,7 +38,7 @@ goals:
 
 ### 技术问题
 
-EPUB 是一个 ZIP，但它**不用 OPC**，而是自己的 OCF 约定：
+EPUB 文件采用 ZIP 容器，但其内部组织遵循开放容器格式（OCF），并不采用 OOXML 所使用的 OPC 包规范：
 
 ```
 mimetype                      ← 必须是第一个成员，且 STORE 不压缩，内容精确为 application/epub+zip
