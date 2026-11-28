@@ -345,7 +345,7 @@ Two lessons follow:
 ## 18.2 Segmented Parsing and Progressive Layout for Large Documents {#ch-18-2}
 
 > **Prerequisite:** [18.1](#ch-18-1) · [11.13 Layout-Engine Performance Optimization]({{ '/en/office-kernel/part10-layout.html#ch-11-13' | relative_url }})
-> **Related:** [4.2 DOCX Body Stream]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }}) · [Case 1]({{ '/office-kernel/postmortems.html#pm-1' | relative_url }})
+> **Related:** [4.2 DOCX Body Stream]({{ '/en/office-kernel/part03-ooxml.html#ch-4-2' | relative_url }}) · [Case 1]({{ '/en/office-kernel/postmortems.html#pm-1' | relative_url }})
 
 ![Figure 18-2]({{ '/office-kernel/assets/fig-18-2-three-stage-pipeline.svg' | relative_url }})
 
@@ -443,7 +443,7 @@ The cost is that the open process may continue while the user scrolls. Entering 
 ## 18.3 Incremental Recalculation and Dirty-Region Propagation {#ch-18-3}
 
 > **Prerequisite:** [11.11 Incremental Layout]({{ '/en/office-kernel/part10-layout.html#ch-11-11' | relative_url }}) · [13.1 Structured Editing Model]({{ '/en/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }})
-> **Related:** [17.1 Transaction Boundaries]({{ '/en/office-kernel/part16-sandbox-diff.html#ch-17-1' | relative_url }}) · [Case 2]({{ '/office-kernel/postmortems.html#pm-2' | relative_url }})
+> **Related:** [17.1 Transaction Boundaries]({{ '/en/office-kernel/part16-sandbox-diff.html#ch-17-1' | relative_url }}) · [Case 2]({{ '/en/office-kernel/postmortems.html#pm-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -568,7 +568,7 @@ Every individual step can satisfy its local type or interface contract:
 - The `default` branch is a valid control-flow path.
 - Returning HTTP 200 is valid.
 
-**No explicit error is raised because each layer follows its own local contract. The defect arises because different layers interpret the default values inconsistently.** This is a representative Go failure mode when a default value also has a valid business meaning. It has a similar diagnostic characteristic to [Case 2: PDF Text-Extraction Anomaly]({{ '/office-kernel/postmortems.html#pm-2' | relative_url }}): the contract definition and the visible failure occur in different layers of the call chain.
+**No explicit error is raised because each layer follows its own local contract. The defect arises because different layers interpret the default values inconsistently.** This is a representative Go failure mode when a default value also has a valid business meaning. It has a similar diagnostic characteristic to [Case 2: PDF Text-Extraction Anomaly]({{ '/en/office-kernel/postmortems.html#pm-2' | relative_url }}): the contract definition and the visible failure occur in different layers of the call chain.
 
 Two safeguards are recommended:
 
@@ -1400,4 +1400,4 @@ External integrations must therefore preserve an explicit security boundary. Pro
 16. **Deduplication belongs at the receiver, not the server.** A monotonically increasing `revision` can be compared as an integer. The server reports facts (`dirtyFrom`, `geometry`, `reload`), allowing the same stream to handle local and external changes without the server tracking who made each change.
 17. “Do not distribute two files” does not mean “do not run two processes.” Merging executables reduces **distribution cost**; retaining two process layers provides **crash isolation**. The distribution unit and fault-isolation unit are different by design.
 
-The next and final reference section is the [Appendices]({{ '/office-kernel/appendix.html' | relative_url }}), which consolidate measurement units, constants, format-identification decision trees and technical terminology for lookup.
+The next and final reference section is the [Appendices]({{ '/en/office-kernel/appendix.html' | relative_url }}), which consolidate measurement units, constants, format-identification decision trees and technical terminology for lookup.
