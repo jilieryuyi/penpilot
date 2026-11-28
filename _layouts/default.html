@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="{{ page.lang | default: 'zh-CN' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{% if page.lang == "en" %}Document Engine{% else %}{{ site.title }}{% endif %}</title>
   <meta name="description" content="{{ page.description | default: site.description }}">
   {% if page.tags %}<meta name="keywords" content="{{ page.tags | join: ',' }}">{% endif %}
   <link rel="canonical" href="{{ page.url | absolute_url }}">
@@ -27,18 +27,45 @@
   {%- endcomment -%}
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="{{ '/' | relative_url }}">
+      <a class="brand" href="{% if page.lang == 'en' %}{{ '/en/' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}">
         <span class="brand-mark">書</span>
         <span class="brand-text">
-          <strong>{{ site.title }}</strong>
-          <em>{{ site.subtitle }}</em>
+          {% if page.lang == "en" %}<strong>Document Engine</strong><em>Document Formats, Layout, Rendering and Structured Editing</em>{% else %}<strong>{{ site.title }}</strong><em>{{ site.subtitle }}</em>{% endif %}
         </span>
       </a>
-      <nav class="site-nav">
-        <a href="{{ '/' | relative_url }}">总览</a>
-        <a href="{{ '/catalog.html' | relative_url }}">目录</a>
-        <a href="{{ '/about.html' | relative_url }}">关于</a>
-      </nav>
+      <div class="header-tools">
+        <nav class="site-nav">
+          {% if page.lang == "en" %}
+          <a href="{{ '/en/' | relative_url }}">Overview</a>
+          <a href="{{ '/en/catalog.html' | relative_url }}">Contents</a>
+          <a href="{{ '/en/about.html' | relative_url }}">About</a>
+          {% else %}
+          <a href="{{ '/' | relative_url }}">总览</a>
+          <a href="{{ '/catalog.html' | relative_url }}">目录</a>
+          <a href="{{ '/about.html' | relative_url }}">关于</a>
+          {% endif %}
+        </nav>
+        {% assign current_lang = page.lang | default: 'zh-CN' %}
+        {% if current_lang == 'en' %}
+          {% assign zh_url = page.url | remove_first: '/en' %}
+          {% assign zh_page = site.pages | where: 'url', zh_url | first %}
+        {% else %}
+          {% if page.url == '/' %}{% assign en_url = '/en/' %}{% else %}{% assign en_url = page.url | prepend: '/en' %}{% endif %}
+          {% assign en_page = site.pages | where: 'url', en_url | first %}
+        {% endif %}
+        <label class="language-switch">
+          <span class="sr-only">{% if current_lang == 'en' %}Language{% else %}语言{% endif %}</span>
+          <select aria-label="Language" onchange="if(this.value) window.location.href=this.value">
+            {% if current_lang == 'en' %}
+              <option value="{{ page.url | relative_url }}" selected>English</option>
+              {% if zh_page %}<option value="{{ zh_url | relative_url }}">简体中文</option>{% else %}<option disabled>简体中文</option>{% endif %}
+            {% else %}
+              <option value="{{ page.url | relative_url }}" selected>简体中文</option>
+              {% if en_page %}<option value="{{ en_url | relative_url }}">English</option>{% else %}<option disabled>English · In progress</option>{% endif %}
+            {% endif %}
+          </select>
+        </label>
+      </div>
     </div>
   </header>
 
@@ -53,8 +80,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>{{ site.title }} · {{ site.data.book.now.labels.footer }} · 内容仅供查阅与学习</p>
-      <p class="muted">{{ site.author }} · 由 GitHub Pages + Jekyll 生成</p>
+      {% if page.lang == "en" %}<p>Document Engine · Technical Reference Edition · For study and reference</p><p class="muted">{{ site.author }} · Built with GitHub Pages and Jekyll</p>{% else %}<p>{{ site.title }} · {{ site.data.book.now.labels.footer }} · 内容仅供查阅与学习</p><p class="muted">{{ site.author }} · 由 GitHub Pages + Jekyll 生成</p>{% endif %}
     </div>
   </footer>
 
