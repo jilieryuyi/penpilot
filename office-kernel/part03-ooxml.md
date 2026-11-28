@@ -262,7 +262,7 @@ docDefaults（文档默认）
 | `theme1.xml` | 主题字体与配色 | `minorHAnsi` 与 `minorEastAsia` 是**两个**字体 |
 | `settings.xml` | 兼容开关 | `doNotExpandShiftReturn`、`compatSetting` 影响断行 |
 
-### toggle 语义为什么致命
+### toggle 属性的继承语义与处理要求
 
 ```
 样式 A: <w:b/>           （粗体开）
