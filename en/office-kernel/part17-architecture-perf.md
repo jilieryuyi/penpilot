@@ -11,6 +11,8 @@ desc: "Examines the evolution of the document-processing engine, changes in runt
 tags: ["Office", "Document Engine", "Architecture", "Performance"]
 nav_prev: "/en/office-kernel/part16-sandbox-diff.html"
 nav_prev_title: "Chapter 17 — Document Transactions, Diffs and Human–Machine Collaboration"
+nav_next: "/en/office-kernel/appendix.html"
+nav_next_title: "Appendices A–F — Terminology, Specifications and Technical Index"
 level: "Advanced"
 prereq: "Chapters 11 and 13"
 goals:
