@@ -11,8 +11,8 @@ desc: "Covers font metrics, text line breaking, inline layout, paragraph and tab
 tags: ["Office", "Document Engine", "Layout"]
 nav_prev: "/en/office-kernel/part09-model.html"
 nav_prev_title: "Chapter 10 — Unified Document Model Design and Implementation"
-nav_next: "/office-kernel/part11-render.html"
-nav_next_title: "Chapter 12 — Document Graphics Rendering and Output Backends (Chinese source)"
+nav_next: "/en/office-kernel/part11-render.html"
+nav_next_title: "Chapter 12 — Document Graphics Rendering and Output Backends"
 level: "Advanced"
 prereq: "Chapter 10"
 goals:
