@@ -34,7 +34,7 @@ For a document-processing kernel, the correctness of layout and file write-back 
 > **Prerequisite:** [10.3 Three Levels of Equivalence]({{ '/en/office-kernel/part09-model.html#ch-10-3' | relative_url }}) · [11.3 Text Line Breaking]({{ '/en/office-kernel/part10-layout.html#ch-11-3' | relative_url }})
 > **Related:** [14.3 Benchmarks](#ch-14-3) · [14.4 Failure Reference](#ch-14-4)
 
-![Figure 14-1]({{ '/office-kernel/assets/fig-14-1-fidelity-ladder.svg' | relative_url }})
+![Figure 14-1]({{ '/en/office-kernel/assets/fig-14-1-fidelity-ladder.svg' | relative_url }})
 
 *Figure 14-1. Levels of fidelity verification, from structural assertions to visual-result evaluation.*
 
