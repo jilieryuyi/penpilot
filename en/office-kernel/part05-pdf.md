@@ -30,7 +30,7 @@ PDF uses a relatively small set of basic object types, but complete parsing also
 ## 6.1 PDF Object Model and Cross-Reference Structures {#ch-6-1}
 
 > **Prerequisite:** [2.1 Combined Storage Forms]({{ '/en/office-kernel/ch01-format-map.html#ch-2-1' | relative_url }}) · [3.5 Filters]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }})
-> **Related:** [6.2 Content Streams](#ch-6-2) · [12.6 PDF Generation and Object Serialization]({{ '/office-kernel/part11-render.html#ch-12-6' | relative_url }})
+> **Related:** [6.2 Content Streams](#ch-6-2) · [12.6 PDF Generation and Object Serialization]({{ '/en/office-kernel/part11-render.html#ch-12-6' | relative_url }})
 
 ### Engineering Problem
 
@@ -136,8 +136,8 @@ Two implementation requirements follow:
 
 ## 6.2 PDF Content-Stream Parsing and Operator Interpretation {#ch-6-2}
 
-> **Prerequisite:** [6.1](#ch-6-1) · [12.1 Display Lists and Drawing Instructions]({{ '/office-kernel/part11-render.html#ch-12-1' | relative_url }})
-> **Related:** [12.3 Graphics Rasterization]({{ '/office-kernel/part11-render.html#ch-12-3' | relative_url }}) · [6.3 Fonts](#ch-6-3)
+> **Prerequisite:** [6.1](#ch-6-1) · [12.1 Display Lists and Drawing Instructions]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }})
+> **Related:** [12.3 Graphics Rasterization]({{ '/en/office-kernel/part11-render.html#ch-12-3' | relative_url }}) · [6.3 Fonts](#ch-6-3)
 
 ### Engineering Problem
 
@@ -199,7 +199,7 @@ Inline images use `BI`, `ID` and `EI` to delimit image data. However, the same b
 ## 6.3 PDF Font Structures and Character Mapping {#ch-6-3}
 
 > **Prerequisite:** [6.2](#ch-6-2) · [3.6 Font Containers]({{ '/en/office-kernel/part02-foundation.html#ch-3-6' | relative_url }})
-> **Related:** [3.5 Character Encoding]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }}) · [12.2 Glyphs]({{ '/office-kernel/part11-render.html#ch-12-2' | relative_url }})
+> **Related:** [3.5 Character Encoding]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }}) · [12.2 Glyphs]({{ '/en/office-kernel/part11-render.html#ch-12-2' | relative_url }})
 
 ![Figure 6-3]({{ '/office-kernel/assets/fig-06-1-font-cid.svg' | relative_url }})
 
@@ -255,7 +255,7 @@ When a PDF does not embed a required font, the renderer generally needs to selec
 ## 6.4 PDF Image Objects and Filter Decoding {#ch-6-4}
 
 > **Prerequisite:** [3.5 Compression Algorithms]({{ '/en/office-kernel/part02-foundation.html#ch-3-5' | relative_url }})
-> **Related:** [12.3 Graphics Rasterization]({{ '/office-kernel/part11-render.html#ch-12-3' | relative_url }}) · [8.3 DjVu Page Structures and Image Encoding]({{ '/office-kernel/part07-comic-metafile.html#ch-8-3' | relative_url }})
+> **Related:** [12.3 Graphics Rasterization]({{ '/en/office-kernel/part11-render.html#ch-12-3' | relative_url }}) · [8.3 DjVu Page Structures and Image Encoding]({{ '/en/office-kernel/part07-comic-metafile.html#ch-8-3' | relative_url }})
 
 ### Engineering Problem
 
@@ -309,7 +309,7 @@ For Flate- or LZW-encoded data that uses a predictor, predictor reconstruction m
 ## 6.5 PDF Structure, Annotations and Accessibility {#ch-6-5}
 
 > **Prerequisite:** [6.1](#ch-6-1)
-> **Related:** [13.1 Structured Editing Models]({{ '/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }}) · [6.6 Forms](#ch-6-6)
+> **Related:** [13.1 Structured Editing Models]({{ '/en/office-kernel/part12-edit-product.html#ch-13-1' | relative_url }}) · [6.6 Forms](#ch-6-6)
 
 ### Engineering Problem
 
@@ -351,7 +351,7 @@ If an annotation has no appearance stream `/AP`, a reader may need to generate i
 ## 6.6 PDF Form Fields and Digital Signatures {#ch-6-6}
 
 > **Prerequisite:** [6.5](#ch-6-5) · [3.3 Encryption]({{ '/en/office-kernel/part02-foundation.html#ch-3-3' | relative_url }})
-> **Related:** [13.2 Write-Back]({{ '/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})
+> **Related:** [13.2 Write-Back]({{ '/en/office-kernel/part12-edit-product.html#ch-13-2' | relative_url }})
 
 ### Engineering Problem
 
@@ -412,4 +412,4 @@ PDF supports incremental updates by appending new objects, cross-reference infor
 5. The structure tree, `/ActualText`, `/QuadPoints` and optional-content configuration serve distinct roles: semantic association, replacement text, annotation-region description and layer visibility control.
 6. Incremental updates append a new revision while retaining earlier bytes. Signature validity must be evaluated against `/ByteRange` and document-modification permissions.
 
-The next chapter covers e-book formats: [Chapter 7]({{ '/office-kernel/part06-ebook.html' | relative_url }}).
+The next chapter covers e-book formats: [Chapter 7]({{ '/en/office-kernel/part06-ebook.html' | relative_url }}).
