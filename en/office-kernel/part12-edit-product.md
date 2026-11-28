@@ -566,7 +566,7 @@ If the tiers are modeled as one linear hierarchy, the system may incorrectly con
 
 ## 13.9 Electron and VS Code Host Integration {#ch-13-9}
 
-> **Prerequisite:** [12.7 Canvas]( {{ '/en/office-kernel/part11-render.html#ch-12-7' | relative_url }}) · [13.6 Saving](#ch-13-6)
+> **Prerequisite:** [12.7 Canvas]({{ '/en/office-kernel/part11-render.html#ch-12-7' | relative_url }}) · [13.6 Saving](#ch-13-6)
 > **Related:** [13.8 Capability Gates](#ch-13-8) · [13.10 Build](#ch-13-10)
 
 ![Figure 13-9]({{ '/office-kernel/assets/fig-13-9-hosts.svg' | relative_url }})
