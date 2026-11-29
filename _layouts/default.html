@@ -56,6 +56,9 @@
         <a class="download-button" href="https://github.com/jilieryuyi/penpilot/releases" target="_blank" rel="noopener noreferrer">
           {% if current_lang == 'en' %}Download{% else %}下载{% endif %}
         </a>
+        <a class="plugin-download-button" href="https://marketplace.visualstudio.com/items?itemName=penpilot.penpilot-vscode" target="_blank" rel="noopener noreferrer">
+          {% if current_lang == 'en' %}VS Code Extension{% else %}VS Code 插件{% endif %}
+        </a>
         <label class="language-switch">
           <span class="sr-only">{% if current_lang == 'en' %}Language{% else %}语言{% endif %}</span>
           <select aria-label="Language" onchange="if(this.value) window.location.href=this.value">
