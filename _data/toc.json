@@ -952,6 +952,801 @@
           "title": "H.7 实验环境与结果复现条件"
         }
       ]
+    },
+    {
+      "url": "/en/office-kernel/appendix.html",
+      "sections": [
+        {
+          "id": "app-a",
+          "title": "Appendix A. Technical Terminology"
+        },
+        {
+          "id": "app-b",
+          "title": "Appendix B. Document Measurement-Unit Conversion"
+        },
+        {
+          "id": "app-c",
+          "title": "Appendix C. File-Format Identification Decision Tree"
+        },
+        {
+          "id": "app-d",
+          "title": "Appendix D. Typical Failures and Solutions"
+        },
+        {
+          "id": "app-e",
+          "title": "Appendix E. Package-Structure Reference"
+        },
+        {
+          "id": "app-f",
+          "title": "Appendix F. Failure Symptoms and Diagnostic Index"
+        },
+        {
+          "id": "end-of-the-books-main-index",
+          "title": "End of the Book's Main Index"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/ch01-format-map.html",
+      "sections": [
+        {
+          "id": "ch-2-1",
+          "title": "2.1 Fundamental Storage Forms of Document Files"
+        },
+        {
+          "id": "ch-2-2",
+          "title": "2.2 Document Layout Models and Organization"
+        },
+        {
+          "id": "ch-2-3",
+          "title": "2.3 Format Families and Their Evolution"
+        },
+        {
+          "id": "ch-2-4",
+          "title": "2.4 Document-Format Specifications and Standards"
+        },
+        {
+          "id": "ch-2-5",
+          "title": "2.5 Format Characteristics and Identification Evidence"
+        },
+        {
+          "id": "ch-2-6",
+          "title": "2.6 Format-Detection Order and Its Rationale"
+        },
+        {
+          "id": "ch-2-7",
+          "title": "2.7 Tools for Format Identification and Inspection"
+        },
+        {
+          "id": "ch-2-8",
+          "title": "2.8 Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/lab.html",
+      "sections": [
+        {
+          "id": "lab-1",
+          "title": "L1. Inspecting ZIP and OPC Package Structures"
+        },
+        {
+          "id": "lab-2",
+          "title": "L2. Verifying File Structures from the Command Line"
+        },
+        {
+          "id": "lab-3",
+          "title": "L3. Runtime Observation During Document Processing"
+        },
+        {
+          "id": "lab-4",
+          "title": "L4. Extending Tool Interfaces and Verifying Capabilities"
+        },
+        {
+          "id": "further-study-and-practice",
+          "title": "Further Study and Practice"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/mental-models.html",
+      "sections": [
+        {
+          "id": "mm-1",
+          "title": "Concept 1: OPC Package Structure and Part Relationships"
+        },
+        {
+          "id": "mm-2",
+          "title": "Concept 2: Document Layout Models and Their Classification"
+        },
+        {
+          "id": "mm-3",
+          "title": "Concept 3: Font Metrics and Text Line-Breaking"
+        },
+        {
+          "id": "mm-4",
+          "title": "Concept 4: Layered Document Data Models"
+        },
+        {
+          "id": "mm-5",
+          "title": "Concept 5: Display Lists and Multi-Backend Rendering"
+        },
+        {
+          "id": "mm-6",
+          "title": "Concept 6: Semantic Addressing and Geometric Addressing"
+        },
+        {
+          "id": "mm-7",
+          "title": "Concept 7: Responsibilities of the Deterministic Kernel and Probabilistic Models"
+        },
+        {
+          "id": "mm-8",
+          "title": "Concept 8: Transaction Management and Rollback"
+        },
+        {
+          "id": "concept-index",
+          "title": "Concept Index"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part00-intro.html",
+      "sections": [
+        {
+          "id": "ch-1-1",
+          "title": "1.1 When to Implement a Document-Processing Engine"
+        },
+        {
+          "id": "ch-1-2",
+          "title": "1.2 Core Technical Architecture of a Document-Processing System"
+        },
+        {
+          "id": "ch-1-3",
+          "title": "1.3 A Unified Abstract Document Model"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part02-foundation.html",
+      "sections": [
+        {
+          "id": "ch-3-1",
+          "title": "3.1 ZIP Containers and OPC Package Structure"
+        },
+        {
+          "id": "ch-3-2",
+          "title": "3.2 OLE2 Compound File Structure"
+        },
+        {
+          "id": "ch-3-3",
+          "title": "3.3 Office Document Encryption"
+        },
+        {
+          "id": "ch-3-4",
+          "title": "3.4 XML Parsing and Implementation Choices"
+        },
+        {
+          "id": "ch-3-5",
+          "title": "3.5 Compression Algorithms and Character Encodings"
+        },
+        {
+          "id": "ch-3-6",
+          "title": "3.6 Document Measurement Units and Font-File Structures"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part03-ooxml.html",
+      "sections": [
+        {
+          "id": "ch-4-1",
+          "title": "4.1 OOXML Package Parsing Workflow"
+        },
+        {
+          "id": "ch-4-2",
+          "title": "4.2 DOCX Body Structure and Streaming Parsing"
+        },
+        {
+          "id": "ch-4-3",
+          "title": "4.3 DOCX Property Tables and Their Relationships"
+        },
+        {
+          "id": "ch-4-4",
+          "title": "4.4 DOCX Block Content and Object Parsing"
+        },
+        {
+          "id": "ch-4-5",
+          "title": "4.5 XLSX Core Parts and Workbook Structure"
+        },
+        {
+          "id": "ch-4-6",
+          "title": "4.6 XLSX Styles and Formula Calculation"
+        },
+        {
+          "id": "ch-4-7",
+          "title": "4.7 XLSX Drawing Objects and Chart Structures"
+        },
+        {
+          "id": "ch-4-8",
+          "title": "4.8 PPTX Style Inheritance and Property Resolution"
+        },
+        {
+          "id": "ch-4-9",
+          "title": "4.9 OOXML Relationship Management and Document Write-Back"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part04-binary-office.html",
+      "sections": [
+        {
+          "id": "ch-5-1",
+          "title": "5.1 Overview of the DOC File Structure"
+        },
+        {
+          "id": "ch-5-2",
+          "title": "5.2 DOC Body Structure and Text Parsing"
+        },
+        {
+          "id": "ch-5-3",
+          "title": "5.3 XLS Workbook Structure and BIFF8 Parsing"
+        },
+        {
+          "id": "ch-5-4",
+          "title": "5.4 PPT Structure and Content Parsing"
+        },
+        {
+          "id": "ch-5-5",
+          "title": "5.5 A Unified Mapping Strategy for Multiple Document Models"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part05-pdf.html",
+      "sections": [
+        {
+          "id": "ch-6-1",
+          "title": "6.1 PDF Object Model and Cross-Reference Structures"
+        },
+        {
+          "id": "ch-6-2",
+          "title": "6.2 PDF Content-Stream Parsing and Operator Interpretation"
+        },
+        {
+          "id": "ch-6-3",
+          "title": "6.3 PDF Font Structures and Character Mapping"
+        },
+        {
+          "id": "ch-6-4",
+          "title": "6.4 PDF Image Objects and Filter Decoding"
+        },
+        {
+          "id": "ch-6-5",
+          "title": "6.5 PDF Structure, Annotations and Accessibility"
+        },
+        {
+          "id": "ch-6-6",
+          "title": "6.6 PDF Form Fields and Digital Signatures"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part06-ebook.html",
+      "sections": [
+        {
+          "id": "ch-7-1",
+          "title": "7.1 EPUB File Structure and Content Organization"
+        },
+        {
+          "id": "ch-7-2",
+          "title": "7.2 Parsing OpenDocument Text (ODT)"
+        },
+        {
+          "id": "ch-7-3",
+          "title": "7.3 PalmDB Database Structure"
+        },
+        {
+          "id": "ch-7-4",
+          "title": "7.4 MOBI7 Structure and Content Parsing"
+        },
+        {
+          "id": "ch-7-5",
+          "title": "7.5 KF8 / AZW3 Structure and Content Parsing"
+        },
+        {
+          "id": "ch-7-6",
+          "title": "7.6 Parsing LIT and CHM Formats"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part07-comic-metafile.html",
+      "sections": [
+        {
+          "id": "ch-8-1",
+          "title": "8.1 CBZ / CBR Comic-Book File Structures"
+        },
+        {
+          "id": "ch-8-2",
+          "title": "8.2 PDG File Structures and Image-Resource Parsing"
+        },
+        {
+          "id": "ch-8-3",
+          "title": "8.3 DjVu Page Structures and Image Encoding"
+        },
+        {
+          "id": "ch-8-4",
+          "title": "8.4 EMF Drawing Instructions and Object Parsing"
+        },
+        {
+          "id": "ch-8-5",
+          "title": "8.5 WMF Metafile Records and Graphics Parsing"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part08-lightweight-text.html",
+      "sections": [
+        {
+          "id": "ch-9-1",
+          "title": "9.1 RTF Structure and Control-Word Parsing"
+        },
+        {
+          "id": "ch-9-2",
+          "title": "9.2 HTML Document Structure and Content Parsing"
+        },
+        {
+          "id": "ch-9-3",
+          "title": "9.3 Markdown Syntax and Parsing"
+        },
+        {
+          "id": "ch-9-4",
+          "title": "9.4 CSV and Plain-Text Processing"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part09-model.html",
+      "sections": [
+        {
+          "id": "ch-10-1",
+          "title": "10.1 Document Semantic Models and Data Layers"
+        },
+        {
+          "id": "ch-10-2",
+          "title": "10.2 The CE Document Element Model"
+        },
+        {
+          "id": "ch-10-3",
+          "title": "10.3 Bidirectional Conversion and Idempotence"
+        },
+        {
+          "id": "ch-10-4",
+          "title": "10.4 Measurement Units, Coordinate Systems and Numeric Representation"
+        },
+        {
+          "id": "ch-10-5",
+          "title": "10.5 Document Styles, Themes and Color Models"
+        },
+        {
+          "id": "ch-10-6",
+          "title": "10.6 Document Numbering Systems and Resolution"
+        },
+        {
+          "id": "ch-10-7",
+          "title": "10.7 Document Element Addressing and Selector Design"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part10-layout.html",
+      "sections": [
+        {
+          "id": "ch-11-1",
+          "title": "11.1 Layout Pipeline and Overall Architecture"
+        },
+        {
+          "id": "ch-11-2",
+          "title": "11.2 Font Metrics and Text-Size Calculation"
+        },
+        {
+          "id": "ch-11-3",
+          "title": "11.3 Text Line Breaking and Wrapping Algorithms"
+        },
+        {
+          "id": "ch-11-4",
+          "title": "11.4 Inline Element Layout"
+        },
+        {
+          "id": "ch-11-5",
+          "title": "11.5 Paragraph Layout and Line-Box Calculation"
+        },
+        {
+          "id": "ch-11-6",
+          "title": "11.6 Table Layout Algorithms and Dimension Calculation"
+        },
+        {
+          "id": "ch-11-7",
+          "title": "11.7 Floating-Object Positioning and Text Wrapping"
+        },
+        {
+          "id": "ch-11-8",
+          "title": "11.8 Pagination Algorithms and Section Handling"
+        },
+        {
+          "id": "ch-11-9",
+          "title": "11.9 Multi-Column Layout and Column Flow"
+        },
+        {
+          "id": "ch-11-10",
+          "title": "11.10 Headers, Footers and Field-Code Processing"
+        },
+        {
+          "id": "ch-11-11",
+          "title": "11.11 Incremental and Non-Interactive Layout"
+        },
+        {
+          "id": "ch-11-12",
+          "title": "11.12 Grid Layout and Canvas Layout Mechanisms"
+        },
+        {
+          "id": "ch-11-13",
+          "title": "11.13 Performance Optimization of the Layout Engine"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part11-render.html",
+      "sections": [
+        {
+          "id": "ch-12-1",
+          "title": "12.1 Display Lists and Their Instruction Model"
+        },
+        {
+          "id": "ch-12-2",
+          "title": "12.2 Glyph Outlines, Vector Paths and Font-Style Simulation"
+        },
+        {
+          "id": "ch-12-3",
+          "title": "12.3 Graphics Rasterization Algorithms"
+        },
+        {
+          "id": "ch-12-4",
+          "title": "12.4 SVG Vector-Graphics Output"
+        },
+        {
+          "id": "ch-12-5",
+          "title": "12.5 Bitmap Rendering and Pixel Processing"
+        },
+        {
+          "id": "ch-12-6",
+          "title": "12.6 PDF Generation and Object Serialization"
+        },
+        {
+          "id": "ch-12-7",
+          "title": "12.7 HTML/Canvas Rendering and Front-End Interaction"
+        },
+        {
+          "id": "ch-12-8",
+          "title": "12.8 Document Printing and Output Control"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part12-edit-product.html",
+      "sections": [
+        {
+          "id": "ch-13-1",
+          "title": "13.1 Structured Editing Model"
+        },
+        {
+          "id": "ch-13-2",
+          "title": "13.2 OOXML Document Modification and Write-Back"
+        },
+        {
+          "id": "ch-13-3",
+          "title": "13.3 Browser-Based Document Editing Kernel"
+        },
+        {
+          "id": "ch-13-4",
+          "title": "13.4 Geometric Hit Testing and Text-Selection Management"
+        },
+        {
+          "id": "ch-13-5",
+          "title": "13.5 Table Editing and Interaction Mechanisms"
+        },
+        {
+          "id": "ch-13-6",
+          "title": "13.6 Document Saving and Persistence Workflow"
+        },
+        {
+          "id": "ch-13-7",
+          "title": "13.7 Multi-User Collaborative Editing"
+        },
+        {
+          "id": "ch-13-8",
+          "title": "13.8 Capability Matrix and Quality Gates"
+        },
+        {
+          "id": "ch-13-9",
+          "title": "13.9 Electron and VS Code Host Integration"
+        },
+        {
+          "id": "ch-13-10",
+          "title": "13.10 Build Pipeline and Software Release"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part13-methodology.html",
+      "sections": [
+        {
+          "id": "ch-14-1",
+          "title": "14.1 Document-Fidelity Testing Methods"
+        },
+        {
+          "id": "ch-14-2",
+          "title": "14.2 Runtime Observability and Diagnostic Mechanisms"
+        },
+        {
+          "id": "ch-14-3",
+          "title": "14.3 Performance Benchmarks and Regression Verification"
+        },
+        {
+          "id": "ch-14-4",
+          "title": "14.4 Index of Typical Failures and Diagnostic Approaches"
+        },
+        {
+          "id": "ch-14-5",
+          "title": "14.5 Memory-Management Optimization: Zero-Copy, Object Pools and Cache Budgets"
+        },
+        {
+          "id": "ch-14-6",
+          "title": "14.6 Host Isolation Across Multiple Runtime Environments"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part14-ai-bridge.html",
+      "sections": [
+        {
+          "id": "ch-15-1",
+          "title": "15.1 Limitations of Passing Raw XML Directly to a Language Model"
+        },
+        {
+          "id": "ch-15-2",
+          "title": "15.2 Immutable Identifiers and Cross-Turn Document-Element Addressing"
+        },
+        {
+          "id": "ch-15-3",
+          "title": "15.3 Markdown Intermediate Representation and Structured Reconstruction"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part15-agent-tools.html",
+      "sections": [
+        {
+          "id": "ch-16-1",
+          "title": "16.1 Controlling and Terminating the Agent Tool-Call Loop"
+        },
+        {
+          "id": "ch-16-2",
+          "title": "16.2 Tool-Interface Definitions and Key Parameter Design"
+        },
+        {
+          "id": "ch-16-3",
+          "title": "16.3 Decoupling Tool Invocation from Document Modification"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part16-sandbox-diff.html",
+      "sections": [
+        {
+          "id": "ch-17-1",
+          "title": "17.1 Transaction Boundaries and Atomicity for Batch Editing"
+        },
+        {
+          "id": "ch-17-2",
+          "title": "17.2 Rollback Scope and Consistency Constraints"
+        },
+        {
+          "id": "ch-17-3",
+          "title": "17.3 Byte-, Structure- and Pixel-Level Difference Comparison"
+        },
+        {
+          "id": "ch-17-4",
+          "title": "17.4 Human–Machine Collaboration and Proposal-State Management"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/part17-architecture-perf.html",
+      "sections": [
+        {
+          "id": "ch-18-0",
+          "title": "18.0 Architecture Evolution and Capability Dependencies"
+        },
+        {
+          "id": "ch-18-1",
+          "title": "18.1 Runtime Architecture Evolution: From WASM to the Server"
+        },
+        {
+          "id": "ch-18-2",
+          "title": "18.2 Segmented Parsing and Progressive Layout for Large Documents"
+        },
+        {
+          "id": "ch-18-3",
+          "title": "18.3 Incremental Recalculation and Dirty-Region Propagation"
+        },
+        {
+          "id": "ch-18-4",
+          "title": "18.4 Memory Optimization: Explaining the Reduction from 505 MB to 261 MB"
+        },
+        {
+          "id": "ch-18-5",
+          "title": "18.5 Anomalous Baselines and Comparative Analysis in PPTX Performance Tests"
+        },
+        {
+          "id": "ch-18-6",
+          "title": "18.6 Comparative Performance Experiments for the XLSX Formula Engine"
+        },
+        {
+          "id": "ch-18-7",
+          "title": "18.7 Three Optimization Strategies in PDF Rendering and Their Measured Effects"
+        },
+        {
+          "id": "ch-18-8",
+          "title": "18.8 External Integration of the Document Kernel: dsh, VS Code and AI Tools"
+        },
+        {
+          "id": "chapter-summary",
+          "title": "Chapter Summary"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/postmortems.html",
+      "sections": [
+        {
+          "id": "pm-1",
+          "title": "Case 1. Character-Spacing Error Causes Inline Elements to Shift"
+        },
+        {
+          "id": "pm-2",
+          "title": "Case 2. PDF Font-Mapping Anomaly Causes Text Extraction to Fail"
+        },
+        {
+          "id": "pm-3",
+          "title": "Case 3. PDF Cross-Reference Parsing Failure Prevents File Reading"
+        },
+        {
+          "id": "pm-4",
+          "title": "Case 4. Resource Cleanup After Image Deletion and Changes in File Size"
+        },
+        {
+          "id": "pm-5",
+          "title": "Case 5. Editing Changes Are Not Persisted, Causing Data Loss"
+        },
+        {
+          "id": "pm-6",
+          "title": "Case 6. Locating and Handling an Unresponsive Page"
+        },
+        {
+          "id": "pm-7",
+          "title": "Case 7. Table-Cell Hit Testing and Selection Calculation Errors"
+        },
+        {
+          "id": "pm-8",
+          "title": "Case 8. Inconsistent File Copying and Cache Updates"
+        },
+        {
+          "id": "pm-9",
+          "title": "Case 9. Circular References in Style Inheritance"
+        },
+        {
+          "id": "pm-index",
+          "title": "Case Index"
+        }
+      ]
+    },
+    {
+      "url": "/en/office-kernel/references.html",
+      "sections": [
+        {
+          "id": "h1-citation-and-versioning-conventions",
+          "title": "H.1 Citation and Versioning Conventions"
+        },
+        {
+          "id": "h2-office-file-format-and-container-specifications",
+          "title": "H.2 Office File-Format and Container Specifications"
+        },
+        {
+          "id": "h3-pdf-and-graphics-format-specifications",
+          "title": "H.3 PDF and Graphics-Format Specifications"
+        },
+        {
+          "id": "h4-text-encoding-fonts-and-typesetting",
+          "title": "H.4 Text Encoding, Fonts, and Typesetting"
+        },
+        {
+          "id": "h5-document-security-and-encryption",
+          "title": "H.5 Document Security and Encryption"
+        },
+        {
+          "id": "h6-open-source-projects-and-reference-implementations",
+          "title": "H.6 Open-Source Projects and Reference Implementations"
+        },
+        {
+          "id": "h7-experimental-environment-and-reproducibility",
+          "title": "H.7 Experimental Environment and Reproducibility"
+        }
+      ]
     }
   ]
 }

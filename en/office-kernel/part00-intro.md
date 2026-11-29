@@ -26,7 +26,11 @@ goals:
 
 ---
 
-## 1.1 When to Implement a Document-Processing Engine
+## 1.1 When to Implement a Document-Processing Engine {#ch-1-1}
+
+![Figure 1-1]({{ '/en/office-kernel/assets/fig-01-1-two-orders.svg' | relative_url }})
+
+*Figure 1-1. The two dimensions of a document engine's capability: format coverage and processing depth within a single format. This book focuses on the latter.*
 
 Several mature options are available for opening DOCX files, including LibreOffice in headless mode, commercial software development kits (SDKs) and the Microsoft Word COM automation interface. Each option has constraints involving its runtime environment, editing granularity, format fidelity and integration model. Whether to implement a document kernel therefore needs to be assessed against the requirements of the intended product.
 
@@ -68,7 +72,7 @@ For this reason, the XML layer discussed in [3.4]({{ '/en/office-kernel/part02-f
 
 ---
 
-## 1.2 Core Technical Architecture of a Document-Processing System
+## 1.2 Core Technical Architecture of a Document-Processing System {#ch-1-2}
 
 A document-processing engine handles multiple formats and processing stages. Viewed as data flows, its core work can be summarized in three pipelines:
 
@@ -107,7 +111,7 @@ Both outputs follow the same sequence: **model → layout → display list → d
 
 ---
 
-## 1.3 A Unified Abstract Document Model
+## 1.3 A Unified Abstract Document Model {#ch-1-3}
 
 Higher-level clients—such as a command-line interface, Electron application or VS Code extension—should not depend on the internal implementation of a particular file format. A unified interface is therefore needed to hide differences in the underlying parsing mechanisms.
 
