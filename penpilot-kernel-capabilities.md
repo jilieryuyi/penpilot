@@ -1,5 +1,7 @@
 # PenPilot 文档内核能力说明
 
+[English](penpilot-kernel-capabilities.en.md) | 简体中文
+
 > 本文说明 PenPilot 当前支持的文档格式、处理能力、编辑与写回语义、产品接入形态及已知限制，供使用者、集成方和开发者查阅。
 >
 > **事实来源**：格式登记与能力判定以 PenPilot 内核仓库中的 `capability/format.go`、`capability/capability.go` 及各格式实现为准。本文是能力说明，不是独立的能力配置；如有差异，以代码和对应测试结果为准。
