@@ -5,6 +5,14 @@
 
 在线阅读：<https://jilieryuyi.github.io/penpilot/>
 
+## 内核功能总览
+
+正文讲「怎么实现」；如果只想先知道「这套内核能打开哪些格式、每个格式能做哪些操作、能导出什么、能改到什么程度」，请看单独整理的一份清单：
+
+**→ [PenPilot 内核功能总览](https://github.com/jilieryuyi/penpilot/blob/main/penpilot-kernel-capabilities.md)**（[本地文件](penpilot-kernel-capabilities.md)）
+
+包含：格式覆盖总表、四种文档世界与四档能力、十三个操作原子与结构化拒绝码、通用内核能力、分族功能场景、另存为与写回矩阵、编辑能力场景、八种产品形态、AI 原生编辑、排版渲染内核、工程保障，以及明确的边界与限制清单。
+
 ## 仓库结构
 
 ```
@@ -20,6 +28,7 @@ index.md               首页（按上/中/下卷分组的章节卡片）
 catalog.md             目录（Liquid 自动生成）
 about.md / 404.md      关于页与 404 页
 office-kernel/         正文：README（怎么读）· OUTLINE（总大纲）· part00–part13 · appendix
+penpilot-kernel-capabilities.md  内核功能总览（格式覆盖 / 能力档位 / 另存与写回 / 场景清单）
 ```
 
 > 新增或调整章节后，跑一次 `jekyll build && python tools/gen_toc.py && jekyll build`，左侧目录的二级小节会自动更新。
