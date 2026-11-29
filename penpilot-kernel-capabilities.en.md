@@ -1,5 +1,7 @@
 # PenPilot Document Kernel: Capabilities and Support
 
+[简体中文](penpilot-kernel-capabilities.md) | English
+
 > This document describes the document formats currently supported by PenPilot, the operations available for each format, editing and serialization semantics, integration surfaces, and known limitations.
 >
 > **Source of truth:** Format registration and capability decisions are defined in the kernel repository, primarily in `capability/format.go`, `capability/capability.go`, and the corresponding format implementations. This document is descriptive; it does not replace the code-level capability definitions. In case of a discrepancy, the implementation and its tests take precedence.
