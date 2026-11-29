@@ -76,7 +76,7 @@ Parsing, layout, drawing, editing, and serialization are distinct processing sta
 | PowerPoint OOXML | .pptx .pptm .ppsx .ppsm .potx .potm | canvas | objectEdit | canvas | Object editing | .pptx |
 | PowerPoint 97–2003 | .ppt | canvas | objectEdit | canvas | Shape-text editing | No source-format write-back; export to .pptx |
 | PDF | .pdf | fixed | inkAnnotation | fixed | Reading, annotations, and forms | .pdf (incremental update) |
-| OFD | .ofd | fixed | inkAnnotation | fixed | Read-only; text selection where available | Not supported |
+| OFD | .ofd | fixed | inkAnnotation | fixed | Reading, annotations, and ink | .ofd (whole-package repack) |
 | DjVu | .djvu .djv | fixed | inkAnnotation | fixed | Read-only | Not supported |
 | CBZ | .cbz | fixed | inkAnnotation | fixed | Read-only | Not supported |
 | CBR | .cbr | fixed | inkAnnotation | fixed | Read-only | Not supported |
@@ -88,7 +88,7 @@ Parsing, layout, drawing, editing, and serialization are distinct processing sta
 
 1. **A capability tier does not imply that its engine is integrated.** Markdown, HTML, and plain text are registered in the flow world with a fullEdit capability ceiling, but currently use a static preview path and do not support in-editor editing. Opening, integration, and editability must be evaluated separately through capability checks such as Openable, Integrated, and Editable.
 2. **Editability does not guarantee source-format serialization.** DOC, MOBI, AZW3, LIT, and CHM are mapped to an OOXML content model when opened and produce DOCX on save. PPT and CSV also lack source-format write-back.
-3. **inkAnnotation is a capability ceiling, not a claim that every format implements every operation.** PDF currently implements annotations, ink, forms, and incremental saving. OFD, DjVu, CBZ, CBR, and PDG are primarily read-only rendering paths; unimplemented operations must be rejected explicitly by the server.
+3. **inkAnnotation is a capability ceiling, not a claim that every format implements every operation.** PDF currently implements annotations, ink, forms, and incremental saving, while OFD implements annotations, ink, and whole-package repack write-back. DjVu, CBZ, CBR, and PDG remain primarily read-only rendering paths. None of the four fixed-page formats wires up forms: formFill is always rejected as not integrated in the fixed-page world.
 
 ## 5. Document Worlds and Capability Tiers
 
@@ -188,6 +188,7 @@ Formats implementing the document.Office interface share common content-access a
 - OPC containers use lazy parsing and load XML or media parts on demand.
 - Preview generation can proceed page by page; layout invalidation can begin at the affected page.
 - XLSX, XLS, PPTX, and PDF have format-specific incremental or specialized writing paths. Exact behavior is determined by each implementation.
+- OFD is a ZIP container whose central directory sits at the end of the file, so it cannot append an incremental update the way PDF does; it can only repack the whole package. Unchanged members are copied as their original compressed streams, so "repack" is not "re-encode".
 
 ## 7. Format-Specific Capabilities
 
@@ -291,7 +292,13 @@ Formats implementing the document.Office interface share common content-access a
 - Parse ZIP containers, OFD.xml, document page indexes, and page content objects.
 - Replay text, path, and image objects. Documents with a text layer allow text selection and copying.
 - Support SVG, PNG, and JPG rendering, with export paths to PDF, DOCX, and HTML.
-- Annotation, forms, and document write-back are not currently supported.
+- Support highlight, underline, strikeout, squiggly, square, circle, and vector-ink annotations written to the in-package `Annots/Annot_0/Annot.xml`. The first write also registers `Annotations/@BaseLoc` in `Document.xml`.
+- Support document write-back. When the annotation table is unchanged, the bytes read at open time are returned as-is (byte-identical). When it has changed, the whole package is repacked: only the annotation member (plus `Document.xml` on the first write) is replaced, every other member is copied byte for byte as its original compressed stream, member order is preserved, and new members are appended at the end.
+- Before returning, the repacked output is parsed again and its page count is checked. A package that cannot be read back, or whose page count changed, fails the save instead of producing a half-written file.
+- Form filling is not wired up; `formFill` is rejected as not integrated in the fixed-page world.
+- Known cost 1: repacking necessarily changes the package bytes, so electronic-seal digests under `Signs/` no longer match. Editing and signing are mutually exclusive; unchanged members still keep identical compressed bytes.
+- Known cost 2: annotation `PageRef` uses a 1-based page ordinal, not the GB/T "page object identifier".
+- Coordinate convention: in-package annotation coordinates are page-local millimeters with a top-left origin and Y pointing down; display space uses points. Conversion happens only in `ofd.MMToPt` and `ofd.PtToMM` — different units, no Y flip.
 
 **DjVu**
 
@@ -357,11 +364,13 @@ Serialization and export have different semantics:
 | PPTX | Yes | PDF, HTML | Package serialization |
 | PPT | No | PPTX, PDF, HTML | Upgrade to PPTX |
 | PDF | Yes | DOCX, HTML, EPUB, MOBI | Incremental update |
-| OFD | No | DOCX, PDF, HTML | Currently read-only |
+| OFD | Yes (File ▸ Save) | DOCX, PDF, HTML | Whole-package repack; the export target list has no OFD self entry |
 | DjVu | No | Format-specific export paths | Not included in the unified Save As target list |
 | CBZ / CBR / PDG | No | Image output | No structured document-body export |
 
 Image output uses a separate target set. Whether a format supports image export and whether multiple pages can be packaged must be verified against the corresponding command and API.
+
+OFD's write-back entry point is File ▸ Save rather than Save As. The unified export target list only registers containers that a document can be edited into or converted to, and there is no "any document → OFD" writer in the repository; registering a self entry would only add a menu item that necessarily fails when clicked.
 
 ## 9. Editing Models and Consistency
 
@@ -372,7 +381,7 @@ Image output uses a separate target set. Whether a format supports image export 
 | flow | Text, paragraphs, layout, media, tables, annotations, and supported revision operations | Format-specific write-back or converted output |
 | grid | Cells, formulas, styles, row and column structure, charts, and print settings | Spreadsheet-specific serialization |
 | canvas | Shape text, object properties, images, slide structure, and themes | Presentation-specific serialization |
-| fixed | PDF annotations, ink, and form filling | PDF incremental update; other formats reject unsupported operations |
+| fixed | PDF annotations, ink, and form filling; OFD annotations and ink | PDF incremental update; OFD whole-package repack; DjVu, CBZ, CBR, and PDG reject unsupported operations |
 
 ### 9.2 Server-Side Consistency
 
@@ -499,7 +508,8 @@ Lazy package parsing, progressive layout, incremental invalidation, segmented pa
 - DOC, MOBI, AZW3, LIT, and CHM currently save as DOCX.
 - PPT does not support source-format write-back; export edited content to PPTX.
 - CSV does not support source-file write-back; export edited content to XLSX.
-- OFD, DjVu, CBZ, CBR, and PDG do not currently support document write-back.
+- DjVu, CBZ, CBR, and PDG do not currently support document write-back.
+- OFD supports whole-package repack write-back for annotations and ink, but repacking changes the package bytes, which invalidates the electronic seals inside the package.
 
 ### 14.2 Unsupported or Explicitly Rejected Inputs
 
@@ -525,6 +535,7 @@ Lazy package parsing, progressive layout, incremental invalidation, segmented pa
 | Fixed-page to flow conversion | Page layout becomes a text flow; the original visual layout cannot be guaranteed |
 | Flow to grid or canvas conversion | Semantics cannot be mapped completely between different models; only visible text may remain |
 | Solid RAR comics | Random access is limited; page dimensions may be normalized using the first page box |
+| OFD repack write-back | Package bytes change, so electronic-seal digests no longer match; unchanged members keep identical compressed bytes |
 | Other cross-format conversions | Preservation of fonts, styles, objects, and metadata depends on the source, target, and converter implementation |
 
 ### 14.4 SDK and Build Constraints
