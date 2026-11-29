@@ -9,6 +9,7 @@ The online edition is published through GitHub Pages. The manuscript, chapter na
 - **Online edition:** <https://jilieryuyi.github.io/penpilot/>
 - **English edition:** <https://jilieryuyi.github.io/penpilot/en/>
 - **Chinese edition:** <https://jilieryuyi.github.io/penpilot/>
+- **Kernel capabilities (English):** [penpilot-kernel-capabilities.en.md](https://github.com/jilieryuyi/penpilot/blob/main/penpilot-kernel-capabilities.en.md)
 - **Releases and downloads:** <https://github.com/jilieryuyi/penpilot/releases>
 
 [简体中文](README.md) | **English**
