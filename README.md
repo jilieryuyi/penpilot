@@ -1,5 +1,6 @@
 # penpilot
 
+[简体中文](README.md) | [English](README.en.md)
 《文档引擎：从文件解析到排版渲染与智能编辑》——以 Go 语言实现文档解析、版面计算、结构化编辑与文件回写等核心功能。在线阅读版由 GitHub Pages 发布，正文与配套资料均维护在本仓库中。
 
 在线阅读：<https://jilieryuyi.github.io/penpilot/>
