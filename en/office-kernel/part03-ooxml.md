@@ -577,7 +577,7 @@ Write-back must maintain four categories of information to preserve package inte
 1. **Part content** — the data being modified.
 2. **Relationships in `_rels`** — must be updated when parts are added or deleted.
 3. **`[Content_Types].xml`** — new parts must be declared.
-4. **Unknown nodes** — must be passed through unchanged.
+4. **Unknown nodes** — preserve their content and structure when their semantics are not understood; report fidelity loss explicitly if safe preservation is not possible.
 
 An error in any one of these areas may prevent Word from opening the generated file.
 
@@ -586,10 +586,10 @@ An error in any one of these areas may prevent Word from opening the generated f
 ```
 1. Open the original package; do not rebuild it from scratch.
 2. Replace only the bytes of modified parts.
-3. For a new part: write its bytes → add a relationship → add a ContentType Override.
+3. For a new part: write its bytes → add a relationship → ensure that an applicable content-type declaration exists in `[Content_Types].xml` (add a `Default` or `Override` when necessary).
 4. For a deleted part: remove its bytes → remove relationships → remove
    the Override when appropriate.
-5. Copy all other parts unchanged, including media and unrecognized XML.
+5. Retain all other unmodified parts, including media. For unknown XML that must be reserialized, preserve nodes, attributes and values as far as possible.
 6. Repackage. The original compression method may be reused; all parts
    do not need to be recompressed.
 ```
