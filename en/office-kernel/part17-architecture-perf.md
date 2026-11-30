@@ -731,7 +731,7 @@ In this sample, 15 pages and 56 images caused approximately 1.3 GB of allocation
 
 | Pitfall | Symptom | Verification |
 |---|---|---|
-| `alloc / input size > 20` | Strong signal of abnormal expansion | Calculate the ratio first |
+| `alloc / input size > 20` | A triage clue from this project's sample, not a universal threshold | Assess it alongside format structure, sample size and allocation profiles |
 | Allocation remains at a constant large scale regardless of input | A length field may be used incorrectly | Dump and inspect that field |
 | Force all images through one encoding path | Images are transcoded unnecessarily | Permit original-byte pass-through |
 | Optimize without checking for pathological behavior | Parameters are tuned around a bug | Ask whether the measured number is plausible |
@@ -920,10 +920,10 @@ The sample is `nvshen.pdf`: 1,316,582 bytes, 178 pages, a mixed text/image scann
 
 The final two metrics should be considered together:
 
-- **Total allocation fell by 70%, but the resident heap after GC remained almost unchanged** (13.96 → 14.17 MB). This indicates that the bottleneck was not how much memory remained live, but how much temporary garbage was created.
+- **Cumulative allocation fell by about 70%, while the post-GC heap figure in the report remained almost unchanged** (13.96 → 14.17 MB). A post-GC heap figure must not be equated with process RSS or operating-system resident memory. The result indicates a change in cumulative allocation behavior, not necessarily in the process's resident footprint.
 - Of the 468 million allocations before optimization, approximately **100 million were one-time objects created by per-pixel interface boxing**. They did not survive a GC cycle, but each incurred allocation and later collection costs.
 
-The relationship between `mallocs` and post-GC resident heap helps identify this behavior. When allocation count is extremely high but the post-GC heap is small (approximately 468 million allocations and 14 MB resident in this sample), many objects have short lifetimes. The optimization priority should be reducing allocation count, not merely reducing the amount of long-lived memory.
+The relationship between `mallocs` and post-GC heap usage can help characterize allocation behavior. A very high allocation count alongside a small post-GC heap figure (approximately 468 million allocations and 14 MB in this sample) is consistent with many short-lived objects. These two metrics alone do not identify their source; pprof data and the corresponding code paths are still required.
 
 ### Implementation: Staged A/B Tests with Attribution to Symbols
 
@@ -1437,13 +1437,13 @@ Capacity tests should cover both single-task limits and mixed workloads: for exa
 5. Incremental invalidation is **declared by the operation itself**, not inferred afterward. Both `Kind` and `BlockPath` are required.
 6. When defaults such as `nil` and `-1` also have valid business meanings, multiple layers may produce a silent failure even though each follows its local contract.
 7. Invalidation must account for asymmetric error costs: extra layout costs time; missing layout produces incorrect pages.
-8. The DOCX memory experiment reduced total allocation from **505 MB to 261 MB (−48%)**, while page count remained 121. `DecodeConfig` removed approximately 300 MB of unnecessary decoding work; the remaining 24% attributable to DOM construction is architectural.
-9. Performance analysis should first determine whether the baseline represents normal processing time or abnormal resource expansion. **`alloc / input size > 20` is a signal for further investigation.** The approximately 121-fold PPTX improvement primarily came from correcting a logic defect, not ordinary tuning.
+8. The historical report for the DOCX sample records a reduction in cumulative allocation from **505 MB to 261 MB (approximately −48%)**, with 121 pages processed in both cases. Replacing full image decoding with `DecodeConfig` accounted for approximately 300 MB less cumulative allocation. This is a measurement for a specific sample and environment; it does not establish the same gain for DOCX files in general.
+9. Performance analysis should first determine whether the baseline represents normal processing time or abnormal resource expansion. **In this project's measured samples, `alloc / input size > 20` was used as an empirical triage clue; it is not a universal threshold across formats or implementations.** The approximately 121-fold PPTX improvement primarily came from correcting a logic defect, not ordinary tuning.
 10. Performance gains should be classified as correction of pathological behavior, removal of redundant data conversion, or architectural change. This makes the next optimization priority clear.
 11. The 8.8-fold formula-engine difference was found through a control workload: the two formulas had the same structure and differed only in whether `Data!` was present. The purpose of the control should be recorded in the probe comment so that it is not accidentally removed.
 12. For performance tests on shared machines, measure metric variability first. When variability exceeds the expected gain, the metric can identify order-of-magnitude differences but should not be used to prove that an optimization succeeded.
 13. Some performance problems arise from evaluating local overhead too narrowly. **A wrapper type introduced to avoid one copy** may force the downstream code onto a generic slow path; **allocating for a rare feature in advance** may result in allocation followed immediately by release.
-14. Lazy initialization can reduce unnecessary allocations. Moving the condition check before the allocation can remove them from the execution path entirely. Interface boxing in high-frequency loops can also accumulate substantial overhead (approximately 100 million boxing operations across 178 pages; `mallocs` fell from 468 M to 3.98 M).
+14. Lazy initialization can avoid allocations on paths that do not need the resource. The historical PDF sample report records a reduction in allocation count from approximately 468 million to 3.98 million and attributes part of the original cost to per-pixel interface boxing. That attribution should be checked against the original pprof data and corresponding code revision; the total allocation count alone does not establish the number of boxing operations.
 15. When an external agent modifies a document, **the UI does not automatically know about it**. The built-in AI uses render frames; an external agent uses HTTP receipts. Neither path reaches the iframe directly, so a third stream is required to report state. It cannot reuse the layout stream because the layout pump runs only while it has subscribers.
 16. **Deduplication belongs at the receiver, not the server.** A monotonically increasing `revision` can be compared as an integer. The server reports facts (`dirtyFrom`, `geometry`, `reload`), allowing the same stream to handle local and external changes without the server tracking who made each change.
 17. “Do not distribute two files” does not mean “do not run two processes.” Merging executables reduces **distribution cost**; retaining two process layers provides **crash isolation**. The distribution unit and fault-isolation unit are different by design.
