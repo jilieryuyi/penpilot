@@ -25,7 +25,7 @@ This appendix consolidates the principal technical specifications, reference imp
 
 ## H.1 Citation and Versioning Conventions
 
-Technical conclusions in the main text and tables are classified into three categories:
+For key technical conclusions that may affect a reader's interpretation, the book recommends classifying the source into three categories and marking it at first use or in the relevant table. The absence of a marker does not mean a conclusion has been verified; supporting evidence should still be traceable to a standards clause, implementation version or experimental record.
 
 | Marker | Meaning | Interpretation |
 |---|---|---|
