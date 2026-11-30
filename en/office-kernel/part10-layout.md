@@ -317,7 +317,7 @@ Inline layout must handle more than ordinary text. It also needs to account for 
 | Element | Layout challenge |
 |---|---|
 | **Ruby (phonetic annotations)** | Both the base text and annotation occupy vertical space; their horizontal alignment must be calculated. |
-| **Bidi (bidirectional text)** | Apply the Unicode Bidirectional Algorithm to determine visual order, including mixed Arabic, Hebrew, numeric and Western text. |
+| **Bidi (bidirectional text)** | Resolve embedding levels and directions using the Unicode Bidirectional Algorithm, then reorder the display sequence by those levels; handle mixed Arabic, Hebrew, numeric and Western text. |
 | **Superscripts and subscripts** | Baseline offset plus font-size scaling; simply reducing the font size is insufficient. |
 | **Inline images** | Align to the baseline; image height affects line height. |
 | **Tab stops** | Support multiple types: left, right, center and decimal alignment. |
@@ -334,7 +334,7 @@ An inline image has its own dimensions and baseline-alignment parameters and may
 |---|---|---|
 | Calculate line height from text only | Image overflows | Take the maximum |
 | Do not include ruby height | Annotation is clipped | Include both upper and lower extents |
-| Reverse an entire bidi paragraph | Numbers are reversed as well | Segment by directional runs |
+| Reverse an entire bidi paragraph | Numbers and nested directional segments appear in the wrong order | Resolve levels and perform visual reordering under UAX #9 while preserving logical-text mappings for shaping |
 | Reduce only the font size for superscripts/subscripts | Position is incorrect | Apply baseline offset |
 
 ---
@@ -405,23 +405,23 @@ Table layout must coordinate column-width determination with the measurement of 
 
 | Mode | Source of column widths |
 |---|---|
-| **fixed** (`tblLayout=fixed`) | Use column widths in `tblGrid` directly |
+| **fixed** (`tblLayout=fixed`) | Build the shared grid from `tblGrid` and determine final dimensions using preferred widths such as `tblW`, `gridCol` and cell `tcW`; cell content normally does not expand the table |
 | **auto** | Calculate from content, then constrain by available width |
 
 ### Two-Pass Algorithm for Auto Layout
 
+The following is a simplified implementation heuristic, not the complete OOXML algorithm for automatic table layout. A conforming implementation must also account for table width, the shared grid, preferred cell widths, percentage widths, `noWrap` and other constraints:
+
 ```
 Pass 1:
-  For each column, calculate:
-    minimum width  = longest unbreakable segment
-    preferred width = full width without wrapping
+  Estimate each column's minimum and preferred widths from cell content,
+  break opportunities and width constraints.
 
 Pass 2:
-  If total width exceeds the available width:
-    shrink columns in proportion to preferred width,
-    but do not go below minimum width.
-  If even the minimum widths cannot fit:
-    allow overflow and record it.
+  Reconcile column widths within the available table width,
+  prioritizing mandatory constraints and preferred widths.
+  If the constraints cannot all be satisfied, apply and record
+  the implementation's overflow or compression policy.
 ```
 
 Vertical merging through `vMerge` affects row-height allocation. For a merged cell spanning multiple rows, the final height must be calculated from the content and constraints across the merged range. Row-height calculation should therefore establish base row heights first, then handle adjustments caused by cross-row merges. See `penpilot-docx-table-rowheight.md` and `penpilot-docx-vmerge-span-pagination.md`.
@@ -472,10 +472,13 @@ The position of a floating object is determined by its anchor, reference contain
 | `tight` | Text follows the shape contour |
 | `through` | Text can flow through the shape |
 | `topAndBottom` | Text flows above and below, not on the sides |
-| `behindDoc` | Behind text; does not affect line breaking |
-| `inFrontOfDoc` | In front of text |
+| `wrapNone` | Does not cause text wrapping based on the object's position |
+| `square` | Wrap around a rectangular boundary |
+| `tight` | Wrap around the object's contour |
+| `through` | Wrap around the contour, allowing text through its interior |
+| `topAndBottom` | Text flows only above and below the object |
 
-`behindDoc` and `inFrontOfDoc` place an object behind or in front of body content. They generally do not change body line breaking through a wrapping boundary. If a `behindDoc` object is incorrectly included in wrapping calculations, the body area may be reduced unnecessarily.
+`behindDoc` and `inFrontOfDoc` control the object's stacking order relative to document text; they are not wrapping modes. Whether an object changes the available text area is determined by its wrapping element (`wrapNone`, `wrapSquare`, `wrapTight`, `wrapThrough` or `wrapTopAndBottom`). The `behindDoc` attribute alone does not establish that an object is excluded from wrapping.
 
 ### `distT/B/L/R` and Positioning
 
@@ -509,7 +512,7 @@ In a `floatOnly` case—a paragraph containing a floating image but no ordinary 
 
 | Pitfall | Symptom | Verification |
 |---|---|---|
-| Include `behindDoc` in wrapping | Text across the page is pushed aside | Exclude it |
+| Infer wrapping behavior from `behindDoc` alone | Text overlaps the object or available width is wrong | Parse stacking and wrapping properties separately |
 | Calculate wrapping in one pass | Text overlaps the image | Use two passes |
 | Ignore `dist*` | Text touches the image | Apply distances |
 | Treat `floatOnly` as an empty paragraph | Image disappears | Derive height from the image |
@@ -554,10 +557,10 @@ A section can define paper size, orientation, margins, page-number format and he
 
 ```
 A new section may force a start on:
-  a new page, a new column or an even-numbered page.
+  a new page, a new column, an odd-numbered page or an even-numbered page.
 ```
 
-If a new section requires an odd-numbered page but the previous section ends at a position that does not satisfy the requirement, pagination must insert the corresponding blank page to preserve page order for duplex printing.
+If a new section requires an odd-numbered (`oddPage`) or even-numbered (`evenPage`) page but the previous section ends at a position that does not satisfy the requirement, pagination must insert the corresponding blank page to satisfy the requested page sequence.
 
 ### Implementation Risks and Verification
 
@@ -581,7 +584,7 @@ Multi-column layout involves more than calculating column widths. It must also h
 
 1. **Column balancing:** whether content fills columns sequentially or balances their heights depends on section properties and the selected layout strategy.
 2. **Column separator lines.**
-3. **Elements spanning columns:** tables and full-width images require `columnSpan` or a forced column break.
+3. **Elements spanning columns:** full-width images or tables require an explicit spanning strategy, such as switching to a single-column region through continuous section breaks. Do not assume that WordprocessingML provides a generic `columnSpan` property.
 
 ### Algorithm
 
@@ -592,9 +595,9 @@ Flow:
   fill the left column, then the right column;
   apply this sequential flow except where balancing is required.
 
-The final section may be balanced:
-  lay out all content first, then distribute it across columns
-  to achieve the target height.
+For a section configured for column balancing:
+  lay out its content first, then redistribute the columns
+  at the section boundary to achieve a balanced result.
 ```
 
 A specific issue occurs when DOCX combines multiple columns with tables: a table inside a multi-column region must use the available width of the current column; see `penpilot-docx-multicol-table.md`. The reason is that the table's available width is the **column width**, not the page width.
@@ -653,7 +656,7 @@ The format of `PAGE` (Roman numerals, “Page X”, etc.) is determined by the `
 |---|---|---|
 | Do not fall back when even-page content is absent | Even pages are blank | Fall back to default |
 | Evaluate fields only once | Page number displays as `{ PAGE }` or total page count is wrong | Use two passes |
-| Do not include header height in body space | Body overlaps the header | Include it in available height |
+| Fail to calculate header positioning separately from the body area | Header overlaps body text | Derive the body area from page margins and position headers/footers using their own offsets |
 | Ignore page-number format | Roman numerals become Arabic numbers | Read `pgNumType` |
 
 ---
@@ -1081,7 +1084,7 @@ This section describes a constraint-handling and verification framework for a pa
 3. Line breaking must consider candidate break points, punctuation restrictions and hanging punctuation. `fitprefix` can use binary search to determine the longest prefix that fits.
 4. Paragraph layout must handle indentation, line spacing and alignment separately, and distinguish an explicit zero value from an unset property.
 5. Automatic table layout coordinates column widths and content dimensions. Pagination must preserve the structural integrity of vertically merged cells.
-6. Floating-object positioning and text wrapping may require iterative calculation. A `behindDoc` object generally does not affect body line breaking.
+6. Floating-object positioning and text wrapping may require iterative calculation. Object stacking order and wrapping mode are separate properties and must be parsed independently.
 7. Pagination must handle paragraph-keep constraints, widow/orphan control and the different locations in which section properties may be stored.
 8. Page-number fields in headers and footers depend on pagination. If field dimensions affect pagination, the implementation may require a limited number of iterations.
 9. Incremental layout must determine invalidation propagation from the complete layout dependency graph. Silent-layout results are for interaction only and cannot replace final layout.
