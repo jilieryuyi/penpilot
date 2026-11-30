@@ -29,6 +29,8 @@ Unlike a static architecture description, an engineering evolution record reveal
 
 This chapter draws primarily on six categories of implementation materials and historical records. The code paths in the table identify the relevant implementations. The source files themselves are not bundled with the current book repository, so readers should verify them against the corresponding source-code revision.
 
+> **Evidence boundary:** The four performance reports listed below are not included in this book repository. The figures in Sections 18.4–18.7 are transcribed historical measurements; this edition does not provide enough material to reproduce them independently. Until the reports, sample identities, environment details and raw measurements are archived at a stable location, treat these figures as historical observations requiring external evidence, not as benchmark results with a complete evidence chain supplied by this book.
+
 | Record | What it documents |
 |---|---|
 | `examples/wasm/main.go` | WASM example entry point; runtime constraints and responsibility boundaries of the WASM era are discussed in Section 18.1 |
