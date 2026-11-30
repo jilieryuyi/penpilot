@@ -1013,6 +1013,67 @@ It is incorrect to describe “a break is allowed between any two Han characters
 A line-breaking test corpus should include combining marks, variation selectors, regional-indicator flags, ZWJ emoji sequences, Arabic joining, Indic scripts, mixed-direction text, mixed Chinese and Western punctuation, and long unbreakable runs. Tests should verify at least three properties: no break falls inside a prohibited cluster; line-width calculation uses metrics consistent with final rendering; and logical text extraction order is not confused with visual display order.
 
 
+## 11.15 Pagination Constraints, Layout Dependencies and Convergence Control {#ch-11-15}
+
+Pagination is not simply a matter of moving subsequent content to the next page when the remaining page height is insufficient. Keep-with-next rules, widow/orphan control, table-row splitting restrictions, floating-object anchors, section properties, and header/footer fields can jointly affect page boundaries. A local adjustment may therefore change the distribution of content on later pages and trigger further layout work.
+
+### Categories of Pagination Constraints
+
+| Constraint | Scope | Possible adjustment |
+|---|---|---|
+| Page break before/after a paragraph | Paragraph boundary | Forces a different page boundary |
+| Keep with next; keep lines together | Adjacent paragraphs or paragraph body | Moves content as a unit to the next page |
+| Widow/orphan control | First and last lines of a paragraph | Changes paragraph distribution across pages |
+| Table-row splitting policy | Table rows and cells | Moves a whole row or permits splitting |
+| Floating objects and text wrapping | Layout region near an anchor | Changes available line width and body height |
+| Headers, footers and page fields | Page-level content | May trigger relayout if field results affect dimensions |
+
+These constraints do not all have equal priority. An implementation should distinguish explicit format requirements, user settings and fallback policies adopted by the layout engine to prevent overflow. If constraints conflict, the conflict and the selected degradation rule should be recorded rather than repeatedly moving content without a termination condition.
+
+### Constraint-Resolution Pipeline
+
+One practical implementation separates pagination into candidate-boundary generation, constraint checking and boundary selection:
+
+1. Generate initial pagination candidates from paragraph line boxes, table row boxes and available page regions.
+2. Check each candidate against keep rules, widow/orphan control and table-splitting constraints.
+3. Adjust boundaries that violate constraints and update page assignments for affected objects.
+4. Recompute layout invalidated by changes to floating objects, wrapping regions or field results.
+5. Stop when constraints are satisfied, an explicit degradation condition is reached, or an iteration limit is triggered.
+
+A candidate boundary is not the final pagination result. The paginator must account for page capacity and constraints spanning multiple objects; it cannot simply accumulate paragraph heights independently.
+
+### Dependency Graphs and Invalidation Propagation
+
+Layout dependencies can be represented as a directed graph. For example, fonts and paragraph properties affect line boxes; line boxes determine paragraph height; paragraph height participates in pagination; and pagination affects page-number fields and headers or footers. The anchor position of a floating object may also affect the available width of nearby text.
+
+When an input changes, affected nodes should be marked through this dependency graph. The engine should neither recompute the entire document unconditionally nor restrict recalculation to the paragraph directly edited. Dependency edges must carry relevant context, such as page width, font metrics, section properties, wrapping mode and field values. If dependency information is incomplete, the invalidation range should be widened in favor of correctness.
+
+### Convergence and Degradation
+
+Layout involving pagination and floating objects can contain feedback relationships. To prevent malformed documents or conflicting constraints from causing unbounded iteration, the layout engine should define:
+
+- A maximum iteration count or computation budget;
+- A state summary for each iteration to detect repeated states;
+- Constraint priorities and deterministic conflict-resolution policies;
+- Diagnostic information and reproducible inputs when limits are exceeded.
+
+A repeated state can indicate that the current strategy has failed to converge. When the computation budget is exhausted, the engine should return an explicit incomplete-layout status rather than label an intermediate result as final. Degradation policies should be deterministic so that identical inputs under the same environment do not produce arbitrary pagination choices.
+
+### Verification
+
+Tests should cover combinations of constraints, not merely each property in isolation:
+
+- Keep rules combined with widow/orphan control;
+- Tables spanning pages with vertically merged cells;
+- Floating-object wrapping adjacent to a page boundary;
+- Page-field changes that alter header or footer dimensions;
+- Font substitution that changes line counts and propagates to later pages;
+- Mutually unsatisfiable constraint combinations and their deterministic degradation.
+
+Each test case should record the input document, font environment, page parameters, constraint set, final page boundaries and degradation records. In addition to visual output, verify text order, object assignment, table structure and relayout stability.
+
+This section describes a constraint-handling and verification framework for a paginator. It does not claim that the current implementation already uses a particular global constraint-solving algorithm.
+
 ## Chapter Summary
 
 1. The layout pipeline consists of multiple stages, each with different input dependencies and cache-invalidation conditions.
