@@ -13,7 +13,7 @@
   function findBlocks(root) {
     if (!root) return [];
     var selectors = [
-      /* Jekyll + Rouge 通常把语言类名放在外层 div，而不是 code 元素上 */
+      /* Jekyll + Rouge：语言类名可能位于 wrapper、pre 或 code */
       '.language-mermaid pre > code',
       '.lang-mermaid pre > code',
       'pre.language-mermaid > code',
@@ -21,12 +21,22 @@
       'pre > code.language-mermaid',
       'pre > code.lang-mermaid',
       'code.language-mermaid',
-      'code.lang-mermaid'
+      'code.lang-mermaid',
+      /* 兼容部分 Kramdown/Rouge 组合丢失 language-mermaid 类名的情况 */
+      'pre > code'
     ];
     var found = [];
     var seen = [];
     function add(code) {
-      if (code && seen.indexOf(code) === -1) {
+      if (!code) return;
+      var marked = code.matches && code.matches('.language-mermaid, .lang-mermaid') ||
+        (code.parentElement && code.parentElement.matches('pre.language-mermaid, pre.lang-mermaid')) ||
+        (code.closest && code.closest('.language-mermaid, .lang-mermaid'));
+      /* 类名缺失时，只按 Mermaid 的顶层声明识别，避免误处理普通代码块。 */
+      var source = (code.textContent || '').replace(/^\\s*(?:%%[^\\n]*\\n\\s*)*/, '');
+      var looksLikeMermaid = /^\\s*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|C4Context|C4Container|C4Component|C4Deployment)\\b/m.test(source);
+      if (!marked && !looksLikeMermaid) return;
+      if (seen.indexOf(code) === -1) {
         seen.push(code);
         found.push(code);
       }
