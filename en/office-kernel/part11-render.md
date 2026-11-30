@@ -257,9 +257,9 @@ Anti-aliasing should be selected according to content type and output target. Te
 The bitmap backend must determine **the resolution at which rendering occurs**:
 
 ```
-Screen:  devicePixelRatio × zoom
-Export:  user-specified DPI (300 / 600)
-Print:   printer DPI
+Screen:  device pixels = logical size (pt) × 96/72 × zoom × devicePixelRatio
+Export:  pixels = logical size (pt) × requested DPI / 72 (for example, 300 / 600 DPI)
+Print:   convert using the output resolution exposed by the printer and driver
 ```
 
 For high-resolution output, rasterize at the target resolution whenever possible. If only an existing bitmap can be enlarged, interpolation cannot recover details that were not retained during the original rendering.
@@ -559,13 +559,14 @@ A shared coordinate service should provide forward transforms, inverse transform
 
 ### Clipping and Graphics State
 
-A clipping region must identify its coordinate space and lifetime. Page clipping, viewport clipping and object-local clipping are different concepts. Nested clipping generally needs to be pushed and restored together with graphics state. If a drawing operation changes transforms, opacity, blend mode or clipping, it must restore that state before subsequent instructions execute.
+A clipping region must identify its coordinate space and lifetime. Page clipping, viewport clipping and object-local clipping are different concepts. Nested clipping generally intersects successive regions and must be pushed and restored together with graphics state. APIs such as Canvas `save()` / `restore()` and PDF `q` / `Q` can delimit state scopes, but backend state models are not identical. If a drawing operation changes transforms, opacity, blend mode or clipping, it must restore that state at the operation boundary to prevent state leakage into subsequent instructions.
 
 Off-screen cache keys should also include the clipping range, transform scale, color space, opacity/blend state and device-pixel ratio when these affect the result. If cached pixels use premultiplied alpha, the pixel format must also be part of the cache contract. An object ID alone is not sufficient to reuse rendered output across different zoom levels or output devices.
 
 ### Verification
 
 - Test forward-and-inverse coordinate round trips for translation, scaling, rotation and combinations;
+- Verify screen and export resolution conversions: pt to CSS px uses 96/72, while pt to target-DPI pixels uses DPI/72;
 - Cover fractional scaling, different DPIs, page rotation and scroll offsets;
 - Verify nested clipping intersections, state restoration and boundary pixels;
 - Use the same transform parameters for selection rectangles, text baselines and hit points;
