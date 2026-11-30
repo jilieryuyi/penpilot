@@ -742,4 +742,6 @@ ui/package-lock.json   packages[""].version
 9. 门禁必须用 **`Openable()`**；`cellEdit` 与 `objectEdit` 互不包含。
 10. 通过 `ipcRenderer.invoke` 实现的 IPC 调用应按 Promise 处理；发布构建应确保产物版本信息一致。
 
+11. 编辑操作应以语义操作和事务为边界，保证复合修改的原子性；撤销与重做必须覆盖实际受影响的结构和资源。保存过程还应区分已保存修订与当前内存修订，协作撤销则需要单独处理冲突。
+
 下一章讲怎么证明上面这些都对：[第十四章 工程质量保障与验证方法](part13-methodology.html)。
