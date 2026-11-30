@@ -45,7 +45,7 @@ A container generally does not define the document semantics of the data it hold
 
 | Container | Representative formats | Structural reading cost |
 |---|---|---|
-| ZIP | DOCX / XLSX / PPTX / EPUB / ODT / CBZ / PDG / encrypted OOXML packages | Very low (central directory and DEFLATE) |
+| ZIP | DOCX / XLSX / PPTX / EPUB / ODT / CBZ / PDG / encrypted OOXML packages | Low (the central directory enumerates members; reading member contents requires on-demand decompression) |
 | CFB (OLE2 Compound File) | DOC / XLS / PPT / encrypted OOXML | Moderate (FAT / MiniFAT / directory tree) |
 | PalmDB | MOBI / AZW / PRC / AZW3 | Low (record table) |
 | ITSF | CHM / CHW | Low |
@@ -123,7 +123,7 @@ The reference project classifies document layout in the `capability` package int
 The layout model should be identified before parsing and editing begin because it determines three aspects of the implementation:
 
 1. **Engine.** Flow documents require a layout engine; grid documents require cell-oriented drawing; canvas documents use absolute positioning; fixed documents use page images and content-stream interpretation.
-2. **Capability ceiling.** A fixed-layout document may support read-only access and annotations. Incremental PDF updates can append objects but do not reflow the original content stream. Canvas documents support object editing; grid documents support cell editing. Flow documents generally support a broader range of content and layout editing, while the actual scope for every model is constrained by its data representation.
+2. **Editing boundaries.** A fixed-layout document is not reflowed like a flow document, but that does not mean it is limited to read-only access or annotations. Depending on the format and implementation, PDF workflows may support form filling, annotations, page operations or edits to content objects. Incremental updates can append objects and use a new cross-reference structure to supersede earlier objects. Whether existing content can be modified, and what the visual result will be, depends on the object structure and editing implementation. Canvas documents commonly support object editing; grid documents support cell editing; flow documents generally support broader content and layout editing. Actual capabilities must be stated in terms of the format and implementation.
 3. **Operation-set inclusion.** `cellEdit` and `objectEdit` are incomparable, but both are strict subsets of `fullEdit`. The front end should use the `allowedOps` list to control available actions rather than independently deriving permissions from a capability tier.
 
 **Layout model and file-format family are separate classification axes.** For example:
@@ -235,13 +235,13 @@ The following matrix summarizes the principal technical characteristics of the f
 | **XLS** | CFB + `Workbook` / `Book` stream | CFB | None | RC4/XOR |  | grid | ★★★★ | Incremental |
 | **PPTX** | ZIP + `ppt/` member | ZIP/OPC | DEFLATE | Agile |  | canvas | ★★★ |  |
 | **PPT** | CFB + `PowerPoint Document` | CFB | None | RC4/XOR |  | canvas | ★★★★ | →PPTX |
-| **PDF** | `%PDF-` (leading newline or BOM may be present) | Native syntax | Flate/LZW/DCT/JPX/JBIG2/CCITT | RC4/AES |  | fixed | ★★★★★ | Incremental |
+| **PDF** | `%PDF-` header (some readers may tolerate leading bytes; this is not a normative format feature) | Native syntax | Flate/LZW/DCT/JPX/JBIG2/CCITT | RC4/AES |  | fixed | ★★★★★ | Incremental |
 | **DjVu** | `AT&T` + `FORM` + `DJVU` / `DJVM` | IFF | BZZ/IW44/JB2 | — | Optional | fixed | ★★★★ |  |
-| **CBZ** | ZIP (**extension is required for identification**) | ZIP | DEFLATE | — |  | fixed | ★ |  |
+| **CBZ** | ZIP + image members; extension is a useful hint (no dedicated mandatory magic number) | ZIP | DEFLATE | — |  | fixed | ★ |  |
 | **CBR** | `Rar!\x1a\x07` | RAR | Proprietary RAR | `-hp` header encryption |  | fixed | ★★ |  |
 | **PDG** | ZIP/RAR containing mostly `.pdg` files, or a single page image | ZIP/RAR | Standard image data per page | — |  | fixed | ★★ |  |
-| **EPUB** | ZIP + `META-INF/container.xml` or `mimetype` | ZIP/OCF | DEFLATE | Font obfuscation |  | flow | ★★ |  |
-| **ODT / OTT** | ZIP first member begins with `mimetype` | ZIP/OCF | DEFLATE | — |  | flow | ★★ |  |
+| **EPUB** | ZIP + `META-INF/container.xml`; a valid OCF package must also satisfy the `mimetype` requirements | ZIP/OCF | STORE (`mimetype`) + DEFLATE (other members may be compressed) | Font obfuscation |  | flow | ★★ |  |
+| **ODT / OTT** | ZIP first member is `mimetype`, identifying the ODF text document or template | ZIP/OCF | STORE (`mimetype`) + DEFLATE (other members may be compressed) | — |  | flow | ★★ |  |
 | **MOBI** | PDB: `BOOK` at offset 60 + `MOBI` at 64, and not KF8 | PalmDB | PalmDOC / HUFF-CDIC | DRM (unsupported) |  | flow | ★★★★ | →DOCX |
 | **AZW3** | PDB + valid `FileVersion=8` / `BOUNDARY` / `EXTH 121` | PalmDB | MOBI + Fragment records | DRM (unsupported) |  | flow | ★★★★★ | →DOCX |
 | **LIT** | `ITOLITLS` | ITOLITLS | LZX | DRM (unsupported) |  | flow | ★★★★ | →DOCX |
@@ -258,7 +258,7 @@ The following matrix summarizes the principal technical characteristics of the f
 Two qualifications are important when reading this matrix:
 
 1. **The absence of a dedicated magic number does not make a format unidentifiable.** DOCX has no magic number, but its ZIP member table provides the identifying evidence. CBZ is more difficult: like DOCX, it can use ZIP, so the outer byte structure is not fundamentally different. Identification usually requires both the extension and internal member characteristics.
-2. **The complexity rating is unrelated to file size.** An FB2 file may contain only 20 lines yet require L2 parsing. A single incorrect sentinel check for `EXTH 121` in AZW3 can cause a readable legacy book to be rejected as unopenable.
+2. **The star ratings are the author's estimates of the engineering effort required to implement the capabilities listed here. They are not defined by the file-format specifications and are not cross-project benchmarks.** An FB2 file may contain only 20 lines yet require L2 parsing. A single incorrect sentinel check for `EXTH 121` in AZW3 can cause a readable legacy book to be rejected as unopenable.
 
 ---
 
@@ -341,8 +341,8 @@ The detection order and the two exceptions are implemented in `source.go`. Const
 ```go
 // fileHeadProbe is the maximum prefix length read by type sniffing.
 //
-// All magic-number checks fit within the first 32 bytes (ZIP 4 / OLE2 8 /
-// PDF 32 / RTF 5 / DjVu 16 / PDB 78). The 64 KiB limit leaves room for
+// Most fixed signatures can be checked within the first 32 bytes. The PalmDB/PDB
+// header check requires reading at least through offset 78. The 64 KiB limit leaves room for
 // prefix-based checks such as FB2 and HTML. Full-file checks such as CSV
 // column consistency and Markdown/Text encoding statistics use Bytes().
 ```
