@@ -63,10 +63,11 @@ The companion document-engine codebase uses `*_test.go` tests with numeric asser
 Floating-point coordinates require a tolerance:
 
 ```
-abs(got - want) <= 0.01   // pt
+abs(got - want) <= max(absTol, relTol * max(abs(got), abs(want)))
+// Choose absTol and relTol for this metric and test environment
 ```
 
-Do not compare floating-point values using exact equality. When determining whether a value is effectively zero, use a tolerance appropriate to the application. For example, a small floating-point rounding error may prevent an indentation value that should be treated as zero from passing an exact-equality check.
+Do not compare floating-point values using exact equality. A single value such as `0.01 pt` should not be treated as a universal tolerance for every metric. Choose tolerances according to coordinate units, the algorithm's error budget, output precision and test environment. An absolute and a relative tolerance can be combined: the absolute tolerance dominates near zero, while the relative tolerance prevents the threshold from becoming disconnected from the magnitude of larger values. For discrete assertions such as page-boundary decisions or object intersection, widening a floating-point tolerance must not conceal a logical error.
 
 ### Appropriate Use of Visual Regression
 
