@@ -57,7 +57,7 @@ OEBPS/*.xhtml                 ← 正文
 | 结构 | 作用 | 陷阱 |
 |---|---|---|
 | `<metadata>` | 标题/作者/语言/标识符 | `dc:identifier` 有多个时，要靠 `<meta refines>` 找 primary |
-| `<manifest>` | id → href → media-type | href 是**相对于 OPF 的路径**，要做 `path.Join` |
+| `<manifest>` | id → href → media-type | href 是**相对于 OPF 包文档的 URL 引用**；应按 URL/IRI 基准解析规则解析，再映射为 ZIP 成员路径，不能直接用 `path.Join` 代替 |
 | `<spine>` | 阅读顺序（idref 列表） | `linear="no"` 的不算正文流程 |
 | `<guide>` | 旧版阅读入口导航 | 已弃用，但部分出版物仍包含该结构 |
 
@@ -66,11 +66,12 @@ OEBPS/*.xhtml                 ← 正文
 EPUB2 用 `toc.ncx`（`navMap` → `navPoint` 嵌套），EPUB3 用 `nav.xhtml`（`<nav epub:type="toc">` 里的 `<ol>`）。
 
 ```
-优先 nav.xhtml（若有），否则 toc.ncx
-两者章节结构不同时，以 spine 为准重建
+EPUB 2：由 spine 的 toc 属性指向 NCX
+EPUB 3：由 manifest 中 properties="nav" 的项目标识导航文档
+spine 决定阅读顺序；nav/NCX 提供目录层级，两者职责不同
 ```
 
-仅根据目录文件是否存在，无法判断其是否为当前有效的导航来源。EPUB 3 文件可能保留兼容用途的 `toc.ncx`，但实际导航结构应结合包文档中的引用关系及 EPUB 版本要求判断。
+仅根据 `nav.xhtml` 或 `toc.ncx` 是否存在，无法判断其是否为当前有效的导航来源。EPUB 2 通过 `spine` 的 `toc` 属性关联 NCX；EPUB 3 通过 `manifest` 项目的 `properties="nav"` 标识导航文档。`spine` 定义线性阅读顺序，导航文档描述目录层级，不能在二者不一致时简单用 `spine` 重建目录树。
 
 ### 渲染路径
 
@@ -221,7 +222,7 @@ MOBI7 正文中的图片通常通过记录索引引用独立的图片数据记�
 | 不截断 `textLength` | 末尾乱码 | 截断 |
 | `recindex` 从 0 算 | 图片全错一张 | 从 1 开始 |
 | `textEncoding` 当 UTF-8 | 西文变乱码 | 读字段 |
-| EXTH 长度不跳过填充 | 后续字段全错 | 每条 4 字节对齐 |
+| EXTH 长度或尾部填充处理错误 | 后续字段错位 | 按记录长度顺序读取；仅在整个 EXTH 区块末尾处理 4 字节对齐填充 |
 
 ### 工程实现分析：记录级错误隔离机制
 
