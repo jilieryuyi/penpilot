@@ -142,6 +142,34 @@ The saved result does not necessarily have to be byte-for-byte identical to the 
 
 Use **structural comparison** to determine whether content and relationships have been preserved, rather than relying only on byte comparison; see [10.3]({{ '/en/office-kernel/part09-model.html#ch-10-3' | relative_url }}).
 
+### Package-Level OPC Consistency Checks
+
+A DOCX file is not merely a collection of XML files. It is an OPC package composed of parts, content-type declarations and relationships. Therefore, a locally valid XML modification does not prove that the package remains valid. The save process should check at least the following constraints:
+
+1. **Part reachability:** starting from the package root relationships, the main document part and its required dependencies can be located.
+2. **Relationship integrity:** every internal relationship target exists as a package part. External relationships must be treated as external targets, not as package paths.
+3. **Content-type consistency:** each added or replaced part has the appropriate default or override content type.
+4. **Identifier scope:** relationship IDs are unique within their relationship part, and references use IDs present in the corresponding relationship table.
+5. **Resource-reference integrity:** references to images, charts, themes, styles, comments and other resources are not broken by renaming or deleting parts.
+6. **Reopenability:** the saved file can be unpacked and parsed again, and passes the required structural checks.
+
+Relationship-ID uniqueness is scoped to a relationship part; it is not a package-wide global-uniqueness requirement. The same ID string may appear in different relationship parts.
+
+A useful validation sequence has three stages: validate local XML and relationship consistency, validate package-level reference closure, and finally reopen the file through an independent read path. If validation uses only the writer's own parsing logic, a defect shared by the reader and writer may produce a false positive.
+
+### Conditions for Selecting a Save Strategy
+
+“Minimal change” is not an absolute rule for every editing operation. It depends on whether original parts are retained, whether modified nodes can be located reliably, and whether a local update affects other parts. The following conditions can guide the choice of save granularity:
+
+| Condition | Preferred strategy | Main risk |
+|---|---|---|
+| Only existing text or properties change, and node mapping is reliable | Local update | Incorrect namespace, text escaping or node-boundary handling |
+| Paragraph or table structure changes while relationships remain reusable | Rewrite affected XML parts | Loss of unmodeled nodes and extension attributes |
+| Multiple parts must be added, removed or rebuilt | Package-level update | Incomplete content types, relationships or resource references |
+| Cross-format conversion is required, or source-format information is unavailable | Explicit conversion/export path | Semantic degradation and irreversible loss |
+
+The save operation should also isolate failures. A writer should not corrupt the original data held by a session before a successful commit. Write the output to a temporary target, complete package-level validation, and only then replace the final target. For overwrite operations, the temporary and final files should be on the same file system if atomic rename is relied upon. If the target environment cannot provide that guarantee, the actual commit semantics must be documented.
+
 ### Implementation Risks and Verification
 
 | Pitfall | Symptom | Verification |
