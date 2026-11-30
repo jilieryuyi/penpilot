@@ -770,4 +770,6 @@ The version registry, migration chain and validation report described here are m
 7. Numbering combines **two-level references, nine hierarchy levels and deeper-level counter resets**.
 8. **Selector indexes and hit-map indexes must be maintained separately.** Semantic addresses should use stable IDs and connect to layout positions through explicit mappings.
 
+9. **The internal model version is distinct from the external file-format and transport-protocol versions.** Migrations should follow explicit version paths and verify preservation or rejection of unknown information, as well as failure handling.
+
 The next chapter turns semantic content into pages: [Chapter 11 — Document Layout Engine Design and Implementation]({{ '/en/office-kernel/part10-layout.html' | relative_url }}).
