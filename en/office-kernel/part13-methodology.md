@@ -228,11 +228,13 @@ Without a comparable performance baseline, it is impossible to determine whether
 ### Procedure
 
 ```
-1. Establish a baseline with go test -bench. Record allocation count,
-   allocated bytes and ns/op.
+1. Establish a baseline with `go test -bench . -benchmem`. Record
+   `ns/op`, `B/op` and `allocs/op`; use `-count` for repeated runs.
 2. Use pprof to analyze CPU and memory-allocation hot spots.
 3. Change one principal factor per iteration.
-4. Re-run tests with the same environment and sample conditions.
+4. Re-run tests with the same environment and sample conditions. Use
+   `benchstat` to compare repeated results where appropriate, and record
+   the Go version, build flags, `GOMAXPROCS`, concurrent load and cache state.
 5. Record test conditions and results in *_perf_report.md.
 ```
 
@@ -268,7 +270,7 @@ These relationships are preliminary diagnostic indicators, not substitutes for m
 | Pitfall | Symptom | Verification |
 |---|---|---|
 | Optimize without a baseline | It is impossible to tell whether performance improved | Benchmark first |
-| Inspect only ns/op | Garbage-collection pauses cause unstable behavior | Inspect allocations and P99 |
+| Inspect only `ns/op` | Averages hide tail latency or allocation pressure | Inspect `B/op`, `allocs/op` and GC metrics; use a separate latency sampler or histogram when P95/P99 is required |
 | Extrapolate from small samples | Large documents remain slow | Use realistic large samples |
 | Omit numeric results from reports | The same work must be repeated later | Maintain `*_perf_report.md` |
 
@@ -392,14 +394,14 @@ At package level, the rule is “unchanged part bytes should remain unchanged.�
 func PassthroughEncoded(raw []byte) (mime string, ok bool)
 ```
 
-In the PPTX test sample, the pass-through path took approximately 1/121 of the baseline time:
+A historical test record for one PPTX sample reported that the pass-through path took approximately 1/121 of the baseline time. Because the corresponding raw performance report is not archived with this manuscript, the figures below are historical observations, not performance guarantees for other documents, machines or versions:
 
 | Metric | Transcoding path (baseline) | Pass-through path | Change |
 |---|---:|---:|---:|
 | `wall_ms` | 29,979 | **247** | −99.2% |
 | `total_alloc_mb` | 1,331 | **92.8** | −93.0% |
 
-The pprof profile shows that the main costs were concentrated in the following calls: `image/png.(*Encoder).Encode` accumulated **1,383.19 MB**, `base64.EncodeToString` **511.28 MB**, and `flate.findMatch` **12.53 s**.
+The historical pprof record attributed substantial costs to `image/png.(*Encoder).Encode` (**1,383.19 MB** cumulative), `base64.EncodeToString` (**511.28 MB**) and `flate.findMatch` (**12.53 s**). These values must be interpreted using the original profile's sample type, cumulative-versus-self metric and capture interval. Without the report, they should not be used to calculate the precise end-to-end contribution of each call.
 
 The main overhead came from unnecessary image decoding, resampling, re-encoding and Base64 conversion:
 
@@ -413,7 +415,7 @@ The main overhead came from unnecessary image decoding, resampling, re-encoding 
 | EMF / WMF / SVG | The browser does not support these formats in the required path; rasterization must be performed on the Go side |
 | Extremely large images exceeding the absolute pixel limit | Dimensions must be limited first, or decoding may cause out-of-memory failure |
 
-The project uses `imageFormatByContent` (`docx/image_format.go:17`) to identify image formats. The function was changed from full decoding to a combination of `bytes.TrimSpace` and `image.DecodeConfig`, which reads format information without allocating the complete pixel buffer merely to identify the format. The performance measurements were:
+The project uses `imageFormatByContent` (`docx/image_format.go:17`) to identify image formats. The function was changed from full decoding to a combination of `bytes.TrimSpace` and `image.DecodeConfig`, which reads format information without allocating the complete pixel buffer merely to identify the format. The following figures come from historical records. Until the raw report, sample and runtime environment are archived, they should be treated as observations requiring verification:
 
 ```
 image.NewYCbCr   317.69 MB → 10.57 MB   (−96.7%)
@@ -429,7 +431,8 @@ var paintCmdSlicePool = sync.Pool{ New: func() any {
     s := make([]PaintCmd, 0, 32); return &s } }
 
 func releasePaintCmds(p *[]PaintCmd) {
-    for i := range *p { (*p)[i] = nil }   // set each element to nil
+    var zero PaintCmd
+    for i := range *p { (*p)[i] = zero } // clear references held by each element
     *p = (*p)[:0]
     paintCmdSlicePool.Put(p)
 }
@@ -446,7 +449,7 @@ func releaseLayoutRuns(p *[]layoutRun) {
 
 The two pools use different release strategies because their slice elements have different reference characteristics:
 
-- `PaintCmd` may contain references to images, fonts or resource tables. If the backing array retains those references, an object in the pool may extend the lifetime of the referenced resources before it is reused or collected.
+- `PaintCmd` may contain references to images, fonts or resource tables. If the backing array retains those references, an object in the pool may extend the lifetime of the referenced resources before it is reused or collected. Assigning the zero value works for any Go element type; assigning `nil` directly is valid only for nil-able types such as pointers, interfaces, slices, maps, functions and channels.
 - If `layoutRun` is confirmed to be a value type without references, clearing every element generally does not release other objects.
 
 > **Decision criterion:** Inspect whether pooled elements or their fields contain pointers, slices, interfaces or other references. If the backing array may retain references to large objects, clear the relevant elements before returning it to the pool. If the elements contain no such references, per-element clearing is unnecessary for object release.
@@ -788,5 +791,7 @@ Before publication, inspect every percentage, speedup factor, elapsed-time figur
 6. **Zero-copy is a correctness concern as well as a performance optimization.** Unmodified entries should retain their compressed bytes through `CreateRaw`/`OpenRaw`; otherwise, byte-level comparisons become unreliable.
 7. **Whether pooled elements need clearing depends on whether they retain references to external objects.** Cache budgets may be based on time, entry count or bytes, and eviction is not the same as invalidation.
 8. Multiple hosts should share a single command-dispatch and capability-decision entry point. The default behavior and propagation of keyboard events must follow the command execution policy explicitly.
+9. Untrusted documents require resource budgets across parsing, decompression, rendering and export, together with tests for failure isolation and cleanup after cancellation.
+10. Performance and fidelity claims should link to sample hashes, code revisions, runtime environments, measurement definitions and per-run raw data. When evidence is insufficient, downgrade the claim to an observation or design expectation.
 
 Volume III concludes here. The next section begins **Volume IV: The AI-Native Document Kernel and Implementation Challenges**. [Chapter 15]({{ '/en/office-kernel/part14-ai-bridge.html' | relative_url }}) examines the bridge between a deterministic kernel and probabilistic models.
