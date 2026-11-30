@@ -33,8 +33,8 @@
         (code.parentElement && code.parentElement.matches('pre.language-mermaid, pre.lang-mermaid')) ||
         (code.closest && code.closest('.language-mermaid, .lang-mermaid'));
       /* 类名缺失时，只按 Mermaid 的顶层声明识别，避免误处理普通代码块。 */
-      var source = (code.textContent || '').replace(/^\\s*(?:%%[^\\n]*\\n\\s*)*/, '');
-      var looksLikeMermaid = /^\\s*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|C4Context|C4Container|C4Component|C4Deployment)\\b/m.test(source);
+      var source = (code.textContent || '').replace(/^\s*(?:%%[^\n]*\n\s*)*/, '');
+      var looksLikeMermaid = /^\s*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|C4Context|C4Container|C4Component|C4Deployment)\b/m.test(source);
       if (!marked && !looksLikeMermaid) return;
       if (seen.indexOf(code) === -1) {
         seen.push(code);
