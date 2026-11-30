@@ -1382,6 +1382,50 @@ External integrations must therefore preserve an explicit security boundary. Pro
 
 ---
 
+## 18.9 Task Resource Governance and Service Runtime Boundaries {#ch-18-9}
+
+When a document kernel expands from a single-user desktop application to server-side or multi-host environments, the performance problem is no longer limited to the latency of one parse or layout operation. It also includes resource contention between tasks, cancellation propagation, queue buildup and fault isolation. If every request shares an unbounded queue and global cache, one oversized document can consume memory and execution time needed by other sessions.
+
+### Per-Task Budgets
+
+Resource budgets should be explicit inputs to a document task rather than unrelated constants scattered across parsers. A budget may include:
+
+| Budget | Constrained resource | Behavior when exceeded |
+|---|---|---|
+| Input | Original file and total external-resource bytes | Reject the input or require segmented ingestion |
+| Decompression | Total decompressed bytes, entry count and nesting depth | Abort the task and release intermediate resources |
+| Computation | CPU time, wall-clock time and parsing depth | Cancel the task and record the stage |
+| Memory | Per-task peak memory and cache occupancy | Evict reconstructible caches or terminate the task |
+| Output | Page count, total pixels and export size | Stop generation and return an explicit partial-result status |
+| Concurrency | Per-session and global active-task counts | Queue, reject or apply backpressure |
+
+Task budgets and service-level budgets must be layered. A task staying within its limit does not mean that the aggregate of many concurrent tasks is safe. Conversely, free memory at the process level does not imply that an individual task may consume resources without limit. The scheduler should enforce per-task quotas, per-session quotas and process-wide limits.
+
+### Cancellation Propagation and Resource Ownership
+
+Cancellation must propagate through the call chain to the component doing the actual work. Returning a cancellation response at the HTTP layer does not prove that ZIP decompression, image decoding, font loading or layout loops have stopped. Long-running loops should check cancellation at reasonable intervals; blocking I/O should use cancellable interfaces or bounded timeouts.
+
+Resource release should follow ownership boundaries. Temporary files, decoded buffers and intermediate objects owned by a task should be released when that task ends. Shared font data and immutable resources should instead be managed through reference counting, lifecycle management or bounded caches. Cancellation must not indiscriminately clear global caches, because one task's cancellation could otherwise affect other sessions.
+
+### Queue Backpressure and Cache Isolation
+
+A server should avoid an unbounded task queue. Queue length, wait time and task weights should be observable. Once thresholds are reached, apply backpressure through rejection, delayed admission or reduced concurrency. Parsing, layout and rendering have different resource profiles; separate worker pools can prevent CPU-heavy tasks from occupying all workers and delaying lightweight queries.
+
+Caches should also have explicit sharing scopes:
+
+- **Process-wide shared caches:** suitable for immutable font data or format metadata that can safely be reused across sessions;
+- **Session-scoped caches:** suitable for layout and semantic indexes bound to a particular document revision;
+- **Task-local temporary caches:** suitable for parser intermediates and one-off rendering resources.
+
+A session-cache key must include enough information to identify the document revision and layout environment. Caching only by file path or object ID can return stale results after external file replacement, font-environment changes or revision advancement.
+
+### Observability and Capacity Verification
+
+At minimum, record task queue time, parsing duration, time to first page, full-layout duration, rendering duration, peak memory, decompressed bytes, cache hit rate, cancellation rate and budget-rejection count. Metric labels should remain low-cardinality. Do not use file paths, user identifiers or arbitrary document names as Prometheus labels.
+
+Capacity tests should cover both single-task limits and mixed workloads: for example, submit many small documents concurrently alongside a small number of large documents, then observe tail latency, queue wait, memory peaks and cancellation response time. Throughput and concurrency figures are comparable only when the workload model, runtime environment and resource limits are specified.
+
+
 ## Chapter Summary
 
 1. **Migration changed where computation executes, not the semantics of processing.** The move from WASM to the server retained the LDL2 wire protocol, allowing the front-end replay logic to remain. The server must provide `WireVersion`, and the front end must validate it.
