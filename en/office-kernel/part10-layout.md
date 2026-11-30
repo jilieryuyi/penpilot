@@ -1088,4 +1088,6 @@ This section describes a constraint-handling and verification framework for a pa
 10. Grid layout can prioritize visible regions. Different layout models can share lower-level capabilities, but their layout rules still require separate implementations.
 11. Performance analysis should distinguish algorithmic or data-path defects, redundant data conversions and architectural overhead. Measurement variability must be checked before performance gains are claimed.
 
+12. Pagination is governed by interacting paragraph, table, floating-object and page-field constraints. A layout engine should track dependency invalidation and define explicit iteration limits and conflict-degradation behavior.
+
 The next chapter turns structured boxes into pixels: [Chapter 12 — Document Graphics Rendering and Output Backends]({{ '/en/office-kernel/part11-render.html' | relative_url }}).
