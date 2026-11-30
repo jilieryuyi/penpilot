@@ -79,7 +79,10 @@
 
   function renderOne(code, index) {
     if (!code || code.getAttribute('data-mermaid-rendered') === '1' ||
+        code.getAttribute('data-mermaid-rendering') === '1' ||
         code.getAttribute('data-mermaid-failed') === '1') return;
+    code.removeAttribute('data-mermaid-queued');
+    code.setAttribute('data-mermaid-rendering', '1');
     var pre = code.parentNode;
     if (!pre || !pre.parentNode) return;
     var source = code.textContent;
@@ -93,9 +96,13 @@
       box.innerHTML = result.svg;
       box.removeAttribute('data-pending');
       box.classList.add('is-rendered');
+      code.removeAttribute('data-mermaid-rendering');
+      code.setAttribute('data-mermaid-rendered', '1');
       if (result.bindFunctions) result.bindFunctions(box);
     }).catch(function (error) {
       if (window.console) console.warn('[mermaid] 图表渲染失败：', error);
+      code.removeAttribute('data-mermaid-rendering');
+      code.removeAttribute('data-mermaid-rendered');
       var restored = document.createElement('pre');
       restored.className = 'mermaid-fallback';
       var restoredCode = document.createElement('code');
@@ -117,14 +124,19 @@
   function flush() {
     if (!loaded || !window.mermaid) return;
     var batch = queue.splice(0);
-    batch.forEach(function (code, index) { renderOne(code, index); });
+    batch.forEach(function (code, index) {
+      code.removeAttribute('data-mermaid-queued');
+      renderOne(code, index);
+    });
   }
 
   window.renderMermaidIn = function (root) {
     findBlocks(root || document).forEach(function (code) {
       if (code.getAttribute('data-mermaid-rendered') !== '1' &&
+          code.getAttribute('data-mermaid-rendering') !== '1' &&
+          code.getAttribute('data-mermaid-queued') !== '1' &&
           code.getAttribute('data-mermaid-failed') !== '1') {
-        code.setAttribute('data-mermaid-rendered', '1');
+        code.setAttribute('data-mermaid-queued', '1');
         queue.push(code);
       }
     });
