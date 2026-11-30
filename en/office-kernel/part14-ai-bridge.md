@@ -32,7 +32,7 @@ This chapter examines the responsibilities of two components:
 - **Document kernel:** provides deterministic structured operations, parameter validation, execution control and result verification.
 - **Language model:** handles intent interpretation, operation planning and generation of structured parameters.
 
-The system must ensure that every model-generated operation is validated by the kernel before execution. If an operation fails, the kernel should return an explicit, diagnosable error so that an unverified modification is not written to the target file.
+Model-generated operations must pass layered validation before execution. JSON Schema checks data shape, types and declared value constraints; it does not prove that an operation matches the user's intent, nor does it replace authorization, target-object, document-version or business-rule checks. The kernel should also verify that the target document and expected revision still match before applying a change. Failures must return clear, diagnosable errors.
 
 > **Concept reference:** The division between a deterministic kernel and probabilistic models is described in [Core Concept 7]({{ '/en/office-kernel/mental-models.html#mm-7' | relative_url }}).
 
@@ -168,8 +168,8 @@ The system must therefore distinguish three types of address information, used r
 
 | Address | Question answered | Stability | Invalidation condition |
 |---|---|---|---|
-| **Content hash** (session identity) | “**Which document content** are we discussing?” | Very high; unchanged bytes produce the same hash | File is saved with changed bytes |
-| **Semantic selector** (node address) | “**Which location** in the document?” | High; does not drift with ordinary edits | Node is deleted |
+| **Document identity and content fingerprint** | “Which **logical document** is this, and does its content match the requested version?” | Document ID is stable during the lifecycle; content hash is stable only while bytes remain unchanged | Identity is replaced; content changes |
+| **Semantic selector** (node address) | “**Which location** in the document?” | Depends on persistent node-ID policy; text selectors may be ambiguous | Node deletion, recreation or changed match conditions |
 | **Geometry** (hit map / page box) | “**Which position** on the screen?” | Very low | Any re-layout |
 
 The key constraint is: **the three address types must be queried through their corresponding interfaces and must not be mixed**. Document identity selects the session, the content fingerprint verifies a version, the semantic selector locates a node, and geometry locates a page or screen position. This is the AI-specific application of the distinction already introduced in [10.7]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }}).
