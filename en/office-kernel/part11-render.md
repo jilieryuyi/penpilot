@@ -68,11 +68,14 @@ When inputs and resources are fixed, layout results can be converted into a disp
 ### Layers
 
 ```
-layer 0: page background and table shading
-layer 1: body text and borders
-layer 2: images
-layer 3: floating objects (inFrontOfDoc)
-layer 4: comments, highlights and selection boxes (interaction layer)
+The drawing order must be determined jointly by document stacking semantics and the interaction-layer policy; it should not be fixed solely by object type. For example:
+
+- Page backgrounds and objects placed behind text;
+- Text, borders and inline images in the document flow;
+- Anchored floating objects positioned according to their anchors and wrapping rules, with `behindDoc` and `inFrontOfDoc` handled separately;
+- Interaction overlays such as annotations, highlights, selections and handles.
+
+The same object type may occur at different stacking levels. The display-list model must preserve source-document order and stacking relationships.
 ```
 
 Layering helps control the scope of redraw operations. For example, if the page background and its transformation have not changed, the rendered background layer may be reused. Whether a layer can be redrawn independently also depends on occlusion, blending and clipping relationships between layers.
@@ -82,7 +85,7 @@ Layering helps control the scope of redraw operations. For example, if the page 
 | Pitfall | Symptom | Verification |
 |---|---|---|
 | Backend reads layout results directly | Adding a backend requires another interpretation of the layout model | Isolate the display list |
-| No useful drawing groups | Redraw scope is difficult to control | Organize layers by content and update frequency |
+| Fixed layers based only on object type | Floating-object stacking order is wrong | Preserve source order and object stacking semantics |
 | Store absolute pixels in each Op | Scaling causes blur | Store pt and transformation matrices |
 
 ### Engineering Analysis: What Does a Real Op Look Like?
@@ -335,6 +338,12 @@ When Canvas dimensions exceed implementation limits, creation may fail, drawing 
 
 Thumbnails can use a lower output resolution to reduce rasterization cost. Whether anti-aliasing should be disabled depends on zoom and graphic content. If a thumbnail must accurately reflect page breaks and object positions, it should still use the same layout results as formal output.
 
+### Transparency, Blending and Color Spaces
+
+Pixel compositing depends not only on color values but also on the alpha representation and color space. If an internal buffer uses premultiplied alpha, its color channels have already been multiplied by alpha. When it is combined with a non-premultiplied image, conversion must occur at a clearly defined boundary; otherwise, translucent edges may develop dark or bright fringes. Blending must also specify the color space in which it occurs. Encoded sRGB values must not be treated as equivalent to linear-light intensities.
+
+PDF, SVG, Canvas and print devices do not provide identical support for color spaces, transparency groups and blend modes. Each output backend should define its policies for transparency flattening, color profiles and unsupported blend modes. Regression samples should include translucent overlays, soft masks and different background colors.
+
 ### Implementation Risks and Verification
 
 | Pitfall | Symptom | Verification |
@@ -361,7 +370,7 @@ PDF export involves several stages, including object organization, cross-referen
 2. For each page: create the /Pages tree and the page's /Contents stream.
 3. Fonts: organize /Font objects by font resource and glyph usage;
    embed full fonts or subsets as required.
-4. Images: create an XObject for each image resource.
+4. Images: organize reusable Image XObjects by image data, color space and decoding parameters; page content streams reference them by resource name.
 5. Write the xref table; offsets must be exact.
 6. Write the trailer and startxref.
 ```
@@ -552,7 +561,7 @@ A shared coordinate service should provide forward transforms, inverse transform
 
 A clipping region must identify its coordinate space and lifetime. Page clipping, viewport clipping and object-local clipping are different concepts. Nested clipping generally needs to be pushed and restored together with graphics state. If a drawing operation changes transforms, opacity, blend mode or clipping, it must restore that state before subsequent instructions execute.
 
-Off-screen cache keys should also include the clipping range, transform scale, color space and device-pixel ratio when these affect the result. An object ID alone is not sufficient to reuse rendered output across different zoom levels or output devices.
+Off-screen cache keys should also include the clipping range, transform scale, color space, opacity/blend state and device-pixel ratio when these affect the result. If cached pixels use premultiplied alpha, the pixel format must also be part of the cache contract. An object ID alone is not sufficient to reuse rendered output across different zoom levels or output devices.
 
 ### Verification
 
