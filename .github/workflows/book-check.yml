@@ -30,7 +30,11 @@ jobs:
       - name: 链接与锚点校验
         run: python tools/verify_links.py
 
-      # 3) 真构建一次：让 Liquid 语法错、_data 引用错当场失败，
+      # 本地图片、脚本、样式表与媒体资源路径必须真实存在。
+      - name: 图片与静态资源路径校验
+        run: python tools/verify_assets.py
+
+      # 4) 真构建一次：让 Liquid 语法错、_data 引用错当场失败，
       #    而不是等 Pages 静默降级成旧页面。
       - name: Jekyll 构建（Liquid 错误即失败）
         uses: actions/jekyll-build-pages@v1
@@ -38,7 +42,7 @@ jobs:
           source: ./
           destination: ./_site
 
-      # 4) 产物断言：旧口径不许随构建产物一起上线。
+      # 5) 产物断言：旧口径不许随构建产物一起上线。
       #    这几条都是真实上线过的错：页脚写「8 卷」、统计写「附录 A–G」。
       - name: 构建产物禁止出现过期表述
         run: |
