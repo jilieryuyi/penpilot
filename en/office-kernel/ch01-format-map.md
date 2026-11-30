@@ -255,6 +255,8 @@ The following matrix summarizes the principal technical characteristics of the f
 | **EMF** | ` EMF` at offset 40 | Record stream | RLE | — | Extractable | fixed (CLI only) | ★★★ |  |
 | **WMF** | `D7 CD C6 9A` (placeable) or standard header | Record stream | RLE | — | Extractable | fixed (CLI only) | ★★★ |  |
 
+The identifiers in this matrix are signals used by this project for preliminary dispatch; they do not constitute complete format validation. Matching a ZIP signature, member name or text prefix establishes only a candidate type. The parser must still validate container boundaries, required parts, relationship targets and the relevant content structures. For formats that rely on filename extensions, the extension must not replace content inspection.
+
 Two qualifications are important when reading this matrix:
 
 1. **The absence of a dedicated magic number does not make a format unidentifiable.** DOCX has no magic number, but its ZIP member table provides the identifying evidence. CBZ is more difficult: like DOCX, it can use ZIP, so the outer byte structure is not fundamentally different. Identification usually requires both the extension and internal member characteristics.
