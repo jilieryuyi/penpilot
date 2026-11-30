@@ -88,7 +88,7 @@ Parsing, layout, drawing, editing, and serialization are distinct processing sta
 
 1. **A capability tier does not imply that its engine is integrated.** Markdown, HTML, and plain text are registered in the flow world with a fullEdit capability ceiling, but currently use a static preview path and do not support in-editor editing. Opening, integration, and editability must be evaluated separately through capability checks such as Openable, Integrated, and Editable.
 2. **Editability does not guarantee source-format serialization.** DOC, MOBI, AZW3, LIT, and CHM are mapped to an OOXML content model when opened and produce DOCX on save. PPT and CSV also lack source-format write-back.
-3. **inkAnnotation is a capability ceiling, not a claim that every format implements every operation.** PDF currently implements annotations, ink, forms, and incremental saving, while OFD implements annotations, ink, and whole-package repack write-back. DjVu, CBZ, CBR, and PDG remain primarily read-only rendering paths. None of the four fixed-page formats wires up forms: formFill is always rejected as not integrated in the fixed-page world.
+3. **inkAnnotation is a capability ceiling, not a claim that every format implements every operation.** PDF currently implements annotations, ink, forms, and incremental saving, while OFD implements annotations, ink, and whole-package repack write-back. DjVu, CBZ, CBR, and PDG remain primarily read-only rendering paths. Form filling is implemented for PDF only; OFD, DjVu, CBZ, CBR, and PDG do not currently integrate this capability. A formFill request for these formats is rejected with not_integrated.
 
 ## 5. Document Worlds and Capability Tiers
 
