@@ -637,6 +637,70 @@ Indexes may change when content is inserted or deleted. Identifiers can preserve
 
 ---
 
+## 10.8 Model Invariants and Consistency Validation {#ch-10-8}
+
+A unified document model must define more than element types and fields. It must also specify the constraints that every valid document instance is required to satisfy. These constraints are known as model invariants. If invariants are maintained only implicitly by parsers or editors, new format adapters, batch-edit APIs and serializers can easily develop inconsistent behavior.
+
+### Core Invariants
+
+| Constraint | Example invariant | Risk when violated |
+|---|---|---|
+| Identity uniqueness | Element IDs are unique within their defined scope, and references resolve unambiguously | An edit operation targets the wrong object |
+| Tree structure | A child has one valid parent; illegal cycles are rejected; container-child types are compatible | Traversal, serialization or recursive editing fails |
+| Ordering semantics | Paragraphs, table rows, cells and text fragments retain meaningful order | Content order changes |
+| Relationship closure | References to images, charts, hyperlinks and comment anchors resolve, or are explicitly marked external/unresolved | Saved files contain dangling references |
+| Style resolution | Inheritance chains terminate; cycles are detected; direct and inherited formatting follow a defined precedence | The same content receives inconsistent presentation |
+| Text boundaries | Selector offsets use an explicit unit and do not split prohibited encoding or glyph boundaries | Caret, selection and edit positions drift |
+| Extension data | Unknown extension data has a defined namespace and preservation policy | Unknown attributes are silently overwritten or discarded |
+
+Distinguish format requirements, invariants of the unified model and product policies. For example, resolvable relationship targets are a model-integrity requirement; whether unknown extensions are preserved is a compatibility policy. These concerns should not be conflated.
+
+### Validation Stages and Responsibilities
+
+A single full validation at save time is insufficient. Different stages have different information available, so validation should be layered:
+
+1. **Parsing:** validate basic input structure, resource references, nesting depth and required fields. Content permitted by the format but not yet supported by the model should follow an explicit extension-preservation or downgrade path.
+2. **Editing:** validate local preconditions for each operation, such as target existence, parent-child compatibility and reference updates.
+3. **Transaction commit:** check consistency of affected objects and relationships so that a batch cannot leave a partially updated state.
+4. **Serialization:** validate output-format constraints, including identifier scope, required relationships, content types and target-format expressibility.
+5. **Reopening:** verify the saved result through an independent read path, reducing the risk that reader and writer share the same defect and produce a false positive.
+
+Large documents may use incremental validation followed by full validation according to policy. Incremental validation must establish that it covers the dependency closure affected by the change. If the impact cannot be determined, validation should expand to a wider scope rather than assume that unchecked areas remain valid.
+
+### Validation Results Should Be More Than a Boolean
+
+Production systems need to distinguish errors, warnings and cases that could not be verified. A traceable validation result should include a rule identifier, severity, object address, error origin and whether processing may continue. The following is an illustrative interface shape, not a type currently implemented in the repository:
+
+~~~go
+type ValidationIssue struct {
+    RuleID   string
+    Severity string
+    Address  string
+    Message  string
+}
+
+type ValidationReport struct {
+    Valid  bool
+    Issues []ValidationIssue
+}
+~~~
+
+The Valid field can only describe the outcome of rules that were actually executed; it cannot replace coverage information. If some extension nodes were not recognized, the report should identify the unverified scope. “Validation passed” must not be interpreted as “all semantics were verified.”
+
+### Testing Strategy
+
+Model invariants are well suited to a combination of unit, property-based and mutation testing:
+
+- For every element type, construct minimal valid and invalid samples.
+- Serialize and deserialize randomly generated valid models, then compare their structures.
+- Verify identity uniqueness and relationship closure after insert, delete, move and merge operations.
+- Generate cycles in style-inheritance chains and verify that detection terminates.
+- Round-trip unknown extension fields and confirm that the declared preservation policy is followed.
+- Apply mutation testing to the validator and ensure that removing a critical check causes a test failure.
+
+A test report should state which rules were executed, which were skipped because of format or capability limits, and which model version was used. This allows “model is valid”, “format is writable” and “round-trip fidelity is achieved” to remain separate, verifiable conclusions.
+
+
 ## Chapter Summary
 
 1. **The semantic layer is the authoritative representation of document content; the layout layer contains derived results.** Layout results must not replace the semantic model.
