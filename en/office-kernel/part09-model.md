@@ -701,6 +701,64 @@ Model invariants are well suited to a combination of unit, property-based and mu
 A test report should state which rules were executed, which were skipped because of format or capability limits, and which model version was used. This allows “model is valid”, “format is writable” and “round-trip fidelity is achieved” to remain separate, verifiable conclusions.
 
 
+## 10.9 Model Evolution and Compatibility Migrations {#ch-10-9}
+
+A unified document model evolves as format coverage, editing capabilities and product requirements change. Adding fields, extending enumerations, restructuring nodes or changing semantic interpretation can affect persisted data, front-end/back-end contracts and the ability to reopen historical documents. Model versioning therefore cannot rely solely on the current Go struct definitions. It must be an identifiable, verifiable and migratable part of the protocol.
+
+### Version Boundaries
+
+At least four version dimensions should be distinguished:
+
+| Version dimension | Managed scope | Typical changes |
+|---|---|---|
+| File-format version | External specifications and extensions | OOXML specification versions, namespaces or extension parts |
+| Internal model version | Nodes and attributes in the document IR | New node types, attribute types or relationships |
+| Transport-protocol version | Front-end/back-end JSON contract | Field names, nullability, enumeration values and defaults |
+| Persistence version | Data stored on disk or in a database | Indexes, metadata and migration records |
+
+These versions are related, but should not be collapsed into a single number. A file conforming to a particular external format version is not necessarily restricted to one internal model version. Likewise, a transport-protocol upgrade does not automatically require a change to document semantics.
+
+### Compatibility Categories
+
+Compatibility claims must identify both direction and caller:
+
+- **Backward read compatibility**: a new version can read data produced by an older version.
+- **Forward read compatibility**: an older version can safely preserve or explicitly reject newer data rather than silently discarding it.
+- **Write compatibility**: output continues to satisfy the target protocol or format constraints.
+- **Semantic compatibility**: field meanings and defaults do not change in ways that callers cannot detect.
+
+Adding an optional field is generally easier to make compatible than changing the meaning of an existing field. Making an optional field mandatory, changing the meaning of an enumeration value, or reusing an old field for different semantics are high-risk protocol changes. Successful JSON parsing alone does not establish semantic compatibility.
+
+### Migration Strategy
+
+Migration should use explicit, testable version paths rather than temporary compatibility checks scattered throughout business logic. A typical flow is:
+
+```text
+Read data
+  → Identify source version
+  → Check whether the version is supported
+  → Apply migrations in order
+  → Validate model invariants after migration
+  → Deliver the current-version model
+```
+
+Migration functions should be deterministic where possible and state whether they mutate data in place. When unknown fields must be preserved, they should be carried forward as opaque data. If an older or newer version cannot safely interpret a field, it must not silently map that field to an approximate semantic equivalent. On failure, retain the original input or a transactional copy so that partially migrated data is not exposed.
+
+### Verification and Release Requirements
+
+Every model-version change should include at least:
+
+1. A field-level and semantic change log between versions;
+2. Migration tests using samples from older versions;
+3. Preservation or rejection tests for unknown fields, enumerations and nodes;
+4. Model-invariant checks before and after migration;
+5. Chained-migration and repeated-execution tests;
+6. Front-end/back-end protocol compatibility tests.
+
+If a migration is not idempotent, its execution boundary must be explicit, with version markers or transaction records preventing accidental reapplication. Content that cannot be migrated automatically should produce a diagnosable compatibility error rather than a superficially successful but semantically incomplete document.
+
+The version registry, migration chain and validation report described here are model-governance design requirements. Whether the repository already provides a complete migration framework must be established from its implementation and tests.
+
 ## Chapter Summary
 
 1. **The semantic layer is the authoritative representation of document content; the layout layer contains derived results.** Layout results must not replace the semantic model.
