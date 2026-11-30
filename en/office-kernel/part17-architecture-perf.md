@@ -916,11 +916,11 @@ The sample is `nvshen.pdf`: 1,316,582 bytes, 178 pages, a mixed text/image scann
 | Allocation count per round | **468,270,409** | **3,978,575** | **−99.15%** |
 | GC cycles | 350 | 122 (steady state 57–59) | −65% |
 | Peak resident heap | 62.8 MB | 34.2 MB | −45.5% |
-| **Resident heap after GC** | **13.96 MB** | **14.17 MB** | **Approximately unchanged** |
+| **Post-GC heap usage (report metric)** | **13.96 MB** | **14.17 MB** | **Approximately unchanged** |
 
 The final two metrics should be considered together:
 
-- **Cumulative allocation fell by about 70%, while the post-GC heap figure in the report remained almost unchanged** (13.96 → 14.17 MB). A post-GC heap figure must not be equated with process RSS or operating-system resident memory. The result indicates a change in cumulative allocation behavior, not necessarily in the process's resident footprint.
+- **Cumulative allocation fell by about 70%, while the post-GC heap figure in the report remained almost unchanged** (13.96 → 14.17 MB). This indicates a change in cumulative allocation behavior, not necessarily in the process's resident footprint. A post-GC heap figure must not be equated with process RSS or operating-system resident memory. The result indicates a change in cumulative allocation behavior, not necessarily in the process's resident footprint.
 - Of the 468 million allocations before optimization, approximately **100 million were one-time objects created by per-pixel interface boxing**. They did not survive a GC cycle, but each incurred allocation and later collection costs.
 
 The relationship between `mallocs` and post-GC heap usage can help characterize allocation behavior. A very high allocation count alongside a small post-GC heap figure (approximately 468 million allocations and 14 MB in this sample) is consistent with many short-lived objects. These two metrics alone do not identify their source; pprof data and the corresponding code paths are still required.
