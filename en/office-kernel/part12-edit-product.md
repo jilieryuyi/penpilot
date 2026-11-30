@@ -259,11 +259,11 @@ Hit testing maps page coordinates to a text position in the document. The final 
 2. Locate the target page from page-layout geometry, then identify
    the candidate line using line-box geometry.
 3. Locate the candidate run within that line using its geometric bounds.
-4. Use glyph positions or character-width information to determine
-   the nearest character gap.
+4. Use caret stops supplied by the layout engine, together with their
+   logical text offsets, to determine the insertion position.
 ```
 
-These four steps are **hierarchical location**, not “four binary searches.” In the current implementation, page, line and run levels use geometric-range checks. At the run level, the implementation scans in reverse drawing order to handle overlapping content. Character gaps are determined from glyph midpoints; see [12.1, Op]({{ '/en/office-kernel/part11-render.html#ch-12-1' | relative_url }}).
+These four steps are **hierarchical location**, not “four binary searches.” In the current implementation, page, line and run levels use geometric-range checks. At the run level, the implementation scans in reverse drawing order to handle overlapping content. Character gaps should be determined from caret stops supplied by the layout engine, not by assuming a one-to-one mapping between glyphs and characters. The visual order of bidirectional text may differ from logical text order, and a ligature may represent multiple characters with one glyph. Hit testing must return a logical text offset with an explicitly defined index unit and boundary affinity.
 
 For the line lengths commonly encountered in this project, a linear glyph scan may be sufficient for interactive performance. If prefix sums or an index structure are introduced, avoid rebuilding them for every hit test. The choice should be based on actual document sizes and performance measurements.
 
@@ -317,29 +317,33 @@ The direction of the hit-test loop and the drawing order are two sides of the sa
 The “choose the nearer gap” rule is implemented as follows:
 
 ```go
-if len(r.Glyphs) > 0 {
-    for _, g := range r.Glyphs {
-        if x < g.X+g.W/2 {
-            return g.Offset
+// CaretStops are supplied by the layout engine and sorted by visual x.
+// TextOffset always refers to the logical text sequence.
+// One logical offset may have multiple visual stops at bidi boundaries.
+if len(r.CaretStops) > 0 {
+    for i := 0; i+1 < len(r.CaretStops); i++ {
+        left, right := r.CaretStops[i], r.CaretStops[i+1]
+        if x < (left.X+right.X)/2 {
+            return left.TextOffset
         }
     }
-    return r.Glyphs[len(r.Glyphs)-1].Offset + 1
+    return r.CaretStops[len(r.CaretStops)-1].TextOffset
 }
 ```
 
 Two details matter:
 
-1. The criterion is `g.X + g.W/2`, not whether the point falls inside the glyph rectangle. A midpoint test can assign the gap between two glyphs to the preceding glyph; a containment test cannot.
-2. The final result is `Offset + 1`. If the click is to the right of the final glyph, the caret should be **after the final character**, not before it. Without `+1`, the final character may never be included when selecting a word at the end of a line.
+1. The hit-test criterion should operate on caret stops ordered by visual position, rather than assuming that the glyph array maps one-to-one to logical characters. In bidirectional text, visually adjacent stops may have non-monotonic logical offsets.
+2. The final position must come from the final caret stop supplied by the layout engine; it cannot be derived unconditionally as `Offset + 1`. Glyph offsets may count UTF-8 bytes, Unicode code points, UTF-16 code units or another declared unit. Ligatures, combining sequences and extended grapheme clusters also mean that one glyph step is not necessarily one user-perceived character.
 
-If `Glyphs` is empty (the run has a width but no per-glyph positions), the code falls back to a proportional estimate:
+If the layout engine does not provide caret stops, a proportional estimate based on run width and code-point count can only be an explicitly marked low-precision fallback. It cannot correctly handle varying glyph advances, bidirectional text, ligatures or combining sequences. The illustrative fallback is:
 
 ```go
 frac := (x - r.X) / r.W
 return int(float64(len([]rune(r.Text)))*frac + 0.5)
 ```
 
-`+ 0.5` is a simple way to round to the nearest gap. `len([]rune(...))`, rather than `len(...)`, is used because **character count is not byte count**: one Chinese character occupies three bytes in UTF-8. This is a fallback path with lower precision than the glyph table.
+`len([]rune(...))` counts Unicode code points, not user-perceived grapheme clusters or UTF-16 code units. The proportional estimate avoids treating UTF-8 byte count as character count, but it does not provide the index mapping required for precise editing. Production implementations should use caret stops from the layout engine and convert logical offsets to the index space defined by the editing model.
 
 #### 3. Page level: multi-column pages invalidate the assumption that y is monotonic
 
@@ -503,7 +507,7 @@ The repository's `collab/` package uses OT. This choice is related to the curren
 ```
 Unstable: insert at offset 5       ← after another insertion, 5 is no longer
                                       the same position
-Stable:   insert after run_id=17, offset=5
+More stable addressing: identify the insertion point with stable text/node IDs and left/right anchors, together with a version or operation sequence; for example, `insert between left_id=17 and right_id=18`
 ```
 
 Therefore, `Element.ID` in [10.2]({{ '/en/office-kernel/part09-model.html#ch-10-2' | relative_url }}) should be stable and unique in collaborative scenarios. IDs may be generated by the client or assigned by the server. The choice should consider collision probability, offline editing and the allocation protocol; neither method should be treated as the only possible solution.
@@ -711,7 +715,7 @@ For example, “insert text into a paragraph” should specify the insertion pos
 
 ### Transaction Boundaries and Atomicity
 
-A compound edit may involve several low-level changes, such as deleting a selection, splitting text runs, inserting a new run and updating relationships. Before commit, the transaction should validate all preconditions and update the model, revision and affected derived state within one atomic boundary.
+A compound edit may involve several low-level changes, such as deleting a selection, splitting text runs, inserting a new run and updating relationships. Before commit, the transaction should validate all preconditions and atomically commit the semantic model and its revision. Derived state such as indexes, pagination and layout may be rebuilt or invalidated after the commit under that revision, but readers must not observe results that are inconsistent with the new model.
 
 If a transaction fails, the system must restore the pre-commit state. It must not leave modified nodes alongside stale indexes or resource references. Large operations may be computed in batches, but their externally visible commit boundaries must remain explicit. If partial commits are permitted, they should be defined as separate transactions rather than implicit partial success.
 
