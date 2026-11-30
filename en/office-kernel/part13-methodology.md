@@ -696,6 +696,51 @@ The difference between the two criteria is:
 
 ---
 
+## 14.7 Security Boundaries and Resource Limits for Document Inputs {#ch-14-7}
+
+A document-processing engine should not assume that input files are trusted. Office documents, PDFs, ebooks and archive containers may contain malformed structures, oversized resources, recursive references or content that triggers parser defects. The objective of secure design is not to recover every malformed file. It is to bound input complexity and processing cost, isolate failures and prevent one task from damaging the host process or other tasks.
+
+### Threat Surfaces and Defensive Layers
+
+| Input or processing stage | Main risk | Recommended control |
+|---|---|---|
+| ZIP/OPC container | ZIP bombs, excessive entries, path traversal and duplicate entries | Bound entry count, per-entry and total decompressed size, and compression ratio; normalize paths and reject targets outside the package root |
+| XML parsing | External entities, entity expansion, deep nesting and oversized text nodes | Disable external entities and network access; limit depth, node count and text length |
+| PDF object graph | Cyclic references, object-stream expansion and recursive parsing | Set object-visit budgets, recursion limits and decoded-data limits |
+| Images and fonts | Oversized dimensions and memory amplification during decoding | Validate dimensions, multiplication overflow and total byte budgets before allocating pixel buffers |
+| External relationships and links | Unexpected network access and protocol abuse | Do not fetch external resources automatically; require explicit host authorization and target restrictions |
+| Temporary files and export paths | Path traversal, symlink substitution and overwriting unintended files | Use controlled temporary directories, path normalization and safe file-creation semantics |
+
+Compression ratio alone is not a sufficient ZIP-bomb detector. An attacker may use many small files, nested containers or expensive parsing structures to evade a single threshold. Bound compressed input size, total decompressed size, entry count, individual entry size, nesting depth and parsing time together. Check for integer overflow before every cumulative addition or multiplication.
+
+### Resource Budgets and Failure Isolation
+
+Resource limits should cover the entire document task, not just individual parser functions. A unified task context should constrain at least:
+
+- Input bytes and cumulative decompressed bytes;
+- Container entries, XML nodes, PDF objects and recursion depth;
+- Total image pixels, decoded font bytes and cache occupancy;
+- Total time spent parsing, laying out, rendering and exporting;
+- Temporary storage and concurrent task count.
+
+Budget exhaustion should return a distinguishable error, such as input limit exceeded, decompression budget exhausted, recursion limit exceeded or task cancelled. Do not disguise a resource-limit error as “unsupported file format”; callers need to know whether to reject the input, adjust policy or retry later.
+
+For untrusted documents, in-process timeouts and cancellation do not fully replace operating-system isolation. If the parser includes native libraries, complex decoders or legacy compatibility code, high-risk processing can run in a restricted child process with limits on memory, CPU, filesystem access and network permissions. After the child exits, the host must reclaim temporary resources and associate the failure with the specific task so that other sessions remain unaffected.
+
+### Security Testing and Admission Criteria
+
+Security tests should cover valid samples, boundary cases and deliberately malformed or hostile samples. In addition to format correctness, verify that resource limits are enforced:
+
+1. For excessive entry counts, extreme compression ratios and nested archives, verify termination within the configured budget.
+2. For package entries containing path-traversal segments, verify that output paths cannot escape the target directory.
+3. For external entities, external relationships and malicious URLs, verify that parsing performs no unauthorized network access.
+4. For extreme image dimensions and malformed font tables, verify that overflow checks occur before memory allocation.
+5. For deeply nested structures, cyclic references and truncated files, verify diagnosable errors without loss of process control.
+6. For cancelled and timed-out tasks, verify release of goroutines, file handles, temporary files and cache references.
+
+Record sample hashes, construction methods, resource budgets, runtime environment and observed peaks. For hostile samples in a public repository, prefer storing generators or minimized reproductions, and assess the risks of distributing the original payload.
+
+
 ## Chapter Summary
 
 1. Fidelity tests should **assert semantic and layout metrics** (Y coordinates, line counts and page boundaries). Screenshots are supplementary; floating-point values require tolerances.
