@@ -295,7 +295,7 @@ Formats implementing the document.Office interface share common content-access a
 - Support highlight, underline, strikeout, squiggly, square, circle, and vector-ink annotations written to the in-package `Annots/Annot_0/Annot.xml`. The first write also registers `Annotations/@BaseLoc` in `Document.xml`.
 - Support document write-back. When the annotation table is unchanged, the bytes read at open time are returned as-is (byte-identical). When it has changed, the whole package is repacked: only the annotation member (plus `Document.xml` on the first write) is replaced, every other member is copied byte for byte as its original compressed stream, member order is preserved, and new members are appended at the end.
 - Before returning, the repacked output is parsed again and its page count is checked. A package that cannot be read back, or whose page count changed, fails the save instead of producing a half-written file.
-- Form filling is not wired up; `formFill` is rejected as not integrated in the fixed-page world.
+- OFD form filling is not implemented; a `formFill` request for OFD is rejected with `not_integrated`. This limitation does not apply to PDF AcroForm forms.
 - Known cost 1: repacking necessarily changes the package bytes, so electronic-seal digests under `Signs/` no longer match. Editing and signing are mutually exclusive; unchanged members still keep identical compressed bytes.
 - Known cost 2: annotation `PageRef` uses a 1-based page ordinal, not the GB/T "page object identifier".
 - Coordinate convention: in-package annotation coordinates are page-local millimeters with a top-left origin and Y pointing down; display space uses points. Conversion happens only in `ofd.MMToPt` and `ofd.PtToMM` — different units, no Y flip.
