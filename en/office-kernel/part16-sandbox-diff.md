@@ -419,6 +419,56 @@ This creates three distinct responsibilities:
 
 ---
 
+## 17.5 Concurrent Modifications, Revision Checks and Conflict Handling {#ch-17-5}
+
+Atomicity of a batch edit defines the commit boundary within one batch. It does not, by itself, solve concurrent modifications by multiple callers. An editor, automation script and AI tool may read the same document revision and submit changes at different times. Without a version check at commit time, a later operation may overwrite an earlier result or continue using paragraph, character or object positions that are no longer valid.
+
+### Optimistic Concurrency Control
+
+A basic approach for document-editing APIs is optimistic concurrency control: return the document revision on read, require the caller to provide that revision on write, and apply the operation only if the current revision still matches the request's baseline.
+
+The conceptual flow is:
+
+~~~text
+Read document → revision = 42
+Caller prepares operations based on revision 42
+Submit operations (expectedRevision = 42)
+Server compares the current revision inside the commit lock
+  Match: validate and apply the batch; on success revision = 43
+  Mismatch: reject and return the conflict and current revision
+~~~
+
+The revision comparison and operation application must occur in the same critical section, or be protected by an equivalent atomic transaction mechanism. If the lock is released after checking the revision but before applying the operation, another caller may commit in between, creating a time-of-check/time-of-use race.
+
+A revision should increase monotonically and be bound to a specific document session or document identity. Process start time or a client-local counter is not a sufficient version authority. The lifecycle of the revision must also be defined when a document is reopened, a session is switched or a snapshot is restored.
+
+### Conflict Classes and Resolution Policies
+
+Not every conflict is suitable for automatic merging. At minimum, distinguish the following cases:
+
+| Conflict type | Example | Recommended handling |
+|---|---|---|
+| Stale position | One caller inserts a paragraph while another still uses an old block index | Reject the stale positional operation and relocate the target before resubmission |
+| Property race | Two callers change alignment on the same paragraph | Return a property conflict for policy- or user-level resolution |
+| Structural race | One caller deletes a table while another edits one of its cells | Do not replay automatically; require a fresh structural read |
+| Resource race | Two callers replace the same image or chart | Compare resource versions and target-object identity |
+| Commutative operations | Independent changes to distinct, stable-identity objects | Merge only when dependencies prove that the operations commute |
+
+Automatic retry is not equivalent to conflict resolution. For position-based operations, the server must not apply old indices to a newer document after a revision mismatch. If relocation is supported, use stable object identity, structural paths and necessary context checks to resolve the target again. The result should be confirmed by the caller or applied under an explicit policy.
+
+### The Separate Roles of Idempotency Keys and Revisions
+
+A revision determines whether a request's document baseline is still current. An idempotency key determines whether the same logical request has already been executed. They solve different problems and cannot replace one another.
+
+| Field | Question answered | Typical use |
+|---|---|---|
+| expectedRevision | Is the request based on the current document version? | Prevent stale operations from overwriting newer state |
+| idempotencyKey | Has this request already been submitted? | Safe retry after a network timeout |
+| operationId | What is the identity of an individual operation? | Diff records, undo and diagnostic tracing |
+
+An idempotency record should be bound to caller identity, document session and request digest. Reusing the same key with different request content must return a conflict rather than replaying a previous result. The retention period and persistence scope must also be defined. Whether deduplication survives a process restart depends on the storage boundary implemented by the system.
+
+
 ## Chapter Summary
 
 1. **Batch atomicity alone is insufficient.** Operations within a batch may change the addressing basis used by later operations. Certain document-level operations must therefore run exclusively.
