@@ -42,8 +42,7 @@ DOC、XLS 和 PPT 均采用 OLE2/CFB 复合文件容器，但三种格式的内�
 
 ### 技术问题
 
-`.doc` 的入口只有一个 512 字节的 **FIB**（File Information Block），
-但 FIB 存在多个版本（Word 6/95/97/2000/2002/2003），不同版本的字段布局有所差异。因此，解析正文及其他结构前，应先识别 FIB 版本并按对应布局读取字段。
+`.doc` 的入口是 `WordDocument` 流起始位置的 **FIB**（File Information Block）。FIB 由版本相关的多个字段组构成，其整体长度并非固定为 512 字节。FIB 存在多个版本（Word 6/95/97/2000/2002/2003），字段布局有所差异。因此，解析正文及其他结构前，应先验证 FIB 基本字段、识别版本，再按对应布局读取后续字段。
 
 ### 三条流
 
@@ -71,7 +70,7 @@ Data           ← 可选
 |---|---|---|
 | 硬编码用 `1Table` | 一半文档内容错乱 | 读 `fWhichTblStm` |
 | FIB 按 Word 2003 结构读 | 老版本字段错位 | 先读 `nFib` 分支 |
-| 忘记 FIB 自身也在 `WordDocument` 里 | 正文偏移整体偏 512+ | 偏移是流内绝对偏移 |
+| 将 FIB 长度或正文起点硬编码为 512 字节 | 正文及后续结构偏移错误 | 按 FIB 版本解析字段组，并使用规范定义的流内偏移 |
 
 ---
 
@@ -104,16 +103,19 @@ CLX
 for i in 0..n-1:
     cpStart, cpEnd = CPs[i], CPs[i+1]
     charCount = cpEnd - cpStart
-    fc = Pcd[i].fc
-    if fCompressed:
-        bytes = WordDocument[fc/2 : fc/2 + charCount]   ← 注意要除以 2
-        text = cp1252_or_gbk_decode(bytes)
+    fcRaw = Pcd[i].fc
+    isCompressed = (fcRaw & 0x40000000) != 0
+    fc = fcRaw & 0x3FFFFFFF
+    if isCompressed:
+        byteOffset = fc / 2
+        bytes = WordDocument[byteOffset : byteOffset + charCount]
+        text = decode_using_document_code_page(bytes)
     else:
         bytes = WordDocument[fc : fc + charCount*2]
         text = utf16le_decode(bytes)
 ```
 
-对于 8 位 piece，读取位置需要按规范规定的方式将 `fc` 转换为字节偏移；本实现使用 `fc/2`。若遗漏该换算，解析器将从错误位置读取数据，可能造成文本片段错乱。
+对于压缩 piece，必须先从原始 `fc` 中分离压缩标志位，再对低 30 位偏移执行 `/2` 换算；不能直接对包含标志位的原始值除以 2。8 位字符的具体解码还应使用文档对应的代码页，不能仅凭语言环境猜测为 CP1252 或 GBK。
 
 ### 属性：CHPX / PAPX / STSH
 
