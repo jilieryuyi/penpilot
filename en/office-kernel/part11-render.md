@@ -516,6 +516,52 @@ If the print path uses a separate simplified layout implementation, line breaks,
 
 ---
 
+## 12.9 Coordinate Spaces, Transform Chains and Clipping State {#ch-12-9}
+
+Document rendering commonly involves document-logical, page, viewport, device and bitmap-pixel coordinates. Each space has a distinct responsibility: layout results describe document geometry, viewport transforms position pages in a window, and device transforms map logical dimensions to an output device. Implicitly mixing these spaces across modules often causes text, selections, hit regions and exported images to become misaligned.
+
+### Coordinate Spaces and Transform Direction
+
+Each coordinate space should define its unit, origin, axis direction and transform direction. A common mapping is:
+
+```text
+Document-logical coordinates
+  → Page coordinates
+  → Viewport coordinates
+  → Device coordinates
+  → Pixel coordinates
+```
+
+An implementation may combine some of these spaces, but every interface must identify the coordinate space of its inputs and outputs. A two-dimensional affine transform can be represented by a homogeneous matrix:
+
+```text
+| x' |   | a c e | | x |
+| y' | = | b d f | | y |
+|  1 |   | 0 0 1 | | 1 |
+```
+
+The order of matrix multiplication depends on the vector convention and library API. The implementation documentation must state whether row or column vectors are used and how composed transforms are applied. Translation, scaling, rotation and device-DPI conversion should belong to one traceable transform chain.
+
+### Forward Drawing and Reverse Hit Testing
+
+Drawing normally maps coordinates from logical space toward device space. Hit testing must map device input coordinates in the opposite direction, back to layout or semantic space. Reverse mapping requires an invertible transform. If a scale is zero or the matrix is singular, the operation must return an explicit non-invertible status rather than use an unreliable inverse.
+
+A shared coordinate service should provide forward transforms, inverse transforms and visible-region calculations. Carets, selections, annotation anchors and object handles should reuse the same transform definitions instead of maintaining separate approximations.
+
+### Clipping and Graphics State
+
+A clipping region must identify its coordinate space and lifetime. Page clipping, viewport clipping and object-local clipping are different concepts. Nested clipping generally needs to be pushed and restored together with graphics state. If a drawing operation changes transforms, opacity, blend mode or clipping, it must restore that state before subsequent instructions execute.
+
+Off-screen cache keys should also include the clipping range, transform scale, color space and device-pixel ratio when these affect the result. An object ID alone is not sufficient to reuse rendered output across different zoom levels or output devices.
+
+### Verification
+
+- Test forward-and-inverse coordinate round trips for translation, scaling, rotation and combinations;
+- Cover fractional scaling, different DPIs, page rotation and scroll offsets;
+- Verify nested clipping intersections, state restoration and boundary pixels;
+- Use the same transform parameters for selection rectangles, text baselines and hit points;
+- Verify explicit failure behavior for singular matrices, empty clipping regions and excessively large coordinates.
+
 ## Chapter Summary
 
 1. **The Display List isolates layout calculation from specific output backends.** Instructions must define geometric units, coordinate systems and transformations explicitly.
