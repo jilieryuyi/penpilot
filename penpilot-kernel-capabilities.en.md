@@ -57,7 +57,7 @@ Parsing, layout, drawing, editing, and serialization are distinct processing sta
 
 | Format | Extensions | World | Tier | Engine | Current opening mode | Write-back result |
 |---|---|---|---|---|---|---|
-| Word OOXML | .docx .docm .dotx .dotm | flow | fullEdit | flow | Editable | .docx |
+| Word OOXML | .docx .docm .dotx .dotm | flow | fullEdit | flow | Editable | .docx; OFD export available |
 | Word 97–2003 | .doc .dot | flow | fullEdit | flow | Editable after conversion | .docx |
 | RTF | .rtf | flow | fullEdit | flow | Editable | .rtf |
 | OpenDocument Text | .odt .ott | flow | fullEdit | flow | Editable | .odt / .ott |
@@ -76,7 +76,7 @@ Parsing, layout, drawing, editing, and serialization are distinct processing sta
 | PowerPoint OOXML | .pptx .pptm .ppsx .ppsm .potx .potm | canvas | objectEdit | canvas | Object editing | .pptx |
 | PowerPoint 97–2003 | .ppt | canvas | objectEdit | canvas | Shape-text editing | No source-format write-back; export to .pptx |
 | PDF | .pdf | fixed | inkAnnotation | fixed | Reading, annotations, and forms | .pdf (incremental update) |
-| OFD | .ofd | fixed | inkAnnotation | fixed | Reading, annotations, and ink | .ofd (whole-package repack) |
+| OFD | .ofd | fixed | inkAnnotation | fixed | Reading, annotations, and ink | .ofd (whole-package repack); DOCX conversion available |
 | DjVu | .djvu .djv | fixed | inkAnnotation | fixed | Read-only | Not supported |
 | CBZ | .cbz | fixed | inkAnnotation | fixed | Read-only | Not supported |
 | CBR | .cbr | fixed | inkAnnotation | fixed | Read-only | Not supported |
@@ -199,7 +199,7 @@ Formats implementing the document.Office interface share common content-access a
 - Parse WordprocessingML, styles, numbering, headers and footers, relationships, and media parts.
 - Read body content and structures including paragraphs, character runs, tables, images, fields, bookmarks, and hyperlinks.
 - Support pagination, columns, sections, page settings, Chinese line-breaking rules, and table pagination.
-- Provide SVG, PNG, and JPG rendering, together with export paths for PDF, HTML, DOCX, PPTX, EPUB, and MOBI.
+- Provide SVG, PNG, and JPG rendering, together with export paths for PDF, HTML, DOCX, OFD, PPTX, EPUB, and MOBI. DOCX and OFD support bidirectional high-fidelity format conversion.
 - Support text, paragraph, layout, media, table, and annotation operations.
 - Serialization rebuilds affected XML parts according to the implementation strategy; unchanged parts can retain their original bytes.
 - Support accepting or rejecting tracked revisions.
@@ -291,7 +291,7 @@ Formats implementing the document.Office interface share common content-access a
 
 - Parse ZIP containers, OFD.xml, document page indexes, and page content objects.
 - Replay text, path, and image objects. Documents with a text layer allow text selection and copying.
-- Support SVG, PNG, and JPG rendering, with export paths to PDF, DOCX, and HTML.
+- Support SVG, PNG, and JPG rendering, with export paths to PDF, DOCX, and HTML. OFD can be converted to DOCX, and DOCX can be exported to OFD, providing bidirectional high-fidelity conversion.
 - Support highlight, underline, strikeout, squiggly, square, circle, and vector-ink annotations written to the in-package `Annots/Annot_0/Annot.xml`. The first write also registers `Annotations/@BaseLoc` in `Document.xml`.
 - Support document write-back. When the annotation table is unchanged, the bytes read at open time are returned as-is (byte-identical). When it has changed, the whole package is repacked: only the annotation member (plus `Document.xml` on the first write) is replaced, every other member is copied byte for byte as its original compressed stream, member order is preserved, and new members are appended at the end.
 - Before returning, the repacked output is parsed again and its page count is checked. A package that cannot be read back, or whose page count changed, fails the save instead of producing a half-written file.
@@ -351,7 +351,7 @@ Serialization and export have different semantics:
 
 | Source format | Source-format write-back | Main export targets | Notes |
 |---|---|---|---|
-| DOCX | Yes | PDF, HTML, PPTX, EPUB, MOBI | Rebuild affected parts as needed |
+| DOCX | Yes | PDF, HTML, PPTX, EPUB, MOBI, OFD | Rebuild affected parts as needed; high-fidelity DOCX → OFD conversion |
 | DOC | No | DOCX, PDF, HTML, PPTX, EPUB, MOBI | Converted to OOXML |
 | RTF | Yes | DOCX, PDF, HTML, PPTX, EPUB, MOBI | RTF serialization |
 | ODT / OTT | Yes | DOCX, PDF, HTML, EPUB, MOBI | Output follows source mimetype |
@@ -364,13 +364,13 @@ Serialization and export have different semantics:
 | PPTX | Yes | PDF, HTML | Package serialization |
 | PPT | No | PPTX, PDF, HTML | Upgrade to PPTX |
 | PDF | Yes | DOCX, HTML, EPUB, MOBI | Incremental update |
-| OFD | Yes (File ▸ Save) | DOCX, PDF, HTML | Whole-package repack; the export target list has no OFD self entry |
+| OFD | Yes (File ▸ Save) | DOCX, PDF, HTML | High-fidelity OFD → DOCX conversion; native OFD save still uses whole-package repacking |
 | DjVu | No | Format-specific export paths | Not included in the unified Save As target list |
 | CBZ / CBR / PDG | No | Image output | No structured document-body export |
 
 Image output uses a separate target set. Whether a format supports image export and whether multiple pages can be packaged must be verified against the corresponding command and API.
 
-OFD's write-back entry point is File ▸ Save rather than Save As. The unified export target list only registers containers that a document can be edited into or converted to, and there is no "any document → OFD" writer in the repository; registering a self entry would only add a menu item that necessarily fails when clicked.
+OFD's native write-back entry point is File ▸ Save and is used to persist OFD annotations and ink through whole-package repacking. Separately, the DOCX exporter now generates OFD, so both DOCX → OFD and OFD → DOCX conversion paths are available. This does not imply that every source format can be exported to OFD; availability remains limited to formats supported by the registered exporters.
 
 ## 9. Editing Models and Consistency
 
@@ -509,7 +509,7 @@ Lazy package parsing, progressive layout, incremental invalidation, segmented pa
 - PPT does not support source-format write-back; export edited content to PPTX.
 - CSV does not support source-file write-back; export edited content to XLSX.
 - DjVu, CBZ, CBR, and PDG do not currently support document write-back.
-- OFD supports whole-package repack write-back for annotations and ink, but repacking changes the package bytes, which invalidates the electronic seals inside the package.
+- Native OFD save supports whole-package repacking for annotations and ink, but repacking changes the package bytes and invalidates electronic-seal digests. DOCX ↔ OFD conversion is a separate cross-format workflow and should not be confused with annotation write-back to the original OFD package.
 
 ### 14.2 Unsupported or Explicitly Rejected Inputs
 
@@ -532,7 +532,7 @@ Lazy package parsing, progressive layout, incremental invalidation, segmented pa
 |---|---|
 | XLS write-back | Formulas may be reduced to cached values; some rich text, comments, validation, charts, images, and pivot tables are not preserved |
 | PPT to PPTX | Shapes, images, masters, animations, and notes may be lost; current conversion primarily retains slide text and dimensions |
-| Fixed-page to flow conversion | Page layout becomes a text flow; the original visual layout cannot be guaranteed |
+| Fixed-page to flow conversion | Page layout is generally mapped into flow content. DOCX ↔ OFD now has a high-fidelity conversion path, although complex objects, font substitution, and semantic differences can still affect individual documents |
 | Flow to grid or canvas conversion | Semantics cannot be mapped completely between different models; only visible text may remain |
 | Solid RAR comics | Random access is limited; page dimensions may be normalized using the first page box |
 | OFD repack write-back | Package bytes change, so electronic-seal digests no longer match; unchanged members keep identical compressed bytes |
