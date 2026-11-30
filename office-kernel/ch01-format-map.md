@@ -46,7 +46,7 @@ goals:
 
 | 容器类型 | 典型格式 | 结构读取成本 |
 |---|---|---|
-| ZIP | docx / xlsx / pptx / epub / odt / cbz / pdg / OOXML 加密包 | 极低（中央目录 + DEFLATE） |
+| ZIP | docx / xlsx / pptx / epub / odt / cbz / pdg / OOXML 加密包 | 低（读取中央目录可枚举成员；读取内容还需按需解压） |
 | CFB（OLE2 复合文档） | doc / xls / ppt / 加密后的 OOXML | 中（FAT / MiniFAT / 目录树） |
 | PalmDB | mobi / azw / prc / azw3 | 低（记录表） |
 | ITSF | chm / chw | 低 |
@@ -123,9 +123,7 @@ docx = 容器（ZIP）+ XML + 图片二进制
 版式模型应在解析和编辑流程开始前确定，因为它直接影响以下三个方面：
 
 1. **引擎**：flow 用排版引擎，grid 用单元格绘制，canvas 用绝对定位，fixed 用页位图 + 内容流解释；
-2. **能力上限**：fixed 版式最多到"只读 + 批注"（PDF 的增量修订只能追加对象，
-   改不了原内容流的排版结果）；canvas 版式到"对象编辑"；grid 到"单元格编辑"；
-   流式文档通常支持较完整的内容与版式编辑；其他版式的编辑范围则受其数据模型约束。
+2. **编辑能力边界**：fixed 版式不进行流式重排，但不等于只能只读或批注。PDF 等格式可在具体实现支持的范围内进行表单填写、批注、页面操作或内容对象修改；增量更新可以追加新对象并通过新版本的交叉引用结构替代旧对象，是否能够修改既有内容以及修改后的视觉效果取决于对象结构和编辑实现。canvas 通常支持对象编辑，grid 支持单元格编辑；流式文档通常支持较完整的内容与版式编辑。各类版式的实际能力仍须以格式结构和实现范围为准。
 3. **操作集的包含关系**：`cellEdit` 与 `objectEdit` 互不包含，但都严格包含于 `fullEdit`。
    前端应直接依据 `allowedOps` 列表控制操作入口，避免在多个位置重复推导能力等级。
 
@@ -228,7 +226,7 @@ docx、xlsx、pptx、epub、odt、cbz 和 pdg 均可能采用 ZIP 容器，仅�
 ## 2.5 文档格式特征与识别依据 {#ch-2-5}
 
 本表汇总本书涉及的文件格式及其主要技术特征，并与后续章节的基础解析内容（L0/L1）对应。
-> 难度按从零实现至 L3 能力的工作量估计；`L3` 列表示是否支持写回原容器。
+> 难度星级是本书作者对从零实现至表中所列能力的工程工作量估计，不属于格式规范定义，也不是跨项目基准；`L3` 列表示是否支持写回原容器。
 
 | 格式 | 判据（魔数 / 结构） | 容器 | 压缩 / 编码 | 加密 | 文本层 | 版式 | 难度 | L3 |
 |---|---|---|---|---|:--:|---|:--:|:--:|
@@ -238,13 +236,13 @@ docx、xlsx、pptx、epub、odt、cbz 和 pdg 均可能采用 ZIP 容器，仅�
 | **xls** | CFB + `Workbook`/`Book` 流 | CFB | 无 | RC4/XOR |  | grid | ★★★★ | （增量） |
 | **pptx** | ZIP + `ppt/` 成员 | ZIP/OPC | DEFLATE | Agile |  | canvas | ★★★ |  |
 | **ppt** | CFB + `PowerPoint Document` | CFB | 无 | RC4/XOR |  | canvas | ★★★★ | →pptx |
-| **pdf** | `%PDF-`（允许前缀换行/BOM） | 自身语法 | Flate/LZW/DCT/JPX/JBIG2/CCITT | RC4/AES |  | fixed | ★★★★★ | （增量） |
+| **pdf** | 文件头标识 `%PDF-`（部分读取器可能容忍前置字节；不应将其视为规范格式特征） | 自身语法 | Flate/LZW/DCT/JPX/JBIG2/CCITT | RC4/AES |  | fixed | ★★★★★ | （增量） |
 | **djvu** | `AT&T` + `FORM` + `DJVU`/`DJVM` | IFF | BZZ/IW44/JB2 | — | 可选 | fixed | ★★★★ |  |
-| **cbz** | ZIP（**只能看扩展名**） | ZIP | DEFLATE | — |  | fixed | ★ |  |
+| **cbz** | ZIP + 图片成员；扩展名可作为辅助信号（无专用强制魔数） | ZIP | DEFLATE | — |  | fixed | ★ |  |
 | **cbr** | `Rar!\x1a\x07` | RAR | RAR 专有 | `-hp` 头加密 |  | fixed | ★★ |  |
 | **pdg** | ZIP/RAR 里 `.pdg` 占多数，或单页位图 | ZIP/RAR | 页本身是标准位图 | — |  | fixed | ★★ |  |
-| **epub** | ZIP + `META-INF/container.xml` 或 `mimetype` | ZIP/OCF | DEFLATE | 字体混淆 |  | flow | ★★ |  |
-| **odt / ott** | ZIP 首成员 `mimetype` 前缀 | ZIP/OCF | DEFLATE | — |  | flow | ★★ |  |
+| **epub** | ZIP + `META-INF/container.xml`；有效 OCF 包还应满足 `mimetype` 约束 | ZIP/OCF | STORE（`mimetype`）+ DEFLATE（其他成员可选） | 字体混淆 |  | flow | ★★ |  |
+| **odt / ott** | ZIP 首成员 `mimetype`，内容标识对应 ODF 文本文档或模板 | ZIP/OCF | STORE（`mimetype`）+ DEFLATE（其他成员可选） | — |  | flow | ★★ |  |
 | **mobi** | PDB：`BOOK`@60 + `MOBI`@64，且非 KF8 | PalmDB | PalmDOC / HUFF-CDIC | DRM（不支持） |  | flow | ★★★★ | →docx |
 | **azw3** | PDB + `FileVersion=8` / `BOUNDARY` / `EXTH 121` 有效 | PalmDB | 同 MOBI + Frag | DRM（不支持） |  | flow | ★★★★★ | →docx |
 | **lit** | `ITOLITLS` | ITOLITLS | LZX | DRM（不支持） |  | flow | ★★★★ | →docx |
@@ -354,8 +352,8 @@ CHM 里装的帮助页就是 HTML 字节，先跑 `IsHtml` 会把 CHM 当网页�
 ```go
 // fileHeadProbe 是类型嗅探愿意读取的前缀长度。
 //
-// 所有魔数判据都在前 32 字节内（ZIP 4 / OLE2 8 / PDF 32 / RTF 5 / DjVu 16 /
-// PDB 78），64 KiB 只是给 FB2/HTML 这类「前部特征」留足余量；
+// 大多数固定签名可在前 32 字节内判定；PalmDB/PDB 头部判据需要至少读取到偏移 78 字节。
+// 64 KiB 是给 FB2/HTML 这类「前部特征」留足余量；
 // 真正需要全文的判据（CSV 列一致性、Markdown/Text 编码统计）走 Bytes()。
 ```
 
