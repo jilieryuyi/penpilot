@@ -268,11 +268,11 @@ The Aldus placeable header provides drawing bounds and logical-unit information,
 | Aspect | WMF | EMF |
 |---|---|---|
 | Records | `META_*` | `EMR_*` |
-| Record header | 6 bytes (size WORD + function WORD + parameters) | 8 bytes (type DWORD + size DWORD) |
+| Record header | 6 bytes (size DWORD + function WORD; size is measured in WORDs) | 8 bytes (type DWORD + size DWORD) |
 | Missing bounds information | Common | Bounds are available |
 | Coordinates | 16-bit | 32-bit, with a 16-bit compatibility mode |
 
-The size field in a WMF record header is measured in WORDs. The parser must convert the record length according to the format definition and validate the record boundary. Large image data may be represented by multiple records or related structures; the size field of a single record is not sufficient to infer the complete image-data length.
+A WMF record header is 6 bytes: a DWORD record-size field followed by a WORD function identifier. The size value is measured in WORDs. The parser must convert it to a byte length according to the format definition and validate the record boundary. Large image data may be represented by multiple records or related structures; the size field of a single record is not sufficient to infer the complete image-data length.
 
 ### Handling Degenerate Bounding Boxes
 
