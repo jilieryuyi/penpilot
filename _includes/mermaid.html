@@ -12,14 +12,46 @@
 
   function findBlocks(root) {
     if (!root) return [];
+    var selectors = [
+      /* Jekyll + Rouge 通常把语言类名放在外层 div，而不是 code 元素上 */
+      '.language-mermaid pre > code',
+      '.lang-mermaid pre > code',
+      'pre.language-mermaid > code',
+      'pre.lang-mermaid > code',
+      'pre > code.language-mermaid',
+      'pre > code.lang-mermaid',
+      'code.language-mermaid',
+      'code.lang-mermaid'
+    ];
     var found = [];
-    if (root.matches && root.matches('pre > code.language-mermaid, pre > code.lang-mermaid')) {
-      found.push(root);
+    var seen = [];
+    function add(code) {
+      if (code && seen.indexOf(code) === -1) {
+        seen.push(code);
+        found.push(code);
+      }
+    }
+
+    if (root.matches) {
+      if (root.matches('code.language-mermaid, code.lang-mermaid')) add(root);
+      if (root.matches('pre.language-mermaid, pre.lang-mermaid')) {
+        add(root.querySelector('code'));
+      }
+      if (root.matches('.language-mermaid, .lang-mermaid')) {
+        add(root.querySelector('pre > code, code'));
+      }
     }
     if (root.querySelectorAll) {
-      found = found.concat(Array.prototype.slice.call(
-        root.querySelectorAll('pre > code.language-mermaid, pre > code.lang-mermaid')
-      ));
+      selectors.forEach(function (selector) {
+        Array.prototype.forEach.call(root.querySelectorAll(selector), add);
+      });
+      /* 某些 Markdown 渲染器会把语言类名放在 pre 的祖先节点上 */
+      Array.prototype.forEach.call(
+        root.querySelectorAll('.language-mermaid, .lang-mermaid'),
+        function (wrapper) {
+          add(wrapper.querySelector('pre > code, code'));
+        }
+      );
     }
     return found;
   }
