@@ -1,78 +1,159 @@
 <script>
-/* mermaid 图表按需渲染：页面里没有 ```mermaid 块就不下载运行时（3.4 MB）。
-   降级策略：脚本加载失败或单个图渲染失败时，原代码块保持可读，不出现空白。 */
+/* Mermaid 按需加载。使用固定版本的 CDN，并在主 CDN 失败时切换备用源。
+   渲染失败时保留原始代码，避免图表区域变为空白。 */
 (function () {
-  var codes = document.querySelectorAll('pre > code.language-mermaid, pre > code.lang-mermaid');
-  if (!codes.length) return;
+  var loaded = false;
+  var loading = false;
+  var queue = [];
+  var sources = [
+    'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js',
+    'https://unpkg.com/mermaid@11.4.1/dist/mermaid.min.js'
+  ];
 
-  var mount = function (code) {
+  function findBlocks(root) {
+    if (!root) return [];
+    var found = [];
+    if (root.matches && root.matches('pre > code.language-mermaid, pre > code.lang-mermaid')) {
+      found.push(root);
+    }
+    if (root.querySelectorAll) {
+      found = found.concat(Array.prototype.slice.call(
+        root.querySelectorAll('pre > code.language-mermaid, pre > code.lang-mermaid')
+      ));
+    }
+    return found;
+  }
+
+  function fallback(code, message) {
+    if (!code || !code.parentNode) return;
     var pre = code.parentNode;
-    var div = document.createElement('div');
-    div.className = 'mermaid-box';
-    div.setAttribute('data-pending', '1');
-    pre.parentNode.replaceChild(div, pre);
-    return { box: div, src: code.textContent, code: code };
-  };
-
-  var restore = function (m) {
-    var pre = document.createElement('pre');
-    pre.className = 'mermaid-fallback';
-    var c = document.createElement('code');
-    c.className = 'language-mermaid';
-    c.textContent = m.src;
-    pre.appendChild(c);
     var tip = document.createElement('p');
     tip.className = 'mermaid-tip';
-    tip.textContent = '（图表按 mermaid 源码显示；当前环境未能渲染）';
-    m.box.parentNode.insertBefore(tip, m.box.nextSibling);
-    m.box.parentNode.replaceChild(pre, m.box);
-  };
+    tip.textContent = message || '（图表未能渲染，以下保留 Mermaid 源码）';
+    pre.parentNode.insertBefore(tip, pre.nextSibling);
+    code.classList.add('mermaid-render-failed');
+    code.setAttribute('data-mermaid-failed', '1');
+  }
 
-  var run = function () {
-    if (!window.mermaid) return;
-    window.mermaid.initialize({
-      startOnLoad: false,
-      theme: 'base',
-      securityLevel: 'loose',
-      fontFamily: '"Songti SC","Noto Serif SC","Source Han Serif SC","Microsoft YaHei",Georgia,serif',
-      flowchart: { htmlLabels: true, curve: 'basis', padding: 14, useMaxWidth: false },
-      themeVariables: {
-        background: '#fbf9f5',
-        primaryColor: '#ffffff',
-        primaryTextColor: '#24201b',
-        primaryBorderColor: '#c9bcae',
-        lineColor: '#6b6257',
-        secondaryColor: '#f3e9e2',
-        tertiaryColor: '#fbf9f5',
-        edgeLabelBackground: '#fbf9f5',
-        clusterBkg: '#fbf9f5',
-        clusterBorder: '#e4ddd1',
-        fontSize: '14px'
+  function renderOne(code, index) {
+    if (!code || code.getAttribute('data-mermaid-rendered') === '1' ||
+        code.getAttribute('data-mermaid-failed') === '1') return;
+    var pre = code.parentNode;
+    if (!pre || !pre.parentNode) return;
+    var source = code.textContent;
+    var box = document.createElement('div');
+    box.className = 'mermaid-box';
+    box.setAttribute('data-pending', '1');
+    pre.parentNode.replaceChild(box, pre);
+    var id = 'mermaid-' + Date.now() + '-' + index + '-' + Math.floor(Math.random() * 100000);
+
+    window.mermaid.render(id, source).then(function (result) {
+      box.innerHTML = result.svg;
+      box.removeAttribute('data-pending');
+      box.classList.add('is-rendered');
+      if (result.bindFunctions) result.bindFunctions(box);
+    }).catch(function (error) {
+      if (window.console) console.warn('[mermaid] 图表渲染失败：', error);
+      var restored = document.createElement('pre');
+      restored.className = 'mermaid-fallback';
+      var restoredCode = document.createElement('code');
+      restoredCode.className = 'language-mermaid';
+      restoredCode.textContent = source;
+      restored.appendChild(restoredCode);
+      var tip = document.createElement('p');
+      tip.className = 'mermaid-tip';
+      tip.textContent = '（图表语法未通过校验，已保留源代码）';
+      if (box.parentNode) {
+        box.parentNode.insertBefore(restored, box);
+        box.parentNode.insertBefore(tip, box.nextSibling);
+        box.parentNode.removeChild(box);
       }
     });
+  }
 
-    // 逐个渲染：单个图语法有误时只降级这一块
-    Array.prototype.forEach.call(codes, function (code, i) {
-      var m = mount(code);
-      var id = 'mmd-' + Date.now() + '-' + i;
-      window.mermaid.render(id, m.src).then(function (r) {
-        var svg = r.svg;
-        m.box.innerHTML = svg;
-        m.box.removeAttribute('data-pending');
-        m.box.classList.add('is-rendered');
-      }).catch(function (e) {
-        if (window.console) console.warn('[mermaid] render failed', e);
-        restore(m);
+  function flush() {
+    if (!loaded || !window.mermaid) return;
+    var batch = queue.splice(0);
+    batch.forEach(function (code, index) { renderOne(code, index); });
+  }
+
+  window.renderMermaidIn = function (root) {
+    findBlocks(root || document).forEach(function (code) {
+      if (code.getAttribute('data-mermaid-rendered') !== '1' &&
+          code.getAttribute('data-mermaid-failed') !== '1') {
+        code.setAttribute('data-mermaid-rendered', '1');
+        queue.push(code);
+      }
+    });
+    if (loaded) flush();
+    else load(0);
+  };
+
+  function load(index) {
+    if (loaded) { flush(); return; }
+    if (loading) return;
+    if (index >= sources.length) {
+      loading = false;
+      queue.splice(0).forEach(function (code) {
+        code.removeAttribute('data-mermaid-rendered');
+        fallback(code, '（Mermaid 运行时加载失败，已保留源代码）');
+      });
+      return;
+    }
+    loading = true;
+    var script = document.createElement('script');
+    script.src = sources[index];
+    script.async = true;
+    script.onload = function () {
+      loading = false;
+      if (!window.mermaid) { load(index + 1); return; }
+      loaded = true;
+      window.mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        securityLevel: 'strict',
+        fontFamily: '"Songti SC","Noto Serif SC","Source Han Serif SC","Microsoft YaHei",Georgia,serif',
+        flowchart: { htmlLabels: true, curve: 'basis', padding: 14, useMaxWidth: true },
+        themeVariables: {
+          background: '#fbf9f5',
+          primaryColor: '#ffffff',
+          primaryTextColor: '#24201b',
+          primaryBorderColor: '#c9bcae',
+          lineColor: '#6b6257',
+          secondaryColor: '#f3e9e2',
+          tertiaryColor: '#fbf9f5',
+          edgeLabelBackground: '#fbf9f5',
+          clusterBkg: '#fbf9f5',
+          clusterBorder: '#e4ddd1',
+          fontSize: '14px'
+        }
+      });
+      flush();
+    };
+    script.onerror = function () {
+      loading = false;
+      load(index + 1);
+    };
+    document.head.appendChild(script);
+  }
+
+  function start() { window.renderMermaidIn(document); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+
+  var pane = document.getElementById('pane');
+  if (pane && window.MutationObserver) {
+    var observer = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        Array.prototype.forEach.call(record.addedNodes, function (node) {
+          if (node.nodeType === 1) window.renderMermaidIn(node);
+        });
       });
     });
-  };
-
-  var s = document.createElement('script');
-  s.src = "{{ '/assets/js/mermaid.min.js' | relative_url }}";
-  s.onload = run;
-  s.onerror = function () {
-    Array.prototype.forEach.call(codes, function (code) { restore(mount(code)); });
-  };
-  document.head.appendChild(s);
+    observer.observe(pane, { childList: true, subtree: true });
+  }
 })();
 </script>
