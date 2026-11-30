@@ -315,7 +315,7 @@ GBK             → very common in Chinese-language environments
 UTF-16LE        → "Unicode Text" exported by Excel
 ```
 
-The current implementation may try UTF-8 first, then fall back to GBK if decoding fails, recording the encoding ultimately selected. Encoding detection is inherently ambiguous. For lossless round trips, retain the original bytes or the encoding decision and use an explicit encoding strategy during write-back.
+The current implementation should first check explicit markers such as a BOM, then use configuration, source information and text characteristics to assess the encoding. Failure to decode as UTF-8 does not establish that the data is GBK; a GBK decoder may also accept many arbitrary byte sequences. Therefore, “try UTF-8, then fall back to GBK” is not a reliable detection rule. If confidence is insufficient, preserve the original bytes and report the encoding as uncertain, or require the caller to specify it. Lossless round trips should retain the original bytes or an explicit encoding decision.
 
 ### Plain Text
 
