@@ -236,7 +236,7 @@ Without a comparable performance baseline, it is impossible to determine whether
 5. Record test conditions and results in *_perf_report.md.
 ```
 
-The repository root contains the following performance reports: `docx_perf_report.md`, `pdf_perf_report.md`, `office_perf_report.md` and `xlsx_formula_perf_report.md`. Reports should retain the test environment, sample size and measurement definitions so that results can be compared later.
+Project records refer to four performance reports: `docx_perf_report.md`, `pdf_perf_report.md`, `office_perf_report.md` and `xlsx_formula_perf_report.md`. These files are not included in the present manuscript repository. Any data cited from them should be accompanied by an accessible archive location, together with the test environment, sample size and measurement definitions, so that readers can verify and compare the results.
 
 ### A Quick Check of Algorithmic Complexity
 
