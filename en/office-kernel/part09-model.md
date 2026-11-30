@@ -521,13 +521,14 @@ paragraph → w:numPr/w:numId + w:ilvl
 
 ```
 For each paragraph with a numId:
-    counter[numId].lvl[ilvl] += 1
-    reset all deeper-level counters to zero
+    determine the starting value from the numbering definition and overrides
+    update the counter for the current ilvl
+    reset only deeper levels that must restart under the applicable rules
 ```
 
 The `%1` through `%9` placeholders in `lvlText` refer to the current values at the corresponding levels.
 
-When a counter at one level is updated, all deeper-level counters that should restart under the new parent number must also be reset. Omitting this step can cause child numbering to continue from the previous parent.
+When a counter at one level is updated, determine which deeper levels must restart under the applicable numbering rules, including the semantics of `lvlRestart`; do not reset every deeper level unconditionally. The implementation must also account for starting values such as `start` and `startOverride`. Omitting the applicable restart behavior can cause child numbering to continue from the previous parent.
 
 Chinese-specific formats include `chineseCounting` (一二三), `chineseCountingThousand` and `decimalEnclosedCircle` (①②③). These formats must be handled according to their respective `numFmt` types; they must not all be emitted as ordinary decimal numbers.
 
@@ -597,7 +598,7 @@ Mapping a user's click on the screen to document content requires two index spac
 | **Selector space** (semantic) | Paragraph index / run index / character offset | Semantic layer |
 | **Hit-map space** (layout) | Page number / line number / rectangle | Layout layer |
 
-These index spaces must be maintained separately and connected through an explicit mapping. Mixing them can cause the selected document element to differ from the element at the clicked screen position; see `penpilot-selector-index-space.md`.
+These index spaces must be maintained separately and connected through an explicit mapping. Character offsets also require an explicit unit: Go string indexes are byte-based, Go `range` iterates Unicode code points, while JavaScript string indexes use UTF-16 code units. Without a defined conversion, non-BMP characters (including some emoji) can shift caret and selection positions across the front-end/back-end boundary. Mixing the index spaces can also cause the selected document element to differ from the element at the clicked screen position; see `penpilot-selector-index-space.md`.
 
 ### Mapping Relationship
 
@@ -650,7 +651,7 @@ A unified document model must define more than element types and fields. It must
 | Ordering semantics | Paragraphs, table rows, cells and text fragments retain meaningful order | Content order changes |
 | Relationship closure | References to images, charts, hyperlinks and comment anchors resolve, or are explicitly marked external/unresolved | Saved files contain dangling references |
 | Style resolution | Inheritance chains terminate; cycles are detected; direct and inherited formatting follow a defined precedence | The same content receives inconsistent presentation |
-| Text boundaries | Selector offsets use an explicit unit and do not split prohibited encoding or glyph boundaries | Caret, selection and edit positions drift |
+| Text boundaries | Selector offsets explicitly define whether they count bytes, Unicode code points, UTF-16 code units or grapheme clusters, with conversions and valid boundaries specified | Caret, selection and edit positions drift |
 | Extension data | Unknown extension data has a defined namespace and preservation policy | Unknown attributes are silently overwritten or discarded |
 
 Distinguish format requirements, invariants of the unified model and product policies. For example, resolvable relationship targets are a model-integrity requirement; whether unknown extensions are preserved is a compatibility policy. These concerns should not be conflated.
