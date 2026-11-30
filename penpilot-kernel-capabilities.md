@@ -167,7 +167,7 @@ tier_forbidden 表示操作不属于当前能力等级；no_edit_model 表示当
 - 流式文档支持连续长图输出。
 - SDK 支持按页范围选择，页码范围采用 1 起始的用户表达形式。
 - 编辑器按需加载字体子集；固定页格式在打开时获取页面几何信息。
-- 支持 PDF、HTML、DOCX、PPTX、EPUB、MOBI、XLSX、CSV 及图像等格式的导出，具体目标取决于源格式和对应导出器。
+- 支持 PDF、HTML、DOCX、OFD、PPTX、EPUB、MOBI、XLSX、CSV 及图像等格式的导出，具体目标取决于源格式和对应导出器；其中 DOCX 与 OFD 支持双向高保真转换。
 
 ### 6.3 加密处理
 
