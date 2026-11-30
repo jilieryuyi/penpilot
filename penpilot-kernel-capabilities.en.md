@@ -167,7 +167,7 @@ Formats implementing the document.Office interface share common content-access a
 - Flow documents support continuous long-image output.
 - The SDK supports page-range selection using a user-facing, one-based page notation.
 - The editor loads font subsets on demand; fixed-page formats expose page geometry when opened.
-- Export targets include PDF, HTML, DOCX, PPTX, EPUB, MOBI, XLSX, CSV, and images. Availability depends on the source format and its export implementation.
+- Export targets include PDF, HTML, DOCX, OFD, PPTX, EPUB, MOBI, XLSX, CSV, and images. Availability depends on the source format and its export implementation; DOCX and OFD support bidirectional high-fidelity conversion.
 
 ### 6.3 Encryption
 
