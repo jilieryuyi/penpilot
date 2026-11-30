@@ -237,7 +237,7 @@ function start() {
 ⑤ 将测试条件和结果记录在报告（`*_perf_report.md`）中
 ```
 
-仓库根目录的 `docx_perf_report.md`、`pdf_perf_report.md`、`office_perf_report.md` 和 `xlsx_formula_perf_report.md` 保存了相关测试记录。报告应保留测试环境、样本规模和测量口径，以便后续比较。
+项目历史记录提及 `docx_perf_report.md`、`pdf_perf_report.md`、`office_perf_report.md` 和 `xlsx_formula_perf_report.md` 四份测试报告。它们目前未包含在本书稿仓库中；正式引用其中的数据时，应提供可访问的归档位置，并保留测试环境、样本规模和测量口径，以便读者核验和比较。
 
 ### 复杂度的快速判断
 
