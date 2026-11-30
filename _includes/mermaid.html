@@ -58,6 +58,7 @@
       restored.className = 'mermaid-fallback';
       var restoredCode = document.createElement('code');
       restoredCode.className = 'language-mermaid';
+      restoredCode.setAttribute('data-mermaid-failed', '1');
       restoredCode.textContent = source;
       restored.appendChild(restoredCode);
       var tip = document.createElement('p');
