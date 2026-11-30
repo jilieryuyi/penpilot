@@ -6,10 +6,10 @@ A technical book and practical reference covering document parsing, layout compu
 
 The online edition is published through GitHub Pages. The manuscript, chapter navigation, and supporting materials are maintained in this repository.
 
-- **Online edition:** <https://jilieryuyi.github.io/penpilot/>
 - **English edition:** <https://jilieryuyi.github.io/penpilot/en/>
 - **Chinese edition:** <https://jilieryuyi.github.io/penpilot/>
-- **Kernel capabilities (English):** [penpilot-kernel-capabilities.en.md](https://github.com/jilieryuyi/penpilot/blob/main/penpilot-kernel-capabilities.en.md)
+- **Kernel capabilities (English):** [PenPilot Kernel Capabilities](penpilot-kernel-capabilities.en.md)
+- **内核能力说明（简体中文）：** [PenPilot 内核能力说明](penpilot-kernel-capabilities.md)
 - **Releases and downloads:** <https://github.com/jilieryuyi/penpilot/releases>
 
 [简体中文](README.md) | **English**
@@ -18,30 +18,32 @@ The online edition is published through GitHub Pages. The manuscript, chapter na
 
 This book examines the engineering principles and implementation techniques behind modern document-processing systems. Its subject matter includes file-format analysis, document object models, layout and rendering pipelines, structured editing, document interoperability, and AI-assisted workflows.
 
-The material is organized into six volumes, covering the foundations of document formats, format parsing, unified document models, layout and rendering, editing systems, and system architecture and performance. It also includes practical exercises, technical references, mental models, and failure analyses.
+The material is organized into six volumes, covering the foundations of document formats, format parsing, unified document models, layout and rendering, editing systems, and system architecture and performance. It also includes practical exercises, technical references, conceptual models, and failure analyses.
 
 ## Repository Structure
 
 ```
-_config.yml              Jekyll site configuration
-_layouts/                Page layouts: default, home, and chapter
-_includes/               Shared page components and navigation
-_data/toc.json           Section index used by the sidebar
-assets/css/style.css     Site styles
-assets/js/reader.js      Reader navigation, section anchors, and search
-resources/               Site resources, including contact images
-index.md                 Chinese site home page
-catalog.md               Chinese table of contents
-about.md / 404.md        About and not-found pages
-office-kernel/           Chinese manuscript and supporting materials
-en/                      English site pages and translated manuscript
-  index.md               English site home page
-  catalog.md             English table of contents
-  office-kernel/         English chapters and reference materials
-tools/gen_toc.py         Generates the section index
+_config.yml                            Jekyll site configuration
+_layouts/                              Page layouts: default, home, and chapter
+_includes/                             Shared page components and navigation
+_data/                                 Site data and navigation indexes
+assets/css/style.css                   Site styles
+assets/js/reader.js                    Reader navigation, section anchors, and search
+resources/                             Site resources
+index.md                               Chinese site home page
+catalog.md                             Chinese table of contents
+about.md / 404.md                      About and not-found pages
+office-kernel/                         Chinese manuscript and supporting materials
+en/                                    English site pages and translated manuscript
+  index.md                             English site home page
+  catalog.md                           English table of contents
+  office-kernel/                       English chapters and reference materials
+penpilot-kernel-capabilities.md        Kernel capability reference (Chinese)
+penpilot-kernel-capabilities.en.md     Kernel capability reference (English)
+tools/gen_toc.py                       Generates the sidebar section index
 ```
 
-The manuscript is maintained as Markdown. The `office-kernel/` directory contains the Chinese source text; the corresponding English materials are maintained separately under `en/office-kernel/`.
+The manuscript is maintained as Markdown. The Chinese source text is under `office-kernel/`; the corresponding English materials are maintained separately under `en/office-kernel/`. The two kernel capability references are maintained at the repository root.
 
 ## Local Preview
 
@@ -71,8 +73,8 @@ The book is written in Markdown. Page navigation, chapter listings, and related 
 
 When adding or reorganizing chapters:
 
-1. Follow the existing front matter fields and chapter templates.
-2. Update the relevant table of contents and navigation metadata.
+1. Follow the front matter fields and chapter templates used by the relevant language edition.
+2. Update the corresponding table of contents and navigation metadata.
 3. Regenerate the sidebar section index and rebuild the site:
 
    ```bash
@@ -83,7 +85,7 @@ When adding or reorganizing chapters:
 
 4. Check internal links, section anchors, and cross-references in both language editions.
 
-Keep the Chinese and English manuscripts in their respective directories. Changes to one edition should not overwrite the other.
+Keep the Chinese and English manuscripts in their respective directories. After changing either edition, review the corresponding material in the other language to keep terminology, chapter structure, and technical conclusions aligned.
 
 ## Contact
 
