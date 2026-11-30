@@ -177,13 +177,13 @@ The page position of a glyph is determined by the text-space transformation toge
 
 | Condition | Handling |
 |---|---|
-| Unknown operator | Skip it as an operator with no operands; because the operand count is unknown, record the condition and continue |
-| Stack underflow (`Q` occurs more often than `q`) | Ignore the excess `Q` |
-| `BT` without a matching `ET` | Close the text object automatically at the end of the stream |
+| Unknown operator | Discard the operands accumulated for the current operator and record the unknown operator; do not leave those operands for the next operator |
+| Stack underflow (`Q` occurs more often than `q`) | Recovery policy: record the structural anomaly and ignore the excess `Q`; this is not a normative interpretation of a valid content stream |
+| `BT` without a matching `ET` | Recovery policy: terminate the unclosed text object at end of stream and record the anomaly |
 | Inline image `BI…ID…EI` | Scan for `EI` separately, because the same three bytes may occur in binary image data |
 | Division by zero (`Tz` is zero) | Treat the result as zero; do not panic |
 
-Inline images use `BI`, `ID` and `EI` to delimit image data. However, the same byte sequence as `EI` may occur inside the binary data. The parser must therefore not assume that the first matching `EI` marks the end of the image.
+The malformed-input behaviors above are parser recovery policies and must not be confused with the normative semantics of a valid PDF content stream. For an unknown operator, the parser must consume and clear the operands accumulated for that operator so that the operand stack cannot contaminate subsequent instructions. Inline images use `BI`, `ID` and `EI` to delimit image data. However, the same byte sequence as `EI` may occur inside the binary data. The parser must therefore not assume that the first matching `EI` marks the end of the image.
 
 ### Implementation Risks and Verification
 
@@ -192,7 +192,7 @@ Inline images use `BI`, `ID` and `EI` to delimit image data. However, the same b
 | Do not include the clipping path in the state stack | Clipping leaks into subsequent drawing | `clip_test.go` in the display layer |
 | Confuse `Tm` with `CTM` | Text rotation or scaling is incorrect | `display_xform_test.go` |
 | Scan inline images naively for `EI` | An image is split in half | `inline_image.go` |
-| Fail to skip unknown operators | All subsequent parsing becomes misaligned | `content_unknown_ops.go` |
+| Fail to clear operands for unknown operators | Subsequent instructions become misaligned | `content_unknown_ops.go` |
 
 ---
 
