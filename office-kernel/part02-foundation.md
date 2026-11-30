@@ -84,7 +84,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 ```
 ① 读 _rels/.rels，找 Type 以 /officeDocument 结尾的那条 → Target（常是 word/document.xml）
 ② 读该 part 的 rels，按需取 styles / numbering / theme / settings / header / footer / media
-③ 每个 Target 都是"相对当前 part 的路径"，要做 path.Join 并处理 ../ 回溯
+③ 内部 Target 按 OPC 部件 URI 规则相对于源 part 解析；需要规范化相对路径与 `..` 段，并正确处理 URI 转义。不能直接使用文件系统路径函数替代部件 URI 解析；外部 Target 则按 URI 处理，不得作为包内路径读取。
 ④ 根据 `[Content_Types].xml` 查验部件类型；若缺少相应声明，应报告包结构异常，不应自行推断
 ```
 
@@ -94,7 +94,7 @@ type Relationship struct{ ID, Type, Target string; External bool }
 
 | 现象 | 处理 |
 |---|---|
-| 中央目录缺失 / 偏移错（流式生成的包常见） | 从局部头线性扫描重建目录（[14.2 探针](part13-methodology.html#ch-14-2) 里同样的"不可信索引"问题） |
+| 中央目录缺失 / 偏移错（可能由写入未完成、文件截断或损坏造成） | 可尝试从局部文件头顺序恢复；必须处理数据描述符、ZIP64 等情况。恢复结果属于容错读取，不应据此认定包结构完整；边界无法可靠判定时应报错（[14.2 探针](part13-methodology.html#ch-14-2)） |
 | 有数据描述符（bit 3 置位） | 长度在数据后，中央目录才是权威 |
 | 成员名带 `../` 或绝对路径 | 拒绝（zip slip） |
 | 大小写不一致（`Word/Document.xml`） | 按 OPC 规则**大小写敏感**，别迎合 |
