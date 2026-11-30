@@ -469,6 +469,49 @@ A revision determines whether a request's document baseline is still current. An
 An idempotency record should be bound to caller identity, document session and request digest. Reusing the same key with different request content must return a conflict rather than replaying a previous result. The retention period and persistence scope must also be defined. Whether deduplication survives a process restart depends on the storage boundary implemented by the system.
 
 
+## 17.6 Batch Atomicity, Compensating Rollback and Durable Commit {#ch-17-6}
+
+“Batch atomicity,” “successful rollback” and “successful save” describe guarantees at different layers. They may be implemented by different components and may have different scopes. If an API returns only a generic success or failure, callers may incorrectly assume that the in-memory model, file package and external side effects have all committed together.
+
+### Three Distinct Guarantee Levels
+
+| Layer | Required guarantee | What must not be inferred |
+|---|---|---|
+| In-memory batch atomicity | All model operations take effect, or failure restores the state from before the batch | That the file has been written to disk |
+| Compensating rollback | Reversible changes are undone through inverse operations or snapshot restoration | That every external side effect can be reversed |
+| Durable commit | The output file or storage transaction reaches its defined commit state | That external notifications, indexes and caches are already synchronized |
+
+Compensating rollback is not equivalent to a database transaction. If an operation has already sent a network request, written to external storage or invoked an irreversible callback, it can only be handled through a compensating action or manual recovery unless that side effect is part of the transaction protocol.
+
+### Commit Boundaries for File Saving
+
+File saving should distinguish at least three stages: generating a temporary result, validating it and replacing the target file. On file systems that support atomic replacement, a strategy may use a temporary file in the same directory, write it completely, flush required data and then atomically replace the target. The actual guarantee depends on the operating system, file system and open-handle semantics; it must not be described as an absolute guarantee across all platforms.
+
+The save procedure should define behavior for these failure points:
+
+1. If serialization or compression fails, the original target remains unchanged.
+2. If writing or flushing the temporary file fails, an incomplete file must not become the final result.
+3. If target replacement fails, retain a recoverable old version or report an explicit state.
+4. If replacement succeeds but a later index, cache or notification step fails, report that persistence has committed while derived state requires repair. Do not report the entire save as failed and blindly retry it.
+
+A database backend should use the transaction and commit semantics of that database. Ordinary file output should define its own temporary-file, flush and replacement strategy. The two must not share an undifferentiated definition of “transaction succeeded.”
+
+### State and Recovery Records
+
+A useful state model distinguishes at least **prepared**, **applied**, **persisted** and **published**. These indicate that an operation has been prepared, applied to the in-memory model, committed to persistent storage, and published to derived state or notification channels, respectively. Recovery should depend on the last confirmed stage: in-memory changes may be rolled back; a committed file cannot be described as undone merely by restoring an in-memory snapshot; and notification failures should enter a retryable publication queue or an explicit repair process.
+
+If the process may crash at any stage, record enough information to identify the target document, revision, temporary file and commit stage. Recovery code must determine whether a temporary file is incomplete, a validated result awaiting commit, or an orphan with no remaining owner. Cleanup must not delete the only recoverable old version.
+
+### Verification
+
+- Inject failures at each save stage and verify target-file and in-memory revision state;
+- Simulate process crashes during temporary-file writing, flushing and replacement;
+- Verify that the old file remains readable after replacement failure and that temporary artifacts are identifiable;
+- Verify that notification failure after durable commit does not cause document changes to be applied twice;
+- For each external side effect, state whether it is reversible, supports idempotent retry or requires compensation.
+
+The stage names in this section are a proposed state model. They do not imply that the repository already implements a persistence journal or crash-recovery protocol. Actual guarantees must be based on the target platform's file-system semantics and the concrete storage implementation.
+
 ## Chapter Summary
 
 1. **Batch atomicity alone is insufficient.** Operations within a batch may change the addressing basis used by later operations. Certain document-level operations must therefore run exclusively.
