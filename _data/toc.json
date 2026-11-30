@@ -580,6 +580,10 @@
         {
           "id": "本章小结",
           "title": "本章小结"
+        },
+        {
+          "id": "ch-10-9",
+          "title": "10.9 模型版本演进与兼容性迁移"
         }
       ]
     },
@@ -645,6 +649,10 @@
         {
           "id": "本章小结",
           "title": "本章小结"
+        },
+        {
+          "id": "ch-11-15",
+          "title": "11.15 分页约束、布局依赖与收敛控制"
         }
       ]
     },
@@ -1389,6 +1397,14 @@
           "title": "10.7 Document Element Addressing and Selector Design"
         },
         {
+          "id": "ch-10-8",
+          "title": "10.8 Model Invariants and Consistency Validation"
+        },
+        {
+          "id": "ch-10-9",
+          "title": "10.9 Model Evolution and Compatibility Migrations"
+        },
+        {
           "id": "chapter-summary",
           "title": "Chapter Summary"
         }
@@ -1448,6 +1464,14 @@
         {
           "id": "ch-11-13",
           "title": "11.13 Performance Optimization of the Layout Engine"
+        },
+        {
+          "id": "ch-11-14",
+          "title": "11.14 Unicode Line Breaking, Grapheme Boundaries and Shaping"
+        },
+        {
+          "id": "ch-11-15",
+          "title": "11.15 Pagination Constraints, Layout Dependencies and Convergence Control"
         },
         {
           "id": "chapter-summary",
