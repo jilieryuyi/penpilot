@@ -313,6 +313,54 @@ The following principles should guide the design of an information-loss reportin
 2. Content-level and display-level conversions preserve different information and therefore have different potential loss categories. The loss scope must be evaluated against the expressive capability of the intermediate representation, not inferred from whether the conversion code appears complete.
 3. If a unified loss-reporting mechanism is added later, first define the verifiable scope of each conversion path. Then establish testable loss criteria for the DOCX write-back path, which has an explicit fidelity target.
 
+### Conversion Contracts and Loss Classification
+
+A format conversion should not be considered complete merely because the function returned successfully. Callers also need to know the fidelity target, which information was normalized, and which content could not be represented or verified. A conversion result should distinguish at least three aspects:
+
+- **Execution status:** whether parsing, validation and writing completed without an execution error.
+- **Fidelity status:** whether the target format can represent the relevant source semantics and whether the agreed fidelity level was achieved.
+- **Loss records:** which content was dropped, approximated, downgraded or left unverified because the parser did not understand it.
+
+These aspects should not be collapsed into a single Boolean value. A successful conversion means that the process completed; it does not prove that all source semantics were preserved.
+
+A practical loss taxonomy is shown below. The categories should be applied to a specific format and conversion path; unknown nodes should not all be treated as the same kind of loss.
+
+| Category | Meaning | Typical case | Suggested handling |
+|---|---|---|---|
+| dropped | Content was explicitly discarded | The target has no corresponding object and the selected policy ignores it | Record the object type, source location and reason |
+| approximated | Content was represented approximately | Complex text wrapping is mapped to a simpler mode | Record the mapping rule and possible visual impact |
+| unsupported | The current implementation cannot process the feature | An unimplemented chart type is encountered | Preserve the original part or reject the conversion explicitly |
+| unverified | Preservation cannot be established | An unrecognized extension passes through a reconstruction path | Mark the verification gap; do not report losslessness |
+| normalized | The representation was normalized | Units, colors or styles were normalized | Do not count it as substantive loss unless semantic equivalence is verified |
+
+A structured record could take the following form:
+
+~~~go
+type ConversionLoss struct {
+    Code       string
+    Severity   string
+    SourcePart string
+    SourcePath string
+    TargetPath string
+    Message    string
+}
+~~~
+
+This is a proposed interface shape, not a description of an API already implemented in the repository. A production implementation should define stable enumerations for codes and severity levels, and should not use arbitrary message text for programmatic decisions. If information can be preserved in its original form but is not yet represented by the unified model, retaining the source data is preferable to reporting a warning and discarding the content.
+
+**The caller should specify the fidelity target.** An archival conversion may require extractable text and attachments to survive; an online preview may require only visual approximation; an editable-document conversion usually needs to preserve paragraphs, styles, tables and object relationships. These targets require different acceptance criteria and cannot be covered by one set of test results.
+
+### Conversion Stability and Error Budgets
+
+Idempotence tests are useful for repeatable conversion steps with a well-defined target, but not every cross-format conversion should satisfy strict byte-level idempotence. For paths involving unit conversion, font substitution or differences in format capabilities, evaluate the following independently:
+
+1. **Structural stability:** whether node counts, relationship topology and key properties continue to change after repeated conversion.
+2. **Numeric stability:** whether dimensions, positions and font metrics accumulate drift across iterations.
+3. **Visual stability:** whether page layout continues to drift under fixed fonts and rendering conditions.
+4. **Loss stability:** whether the types and counts of reported losses change unexpectedly for the same input.
+
+Numerical error budgets should be defined according to property semantics. Page dimensions, object positions, font sizes and colors should not share one universal tolerance. For properties that require exact round-tripping, use reversible unit representations or retain the source value. For properties that permit approximation, record the tolerance and its rationale in the test.
+
 ### Implementation Risks and Verification
 
 | Pitfall | Symptom | Verification |
