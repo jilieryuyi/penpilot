@@ -94,7 +94,7 @@ The initial scan is O(number of parts), because the package metadata must be rea
 
 | Condition | Handling |
 |---|---|
-| Missing central directory or incorrect offset (common in streaming-generated packages) | Reconstruct the directory by scanning local headers. This is another instance of the untrusted-index problem discussed in [14.2, Probes]({{ '/en/office-kernel/part13-methodology.html#ch-14-2' | relative_url }}). |
+| Missing central directory or incorrect offset (possibly caused by an incomplete write, truncation or corruption) | A sequential recovery attempt may scan local headers, but it must handle data descriptors, ZIP64 and related cases. Treat the result as tolerant recovery, not proof of package integrity; report an error when entry boundaries cannot be established reliably. See [14.2, Probes]({{ '/en/office-kernel/part13-methodology.html#ch-14-2' | relative_url }}). |
 | Data descriptor present (bit 3 set) | The size follows the data; the central directory is authoritative. |
 | Member name contains `../` or is an absolute path | Reject it to prevent ZIP Slip. |
 | Inconsistent capitalization, such as `Word/Document.xml` | OPC paths are **case-sensitive**; do not normalize them to accommodate the input. |
