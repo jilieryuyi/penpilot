@@ -38,7 +38,7 @@ The reference implementation in this book does not perform native editing direct
 
 ### Engineering Problem
 
-The entry point for a `.doc` file is a 512-byte **FIB** (File Information Block). The FIB has multiple versions—Word 6, 95, 97, 2000, 2002 and 2003—with differences in field layout. Before parsing the body or other structures, the implementation must identify the FIB version and read fields using the corresponding layout.
+The entry point for a `.doc` file is the **FIB** (File Information Block) at the beginning of the `WordDocument` stream. The FIB consists of multiple version-dependent field groups; its total length is not fixed at 512 bytes. FIB versions—Word 6, 95, 97, 2000, 2002 and 2003—differ in field layout. Before parsing the body or other structures, validate the base fields, identify the version and read subsequent fields using the corresponding layout.
 
 ### Three Streams
 
@@ -67,7 +67,7 @@ The `fWhichTblStm` flag is in the FIB base area and selects the appropriate tabl
 |---|---|---|
 | Hard-code `1Table` | Content in many documents is corrupted | Read `fWhichTblStm` |
 | Parse every FIB using the Word 2003 layout | Fields in older versions are misaligned | Branch on `nFib` first |
-| Forget that the FIB itself is inside `WordDocument` | Body offsets are shifted by 512 bytes or more | Offsets are absolute within the stream |
+| Hard-code the FIB length or body start as 512 bytes | Body and subsequent structure offsets are incorrect | Parse the version-dependent field groups and use the stream offsets defined by the format |
 
 ---
 
@@ -100,16 +100,19 @@ The `fc` field contains flag bits. Extract the physical offset using `fc & 0x3FF
 for i in 0..n-1:
     cpStart, cpEnd = CPs[i], CPs[i+1]
     charCount = cpEnd - cpStart
-    fc = Pcd[i].fc
-    if fCompressed:
-        bytes = WordDocument[fc/2 : fc/2 + charCount]  // divide by 2
-        text = decode_using_code_page(bytes)          // e.g. CP1252 or GBK
+    fcRaw = Pcd[i].fc
+    isCompressed = (fcRaw & 0x40000000) != 0
+    fc = fcRaw & 0x3FFFFFFF
+    if isCompressed:
+        byteOffset = fc / 2
+        bytes = WordDocument[byteOffset : byteOffset + charCount]
+        text = decode_using_document_code_page(bytes)
     else:
         bytes = WordDocument[fc : fc + charCount*2]
         text = utf16le_decode(bytes)
 ```
 
-For an 8-bit piece, the read position must be converted to a byte offset as specified by the format. This implementation uses `fc/2`. Omitting the conversion causes the parser to read from the wrong location and may corrupt entire text fragments.
+For a compressed piece, first separate the compression flag from the raw `fc` value, then divide the low 30-bit offset by two. Do not divide the raw value, which still contains the flag bit. The 8-bit text must also be decoded using the document's applicable code page; do not infer CP1252 or GBK solely from the host locale.
 
 ### Properties: CHPX, PAPX and STSH
 
