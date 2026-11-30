@@ -571,4 +571,6 @@ Off-screen cache keys should also include the clipping range, transform scale, c
 5. A Canvas-based document interface must implement hit testing, caret and selection drawing, and coordinate the hidden input control with the IME candidate window.
 6. Printing should reuse the layout rules or results used by screen preview whenever possible, and verify pagination, clipping and color output for the target printer.
 
+7. Coordinate spaces must define their units, origins and transform directions. Drawing, hit testing, selections and clipping must use a consistent transform chain, with graphics state restored at operation boundaries.
+
 The next chapter moves into editing and product engineering: [Chapter 13 — Document Editing System Design and Implementation]({{ '/en/office-kernel/part12-edit-product.html' | relative_url }}).
