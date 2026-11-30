@@ -741,6 +741,43 @@ Security tests should cover valid samples, boundary cases and deliberately malfo
 Record sample hashes, construction methods, resource budgets, runtime environment and observed peaks. For hostile samples in a public repository, prefer storing generators or minimized reproductions, and assess the risks of distributing the original payload.
 
 
+## 14.8 Evidence Chains and Release Gates for Experimental Claims {#ch-14-8}
+
+Performance figures, fidelity conclusions and compatibility judgments are reproducible only when they can be traced to specific samples, runtime environments and code revisions. A single elapsed-time measurement or a pair of screenshots is not sufficient evidence for a general engineering claim. This section defines a minimum evidence chain so that one-off observations are not presented as stable properties.
+
+### Minimum Experimental Record
+
+Every experiment used to support a claim in the book should record at least:
+
+| Record | Required information | Purpose |
+|---|---|---|
+| Sample identity | File name or sample ID, SHA-256, source and authorization status | Identify the input and establish lawful reuse |
+| Runtime environment | OS, CPU, memory, Go version, dependency versions and relevant environment variables | Define the scope of the result |
+| Code identity | Repository, commit, build flags and working-tree state | Identify the implementation under test |
+| Workload | Key scale measures such as pages, object counts, image dimensions and formula counts | Explain input complexity |
+| Measurement definition | Cold or warm run, timing boundaries, warm-up count, repetitions and statistical method | Keep metric semantics stable |
+| Raw results | Per-run measurements, errors and anomalies, not only averages | Enable recalculation and outlier analysis |
+| Correctness gate | Output structure, page count, key properties and fidelity assertions | Prevent performance gains obtained through regressions |
+| Analysis | Control group, changed variable, attribution and known limitations | Distinguish correlation from causal explanation |
+
+A sample hash identifies bytes; it does not replace provenance, authorization or sensitive-data review. For restricted documents, a sanitized minimal sample or generator may be published while the original sample remains in a controlled environment.
+
+### Measurement and Statistical Method
+
+For elapsed time, memory and allocation metrics, retain individual run results and state whether the reported statistic is a mean, median, percentile or peak. Repetitions should be sufficient to identify environmental noise. If the sample size cannot support a stable percentile estimate, do not report a seemingly precise P95. Measure cold starts and warm runs separately rather than combining them into one average.
+
+Performance comparisons should hold the workload and correctness gates constant while changing one principal factor at a time. If the algorithm, cache policy and input sample all change together, the benefit cannot be reliably attributed to one modification. Record machine load for shared environments. When noise is on the same scale as the expected gain, downgrade the conclusion to an observation.
+
+### Evidence Levels and Release Gates
+
+Experimental claims can be classified into three levels:
+
+- **Reproducible result**: sample, code, environment and raw measurements are available, and independent repetitions remain within a predefined tolerance;
+- **Observational result**: basic records exist, but repetitions, environmental controls or sample coverage are insufficient to support a general conclusion;
+- **Design expectation**: derived from complexity analysis, architectural reasoning or a target, but not yet measured. It must not be presented as an achieved performance gain.
+
+Before publication, inspect every percentage, speedup factor, elapsed-time figure and memory figure in the text and verify that it links to an experimental record. Remove figures without an evidence chain, replace them with qualitative descriptions, or explicitly label them as historical observations that cannot be reproduced. Performance gains must also pass correctness gates on the same inputs. If page count, structure or fidelity changes, explain the difference before treating the comparison as valid.
+
 ## Chapter Summary
 
 1. Fidelity tests should **assert semantic and layout metrics** (Y coordinates, line counts and page boundaries). Screenshots are supplementary; floating-point values require tolerances.
@@ -752,4 +789,4 @@ Record sample hashes, construction methods, resource budgets, runtime environmen
 7. **Whether pooled elements need clearing depends on whether they retain references to external objects.** Cache budgets may be based on time, entry count or bytes, and eviction is not the same as invalidation.
 8. Multiple hosts should share a single command-dispatch and capability-decision entry point. The default behavior and propagation of keyboard events must follow the command execution policy explicitly.
 
-Volume III concludes here. The next section begins **Volume V: The AI-Native Document Kernel and Implementation Challenges**. [Chapter 15]({{ '/en/office-kernel/part14-ai-bridge.html' | relative_url }}) examines the bridge between a deterministic kernel and probabilistic models.
+Volume III concludes here. The next section begins **Volume IV: The AI-Native Document Kernel and Implementation Challenges**. [Chapter 15]({{ '/en/office-kernel/part14-ai-bridge.html' | relative_url }}) examines the bridge between a deterministic kernel and probabilistic models.
