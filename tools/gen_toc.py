@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-生成左侧目录的二级小节索引：_data/toc.json
+生成中英文站点的二级小节索引：_data/toc.json
 
 用法（改完正文之后执行一次）：
     jekyll build
     python tools/gen_toc.py
     jekyll build
 
-原理：正文里每个 `## 3.1 xxx` 会被 kramdown 生成 `<h2 id="31-xxx">`，
-脚本把已经构建好的 HTML 里的这些 id + 标题抓出来，写进 _data/toc.json，
-侧边栏 sidebar.html 再按页面 url 取对应的小节列表。
+原理：从 Jekyll 已生成的 HTML 中提取 h2 的 id 与标题。
+中文和英文页面分别扫描，但统一写入 toc.json，供 sidebar.html 按页面 URL 查找。
 """
 import json
 import os
@@ -20,32 +19,53 @@ import glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "_site")
-SRC_DIR = os.path.join(ROOT, "office-kernel")
+
+LANGUAGES = [
+    ("office-kernel", "office-kernel", "/office-kernel/"),
+    ("en/office-kernel", "en/office-kernel", "/en/office-kernel/"),
+]
+
 
 def main():
     if not os.path.isdir(SITE):
         sys.exit("找不到 _site，先跑一次 jekyll build")
+
     pages = []
-    for f in sorted(glob.glob(os.path.join(SITE, "office-kernel", "*.html"))):
-        name = os.path.basename(f)
-        if not os.path.exists(os.path.join(SRC_DIR, name[:-5] + ".md")):
-            continue
-        text = open(f, encoding="utf-8").read()
-        secs = re.findall(r'<h2 id="([^"]+)">(.+?)</h2>', text)
-        pages.append({
-            "url": "/office-kernel/" + name,
-            "sections": [
-                {"id": i, "title": re.sub(r"<[^>]+>", "", t).strip()}
-                for i, t in secs
-            ],
-        })
+    for site_rel, source_rel, url_prefix in LANGUAGES:
+        site_dir = os.path.join(SITE, site_rel)
+        source_dir = os.path.join(ROOT, source_rel)
+        for html_path in sorted(glob.glob(os.path.join(site_dir, "*.html"))):
+            name = os.path.basename(html_path)
+            source_path = os.path.join(source_dir, name[:-5] + ".md")
+            if not os.path.exists(source_path):
+                continue
+
+            with open(html_path, encoding="utf-8") as fp:
+                html = fp.read()
+
+            sections = re.findall(r'<h2 id="([^"]+)">(.+?)</h2>', html)
+            pages.append({
+                "url": url_prefix + name,
+                "sections": [
+                    {
+                        "id": section_id,
+                        "title": re.sub(r"<[^>]+>", "", title).strip(),
+                    }
+                    for section_id, title in sections
+                ],
+            })
+
+    pages.sort(key=lambda page: page["url"])
     out_dir = os.path.join(ROOT, "_data")
     os.makedirs(out_dir, exist_ok=True)
-    out = os.path.join(out_dir, "toc.json")
-    with open(out, "w", encoding="utf-8") as fp:
+    out_path = os.path.join(out_dir, "toc.json")
+    with open(out_path, "w", encoding="utf-8") as fp:
         json.dump({"pages": pages}, fp, ensure_ascii=False, indent=2)
-    total = sum(len(p["sections"]) for p in pages)
-    print("%d 页 / %d 条小节 -> %s" % (len(pages), total, out))
+        fp.write("\n")
+
+    total = sum(len(page["sections"]) for page in pages)
+    print("%d 页 / %d 条小节（中英文）-> %s" % (len(pages), total, out_path))
+
 
 if __name__ == "__main__":
     main()
