@@ -229,7 +229,7 @@ The current implementation therefore contains two distinct forms of unification:
 | Unified layer | Type | Coverage | Capability |
 |---|---|---|---|
 | **Reading side:** `document.Office` | Interface (`GetText` / `GetImages` / `GetParagraphs` / `Render` / `ExportPDF`, etc.) | Implemented by all supported formats | **Read-only**, deliberately narrow; see [10.1](#ch-10-1) |
-| **Editing side:** `celement.Element` | Struct (`Type` / `Value` / … / `Extension`) | In practice, DOCX only | Supports **lossless write-back** within the implemented DOCX path |
+| **Editing side:** `celement.Element` | Struct (`Type` / `Value` / … / `Extension`) | Currently used primarily by the DOCX path | Has import and export paths; fidelity must be established against a defined support scope and test results |
 
 In the current codebase, only DOCX has both import and export mechanisms. Fidelity is therefore primarily validated for that path (`celement/import*.go` and `export*.go`). Other formats may be read-only or may require lossy conversion to generate another format. This is also why the `Office` interface in Section 10.1 does not define a generic `Save` method.
 
@@ -270,7 +270,7 @@ The requirement that “a file should remain unchanged after reading and writing
 | Level | Criterion | Use |
 |---|---|---|
 | **Byte equality** | `bytes.Equal(in, out)` | May hold only when no modification has been made |
-| **Structural equality** | Parse and compare node names, ordered attributes and text | **Correct criterion for write-back tests**; see [4.9]({{ '/en/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }}) |
+| **Structural equality** | Compare node names, attribute names and values, text, and ordered child nodes; attribute order is not a semantic difference | **A baseline criterion for write-back tests**; see [4.9]({{ '/en/office-kernel/part03-ooxml.html#ch-4-9' | relative_url }}) |
 | **Rendering equivalence** | Pixel or coordinate consistency in rendered output | Layout and rendering tests; see [14.1]({{ '/en/office-kernel/part13-methodology.html#ch-14-1' | relative_url }}) |
 
 ### Idempotence
@@ -294,7 +294,7 @@ Format normalization may lose information; see [5.5]({{ '/en/office-kernel/part0
 
 First, distinguish the current implementation from a possible future design. The signatures of most conversion functions in this repository return only `error`. They primarily report execution failures; there is not yet a unified `Loss` / `Losses` information channel.
 
-**Only DOCX is promised to be lossless.** Conversion of other formats is defined as a one-time lossy operation. The current implementation therefore does not provide a unified, complete information-loss inventory for every conversion path.
+The current implementation primarily provides an import, editing and export path for DOCX. However, the existence of bidirectional conversion does not by itself establish losslessness. Its fidelity scope must be defined through an explicit sample set, property coverage and round-trip tests. Conversions involving other formats may be lossy. The current implementation therefore does not provide a unified, complete information-loss inventory for every conversion path.
 
 The principal implementation with structured warning data currently exists in the **PPT generation** path, not in the general format-conversion path:
 
