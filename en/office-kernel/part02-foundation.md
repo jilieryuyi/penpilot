@@ -283,7 +283,7 @@ Go's `encoding/xml` is suitable for decoding XML into Go data structures. OOXML 
 | 1 | Preserve original namespace prefixes when byte-level fidelity is required | Re-serialization may use different prefixes. XML semantics are generally unchanged if the namespace URI is preserved. |
 | 2 | Preserve original attribute order for byte-level fidelity or compatibility with a particular toolchain | XML semantics do not depend on attribute order, but structured serialization may reorder attributes. |
 | 3 | Avoid discarding unknown elements and attributes that may carry extension data | Content not mapped to a Go struct is generally not retained automatically. |
-| 4 | Respect `xml:space="preserve"` | Explicit `,chardata` handling may be required. |
+| 4 | Honor the whitespace-preservation semantics of `xml:space="preserve"` | `encoding/xml` does not automatically enforce document-level whitespace-preservation rules. The application must inspect the attribute and retain character data, using custom decoding where necessary. |
 | 5 | Preserve unmodified content during a round trip | Lexical details such as self-closing syntax, character escaping and the XML declaration may change. |
 
 If these requirements cannot be met, serialization may lose document information or produce output that the original Office application cannot read correctly.
