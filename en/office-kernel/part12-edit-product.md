@@ -756,4 +756,6 @@ Saving should commit a model state that has passed transaction validation and re
 9. Capability gates must use **`Openable()`**. `cellEdit` and `objectEdit` are incomparable.
 10. IPC calls made through `ipcRenderer.invoke` should be handled as Promises. Release builds must keep artifact version information consistent.
 
+11. Editing should use semantic operations and transactions as its boundaries, preserving atomicity for compound changes. Undo and redo must cover all affected structures and resources. Saving must distinguish the saved revision from the current in-memory revision, while collaborative undo requires separate conflict handling.
+
 The next chapter explains how to verify that these mechanisms work correctly: [Chapter 14 — Engineering Quality Assurance and Verification]({{ '/en/office-kernel/part13-methodology.html' | relative_url }}).
