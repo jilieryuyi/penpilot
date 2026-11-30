@@ -79,6 +79,37 @@ Visual regression is useful for checking overall presentation. The test environm
 4. When a test fails, output side-by-side images for human review.
 ```
 
+### Dimensions of Structural Comparison
+
+Structural comparison cannot be reduced to comparing node strings one by one. Different formats have different ordering semantics, default-value rules and relationship references. A comparator that does not account for these rules may report harmless representation changes as errors while missing changes that affect document content.
+
+A structural comparison can be divided into four dimensions:
+
+| Dimension | Objects being compared | Rules that must be defined |
+|---|---|---|
+| Content | Text, field values, formulas and comment content | Whether formatting whitespace is ignored; whether an empty string differs from a missing value |
+| Structure | Paragraphs, tables, cells, pages and object hierarchy | Which node orders are significant; which containers permit reordering |
+| Properties | Styles, dimensions, colors, numbering and visibility | Default-value expansion, inherited properties and numeric tolerances |
+| Relationships | Images, charts, hyperlinks, comment anchors and resource references | Relationship-target resolution and the distinction between internal and external relationships |
+
+The normalization boundary must be defined before comparison. Normalization should remove representation differences that do not affect the target semantics; it should not force different content into the same result. For example, XML attribute order generally does not affect element semantics, while paragraph order, table-row order and relationship targets may directly affect document meaning.
+
+A comparator must also distinguish **missing values**, **explicit default values** and **effective values obtained through inheritance**. A paragraph without a directly specified font does not necessarily have an empty font setting; it may inherit the font from a style chain. A comparator that checks only direct node properties can therefore reach an incorrect conclusion about the final presentation.
+
+### Mapping Test Samples to Acceptance Criteria
+
+Each test sample should declare its verification purpose rather than merely record a filename. A sample manifest should include at least:
+
+- Sample identifier, format, file size and SHA-256 digest.
+- Source, authorization status and any required anonymization notes.
+- Relevant format features, such as revisions, comments, floating objects, embedded fonts or complex tables.
+- Semantic properties under test and expected results.
+- Applicable comparison level, tolerances and environmental factors excluded from the decision.
+
+One sample may support several test purposes, but each purpose needs its own acceptance criteria. For example, a DOCX file containing a floating image can test relationship integrity, anchor-property write-back and page-geometry stability separately. Successfully opening the file is not evidence that all three checks have passed.
+
+Keep an immutable copy of each original real-world document. Intermediate files, conversion outputs and screenshots generated during testing should be stored separately from the original sample. Record the program version, font environment and runtime parameters in the test report. For commercial or personal documents, use authorized samples and avoid placing sensitive content in a public repository.
+
 ### Implementation Risks and Verification
 
 | Pitfall | Symptom | Verification |
