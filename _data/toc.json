@@ -694,6 +694,10 @@
         {
           "id": "本章小结",
           "title": "本章小结"
+        },
+        {
+          "id": "ch-12-9",
+          "title": "12.9 坐标空间、变换链与裁剪状态"
         }
       ]
     },
@@ -743,6 +747,10 @@
         {
           "id": "本章小结",
           "title": "本章小结"
+        },
+        {
+          "id": "ch-13-11",
+          "title": "13.11 编辑事务、撤销重做与操作语义"
         }
       ]
     },
@@ -1515,6 +1523,10 @@
           "title": "12.8 Document Printing and Output Control"
         },
         {
+          "id": "ch-12-9",
+          "title": "12.9 Coordinate Spaces, Transform Chains and Clipping State"
+        },
+        {
           "id": "chapter-summary",
           "title": "Chapter Summary"
         }
@@ -1562,6 +1574,10 @@
         {
           "id": "ch-13-10",
           "title": "13.10 Build Pipeline and Software Release"
+        },
+        {
+          "id": "ch-13-11",
+          "title": "13.11 Edit Transactions, Undo/Redo and Operation Semantics"
         },
         {
           "id": "chapter-summary",
