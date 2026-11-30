@@ -57,7 +57,7 @@ PenPilot 的处理链路覆盖文档生命周期的主要阶段：
 
 | 格式 | 扩展名 | 世界 | 能力等级 | 引擎 | 当前打开形态 | 写回结果 |
 |---|---|---|---|---|---|---|
-| Word OOXML | .docx .docm .dotx .dotm | flow | fullEdit | flow | 可编辑 | .docx |
+| Word OOXML | .docx .docm .dotx .dotm | flow | fullEdit | flow | 可编辑 | .docx；可导出 .ofd |
 | Word 97–2003 | .doc .dot | flow | fullEdit | flow | 转换后可编辑 | .docx |
 | RTF | .rtf | flow | fullEdit | flow | 可编辑 | .rtf |
 | OpenDocument Text | .odt .ott | flow | fullEdit | flow | 可编辑 | .odt / .ott |
@@ -76,7 +76,7 @@ PenPilot 的处理链路覆盖文档生命周期的主要阶段：
 | PowerPoint OOXML | .pptx .pptm .ppsx .ppsm .potx .potm | canvas | objectEdit | canvas | 对象编辑 | .pptx |
 | PowerPoint 97–2003 | .ppt | canvas | objectEdit | canvas | 形状文本编辑 | 不支持原格式写回；可另存 .pptx |
 | PDF | .pdf | fixed | inkAnnotation | fixed | 阅读、批注及表单 | .pdf（增量修订） |
-| OFD | .ofd | fixed | inkAnnotation | fixed | 阅读、批注及墨迹 | .ofd（整包重打包） |
+| OFD | .ofd | fixed | inkAnnotation | fixed | 阅读、批注及墨迹 | .ofd（整包重打包）；可转换为 DOCX |
 | DjVu | .djvu .djv | fixed | inkAnnotation | fixed | 只读 | 不支持 |
 | CBZ | .cbz | fixed | inkAnnotation | fixed | 只读 | 不支持 |
 | CBR | .cbr | fixed | inkAnnotation | fixed | 只读 | 不支持 |
@@ -199,7 +199,7 @@ tier_forbidden 表示操作不属于当前能力等级；no_edit_model 表示当
 - 解析 WordprocessingML、样式、编号、页眉页脚、关系和媒体部件。
 - 读取正文及段落、字符、表格、图片、域、书签和超链接等结构。
 - 支持分页、分栏、多节、页面设置、中文断行规则及表格跨页布局。
-- 支持 SVG、PNG、JPG 渲染，以及 PDF、HTML、DOCX、PPTX、EPUB、MOBI 等导出路径。
+- 支持 SVG、PNG、JPG 渲染，以及 PDF、HTML、DOCX、OFD、PPTX、EPUB、MOBI 等导出路径；DOCX 与 OFD 之间支持双向高保真格式转换。
 - 支持文本、段落、布局、媒体、表格和批注等编辑操作。
 - 写回时按实现策略重建受影响的 XML 部件；未修改部件可保留原始字节。
 - 支持接受或拒绝修订。
@@ -291,7 +291,7 @@ tier_forbidden 表示操作不属于当前能力等级；no_edit_model 表示当
 
 - 解析 ZIP 容器、OFD.xml、文档页表及页面内容对象。
 - 支持文字、路径和图像对象的页面重放；具备文本层的文档可选择和复制文本。
-- 支持 SVG、PNG、JPG 渲染，以及 PDF、DOCX、HTML 导出路径。
+- 支持 SVG、PNG、JPG 渲染，以及 PDF、DOCX、HTML 导出路径；支持 OFD → DOCX 转换，并可由 DOCX 导出 OFD，形成双向高保真转换链路。
 - 支持高亮、下划线、删除线、波浪线、方框、圆和矢量墨迹批注，写入包内 `Annots/Annot_0/Annot.xml`；首次写入时在 `Document.xml` 中登记 `Annotations/@BaseLoc`。
 - 支持文档写回：批注表未改动时原样交回打开时的字节（逐字节相同）；有改动时重打包整包，只替换批注成员（首次还含 `Document.xml`），其余成员按原始压缩流逐字节搬运，成员顺序保持原序，新增成员追加在包尾。
 - 写回产物在返回前会重新解析并校验页数；读不回来或页数变化即报错，不返回半个包。
@@ -351,7 +351,7 @@ tier_forbidden 表示操作不属于当前能力等级；no_edit_model 表示当
 
 | 源格式 | 原格式写回 | 主要另存目标 | 说明 |
 |---|---|---|---|
-| DOCX | 支持 | PDF、HTML、PPTX、EPUB、MOBI | 按需重建部件 |
+| DOCX | 支持 | PDF、HTML、PPTX、EPUB、MOBI、OFD | 按需重建部件；支持 DOCX → OFD 高保真转换 |
 | DOC | 不支持 | DOCX、PDF、HTML、PPTX、EPUB、MOBI | 转为 OOXML |
 | RTF | 支持 | DOCX、PDF、HTML、PPTX、EPUB、MOBI | RTF 序列化 |
 | ODT / OTT | 支持 | DOCX、PDF、HTML、EPUB、MOBI | 按源 mimetype 输出 |
@@ -364,13 +364,13 @@ tier_forbidden 表示操作不属于当前能力等级；no_edit_model 表示当
 | PPTX | 支持 | PDF、HTML | 包序列化 |
 | PPT | 不支持 | PPTX、PDF、HTML | 升级为 PPTX |
 | PDF | 支持 | DOCX、HTML、EPUB、MOBI | 增量修订 |
-| OFD | 支持（文件菜单「保存」） | DOCX、PDF、HTML | 整包重打包；另存词表中不含 OFD 自身项 |
+| OFD | 支持（文件菜单「保存」） | DOCX、PDF、HTML | 支持 OFD → DOCX 高保真转换；原格式保存仍采用整包重打包 |
 | DjVu | 不支持 | 由格式专用导出入口提供 | 不在统一另存目标清单中 |
 | CBZ / CBR / PDG | 不支持 | 图像输出 | 无结构化正文导出 |
 
 图像输出使用独立目标集合。具体格式是否提供图像导出、是否支持多页打包，应以对应命令和接口定义为准。
 
-OFD 的写回入口是文件菜单的「保存」，不是「另存为」：统一另存目标词表只登记「能编辑或能转换成的容器」，而仓库里没有「任意文档 → OFD」的输出器，登记自身项只会多出一个点下去必然报错的菜单项。
+OFD 原格式写回入口是文件菜单的「保存」，用于持久化 OFD 批注与墨迹，采用整包重打包。除此之外，DOCX 导出器现已支持生成 OFD，因此 DOCX → OFD 与 OFD → DOCX 均可通过格式转换路径完成。该能力不代表任意源格式均可导出 OFD；具体范围仍以已注册的导出器为准。
 
 ## 9. 编辑模型与一致性
 
@@ -511,7 +511,7 @@ AI 工具覆盖文档结构与阅读、文本与段落、表格、页眉页脚�
 - PPT 不支持原格式写回，编辑结果应另存为 PPTX。
 - CSV 不提供原文件写回，编辑结果应另存为 XLSX。
 - DjVu、CBZ、CBR 和 PDG 当前不提供文档写回。
-- OFD 提供批注与墨迹的整包重打包写回，但重打包后整包字节变化，包内电子签章会失效。
+- OFD 原格式保存支持批注与墨迹的整包重打包；重打包后整包字节变化，包内电子签章会失效。DOCX ↔ OFD 双向转换属于跨格式转换，不等同于对原 OFD 包执行批注写回。
 
 ### 14.2 不支持或明确拒绝的输入
 
@@ -534,7 +534,7 @@ AI 工具覆盖文档结构与阅读、文本与段落、表格、页眉页脚�
 |---|---|
 | XLS 写回 | 公式可能降级为缓存值；部分富文本、批注、验证、图表、图片和数据透视表不保留 |
 | PPT 转 PPTX | 形状、图片、母版、动画和备注等内容可能丢失，当前转换主要保留幻灯片文本与尺寸 |
-| 固定页转流式文档 | 页面布局转为文本流，无法保证原始版面复现 |
+| 固定页转流式文档 | 页面布局通常需要映射为流式内容；DOCX ↔ OFD 已提供高保真转换路径，但复杂对象、字体替代及格式语义差异仍可能影响个别文档的最终呈现 |
 | 流式文档转网格或画布 | 不同模型的语义无法完整映射，可能仅保留可见文本 |
 | 固实 RAR 漫画 | 随机访问受限；页面尺寸可能按首页面盒统一处理 |
 | OFD 重打包写回 | 整包字节变化，包内电子签章摘要失效；未改动成员的压缩字节保持一致 |
