@@ -366,11 +366,11 @@ Paragraph layout is primarily affected by indentation, line spacing and alignmen
 
 | Type | Calculation |
 |---|---|
-| Single or multiple (`line` + `lineRule=auto`) | `line × single-line height` |
-| Fixed (`atLeast` / `exact`) | Directly specified in pt |
-| Minimum | `max(content height, specified value)` |
+| Automatic (`lineRule=auto` or omitted) | `line` is measured in 1/240ths of a single line; for example, `240` means 1.0 and `276` means 1.15 |
+| Minimum (`atLeast`) | `line` is measured in twips (1/20 pt); use the greater of the content-required height and the specified value |
+| Exact (`exact`) | `line` is measured in twips (1/20 pt); use the specified line height exactly, even if taller content must be clipped |
 
-Fixed line spacing (`exact`) may be smaller than the line-box height required by the content. Large glyphs may then extend beyond the line box or be clipped. Compatibility with the target application must be verified.
+Exact line spacing (`exact`) may be smaller than the height required by the content. WordprocessingML positions the content within the specified line height, and oversized content may be clipped from the top. By contrast, `atLeast` permits the line height to expand to fit the content. Both rules must be tested separately for compatibility with the target application.
 
 **3. Five alignment modes:** left, center, right, justified and distributed.
 
