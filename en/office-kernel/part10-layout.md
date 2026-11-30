@@ -254,6 +254,37 @@ Greedy line breaking:
 
 The algorithm selects the last legal break point before the position where the line exceeds its available width. Candidate points are filtered by punctuation restrictions. If no legal point remains, the implementation must apply its defined overflow or forced-break policy.
 
+### Algorithm Selection and Complexity Boundaries
+
+Greedy line breaking is not optimal for every document layout. It prioritizes local line-width constraints and is usually inexpensive, but may produce uneven spacing between lines. For more balanced paragraphs, a system may use dynamic programming or a global line-breaking method such as Knuth–Plass.
+
+| Method | Optimization objective | Typical complexity | Conditions and limitations |
+|---|---|---|---|
+| Greedy line breaking | Fit as much content as possible on the current line | Usually O(n) when candidate points and prefix widths are precomputed | Fast and simple; does not optimize spacing across the paragraph |
+| Simplified dynamic programming | Minimize the sum of line looseness costs | Naive implementation with m candidate break points is O(m²) | Controls paragraph-wide appearance; requires a cost function and infeasible-break rules |
+| Knuth–Plass | Minimize paragraph-wide line-breaking demerits | Naive candidate-state search can be O(m²) in the worst case; active-node pruning can reduce practical search | Suitable for high-quality typesetting; more complex, with break classes, glue flexibility and penalties |
+
+Here, n is the number of text-processing units and m is the number of legal candidate break points. Complexity depends on whether width queries are O(1), how sparse candidate points are and whether pruning is used. A complexity figure should not be presented as universal without these assumptions.
+
+A simplified dynamic program can treat each legal break point as a graph state. If the text between break points i and j fits within the line width, a candidate edge is created and assigned a line-looseness cost:
+
+~~~text
+cost[j] = min(cost[i] + line_demerit(i, j))
+           i < j and width(i, j) <= line_width
+~~~
+
+Prefix sums of glyph advances can avoid repeatedly calculating interval widths. This addresses width-query cost, but does not by itself solve shaping context, ligatures across candidate breaks, punctuation restrictions or paragraph-level constraints. Once a break is selected, the shaping result should still be verified against the final line boundaries.
+
+The Knuth–Plass method organizes break points into different classes and calculates paragraph demerits using line looseness, visual state across consecutive lines and explicit penalties. It is not simply equivalent to running an independent shortest-path calculation for each line: the state of one line can affect the cost of later lines. The algorithm therefore retains relevant line fitness or state information. An implementation should make explicit which constraints are part of the state and which contribute only to edge costs.
+
+**Engineering choices should reflect target quality, document size and latency budget.** Interactive editing may use greedy line breaking for low latency and apply a higher-quality paragraph algorithm during printing or export. Different strategies may also be used for headings, short paragraphs and complex layout regions. If the system implements only greedy line breaking, its quality boundary should be stated accurately; it should not be described as globally optimal.
+
+### Dependency Between Line Breaking and Shaping
+
+Unicode UAX #14 supplies candidate line-break opportunities; the paragraph layout algorithm selects break points from those candidates; font shaping provides glyph sequences and metrics. These mechanisms cooperate rather than replace one another.
+
+For context-sensitive scripts, a candidate line boundary may change glyph joining around adjacent characters. An implementation may first use shaping metrics to estimate candidate line widths, then reshape the final line fragments after selecting breaks. If the resulting width changes beyond a defined tolerance, the break may need to be reconsidered. Such an iterative strategy should define a maximum iteration count and a convergence criterion so that unusual fonts or text sequences cannot cause an unbounded layout loop.
+
 ### Hanging Punctuation and `fitprefix`
 
 When a line is “almost able to fit” the next character, two approaches are available:
