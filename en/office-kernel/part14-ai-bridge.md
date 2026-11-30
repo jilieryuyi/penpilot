@@ -176,22 +176,22 @@ The key constraint is: **the three address types must be queried through their c
 
 ### Session Identity: Content Hash vs. File Path
 
-The session key is the **first eight bytes of the SHA-256 hash of the original content**, represented as 16 hexadecimal characters:
+The current implementation uses the **first eight bytes of the SHA-256 hash of the original content** (16 hexadecimal characters) as an example session key:
 
 ```go
-// editorDocHash: document content → session ID
-func editorDocHash(data []byte) string { /* sha256 (first 8 bytes) → hex */ }
+// Example content fingerprint; it should not serve as a long-lived document identity.
+func editorDocHash(data []byte) string { /* first 8 bytes of SHA-256 → hex */ }
 ```
 
-The reason for choosing this rather than a file path is the opposite of the rationale for using a path hash for snapshots. The two keys answer different questions:
+This truncated value contains only 64 bits and should not be used as the sole identity in long-lived or cross-document persistence. A content hash also changes when the document is saved. A more robust model assigns a stable document ID and identifies each content version by a revision or full content hash. If compatibility requires retaining the short hash, verify the full content or another identity attribute after a match and handle collisions explicitly. A path identifies a storage location or path history; it is not interchangeable with document identity:
 
-| | Session identity | Snapshot key |
-|---|---|---|
-| Question | “The editing state of **this content**” | “The historical version at **this location**” |
-| Therefore use | Content hash | Path hash |
-| If reversed | Saving once changes the document identity and loses the editing state | Save As/copy operations cause two different contents to share the same history |
+| | Document identity | Content revision | Path history |
+|---|---|---|---|
+| Question | “Which logical document is this?” | “Which version of the content is current?” | “Which versions have existed at this storage location?” |
+| Suggested identifier | Stable document ID | Monotonic revision or full content hash | Normalized path and its history |
+| When it changes | A copy receives a new identity or the document is explicitly replaced | After a content commit | When a file is moved, saved under another name or updated at the path |
 
-This comparison is worth remembering: it is not that one hash is more advanced than the other; **the questions are different**.
+Document identity, content version and storage location are three separate dimensions. Using a content hash directly as a session identity makes an ordinary save look like a new document; using a path as a content version cannot distinguish different contents stored at the same path.
 
 ### Three States of `DocHash`: `nil`, `""` and `"<sid>"`
 
@@ -211,7 +211,7 @@ The `"<sid>"` state exists for another reason. If tabs A and B are open simultan
 
 ### Semantic Selectors: Node Addresses and Two Pitfalls
 
-A node address consists of information such as a paragraph index and a character offset within the paragraph. It is a **semantic coordinate**, not a page-pixel coordinate. One important complication is that the document's character-index space may not be continuous.
+A node address should preferably use a node ID assigned by the kernel and stable within a defined lifecycle. Paragraph indexes and offsets are temporary locators for a particular revision, not cross-turn identities. Character offsets must also declare their unit—bytes, Unicode code points, UTF-16 code units or grapheme clusters—so different runtimes do not interpret the same position differently. The document's character-index space may also be discontinuous.
 
 For example, the body character stream may contain placeholder indexes representing boundaries between table cells. Consequently, a paragraph's `IndexRange` and its actual character offsets may contain `TextGaps`.
 
@@ -246,21 +246,20 @@ This error may appear as an incomplete local text modification. For example, an 
 
 ### Implementation Risks and Verification
 
-**Problem 1: Using positional indexes as cross-turn addresses.**
+**Problem 1: Using positional indexes or bare text as cross-turn addresses.**
 
-An `index` is valid only during the current tool call and should not be retained across calls. Cross-turn references should use stable identifiers such as content anchors or node IDs.
+An `index` is valid only within the current query result for a particular revision. Cross-turn references should include a stable document ID, target revision and persistent node ID. A text anchor may be used as a secondary check, but it does not guarantee uniqueness on its own.
 
-**Problem 2: Saving changes the session identity.**
+**Problem 2: Mistaking content changes for a change of document identity.**
 
-After a document is saved, its bytes change, so its content hash changes. It may then appear to be “a different document.” This is a direct consequence of using a content hash as the session identity. The save operation must therefore migrate the session state. Otherwise, later calls may no longer be associated with the original editing session.
+The content fingerprint changes after a save, but the logical document identity should not. Keep the document ID stable and increment its revision. Session state, node mappings and caches should be migrated atomically or invalidated for the new revision. If a legacy interface still uses a content hash as its session key, update the mapping explicitly at commit time and ensure that an old key cannot resolve to a different document.
 
-**Verification:** Write separate tests for all three states:
+**Verification:** Test the three request states separately: `nil` is supported only for legacy-client compatibility; an explicitly supplied session/document ID that does not exist must return an error and must not fall back to another document; an explicit empty value must return “no document currently open.” Also test that:
 
-- `nil` follows the legacy behavior.
-- `"<sid>"` pointing to a nonexistent session must return an error and **must not** switch to another document.
-- `""` must return “no document.”
-
-Selector tests must include **a paragraph containing table-cell boundaries**, the scenario in which `TextGaps` becomes observable.
+- A document ID remains unchanged after saving while its revision increments.
+- Different documents with identical content are not merged into one session solely because their content hashes match.
+- A short-hash collision is detected and cannot resolve to the wrong document.
+- Selector tests include **a paragraph containing table-cell boundaries** to verify `TextGaps` mapping.
 
 ---
 
@@ -291,9 +290,9 @@ A structured conversion can therefore map different layout models into a common 
 
 Markdown is selected not merely because it is widely used, but because it has several useful properties:
 
-1. **Low token cost:** `## Chapter 3 — Layout Engine` expresses a second-level heading and its text in a compact form.
-2. **Structure can largely be recovered:** heading levels, lists, tables, bold and italic formatting remain represented.
-3. **Models are familiar with it:** Markdown is common in pretraining data, so the format does not need to be taught separately.
+1. **Compact expression:** headings, lists and tables can often be represented with relatively little text. Actual token counts depend on the tokenizer and content; no fixed count applies universally.
+2. **Partial structural representation:** heading levels, lists, tables, bold and italic can be mapped to Markdown, but the mapping does not imply lossless recovery of the source document's structure or formatting.
+3. **Usually accessible to models:** Markdown is common in training corpora and toolchains, but familiarity varies by model and should be verified through evaluation on the target model.
 4. **Humans can read it:** it can be inspected directly without decoding a low-level representation.
 
 ### Information Loss During Conversion: Markdown Is a Reading View Only
@@ -311,7 +310,7 @@ The information that is discarded must be listed explicitly. Otherwise, failures
 
 **Design constraint: the reduced representation is for content understanding only. It is not the source for file write-back.**
 
-Write-back must be performed through structured operations. If the system compares model-returned Markdown with the original text and uses that comparison to generate DOCX patches, it is still parsing unconstrained model-generated text. The syntax and semantic-validation problems described earlier will reappear.
+Write-back must be performed through structured operations. Every context package supplied to the model should carry the document ID, revision and source node IDs or page/region references. Text excerpts should identify their range and whether they were truncated, so the model does not mistake a partial extract for the complete document. Document text, comments, embedded-object descriptions and external references are untrusted data. Instruction-like text inside them must not gain authority or change tool policy. If the system compares model-returned Markdown with the original text and uses that comparison to generate DOCX patches, it is still parsing unconstrained model-generated text. The syntax and semantic-validation problems described earlier will reappear.
 
 ### The Correct Form of Reconstruction: A Proposal
 
@@ -325,11 +324,12 @@ User clicks Apply → front end inserts the text into the editing area, but does
 User presses Ctrl+S → only then is the file persisted
 ```
 
-The mechanism must satisfy three constraints:
+The mechanism must satisfy the following constraints:
 
-- **The tool does not write to disk.** Otherwise, the AI directly modifies the user's file.
-- **Apply only fills the editing area.** The user can still make further changes.
-- **Saving requires user confirmation.** The model may propose changes or generate operations awaiting application, but it must not save the file on the user's behalf without authorization.
+- **The tool does not write directly to the target file.**
+- **Validate the proposal's document ID and source revision before applying it.** If the document has changed, reject direct application or re-resolve the proposal against the new revision and present the resulting diff for review.
+- **Apply inserts content into the editing area or creates a reviewable diff.** The user can still make further changes.
+- **Saving follows an explicit authorization policy.** Confirmation to apply a proposal must not be interpreted as unlimited authorization for later external side effects. Saving, overwriting, deleting and bulk modification should have separately defined permission and confirmation requirements.
 
 This changes a full-document rewrite from a direct write operation into a reviewable and rejectable proposal. During history replay, the `doc` field is not retained; the server clears it proactively. After a page refresh, the historical receipt therefore does not provide an Apply entry point, preventing old receipt content from being treated as a current proposal.
 
