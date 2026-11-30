@@ -601,12 +601,12 @@ Byte-for-byte equality is not an appropriate universal criterion for a document 
 | Difference | Acceptable? |
 |---|---|
 | Self-closing `<a/>` versus `<a></a>` | Yes; semantics are equivalent |
-| Attribute order changes | **Not in this repository**; ordered attributes are preserved |
+| Attribute order changes | Yes; XML attribute order has no semantic significance |
 | Namespace-prefix changes | Semantically possible, but should be minimized |
 | Indentation or line-ending changes | Yes, except in regions governed by `xml:space="preserve"` |
 | Removal of an unused part | **No**; some applications depend on it |
 
-Tests should therefore use **structural comparison**: parse the result into a DOM and compare node names, ordered attributes and text. They should not compare raw bytes. The repository's `catalog_both_test.go` and `pdf_fidelity_test.go` follow this approach.
+Tests should therefore use **structural comparison**: parse the result into a DOM and compare element and attribute names, attribute values and text, without treating attribute order as significant. They should not compare raw bytes. The repository's `catalog_both_test.go` and `pdf_fidelity_test.go` should be understood according to the objects they actually compare; they do not establish that XML attributes are ordered.
 
 ### Implementation Risks and Verification
 
