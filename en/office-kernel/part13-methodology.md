@@ -56,7 +56,7 @@ The correctness of rendered output requires appropriate verification metrics. Sc
 | Character width | Medium | “中” in 12 pt SimSun should be approximately 12 pt wide |
 | Pixels | Low | Use primarily for visual regression |
 
-The repository's `*_test.go` tests use numeric assertions such as `wantY: 123.45` to verify layout results, rather than treating whether an individual pixel is colored as the primary criterion.
+The companion document-engine codebase uses `*_test.go` tests with numeric assertions such as `wantY: 123.45`, rather than treating whether an individual pixel is colored as the primary criterion. The present manuscript repository does not contain those Go source files or tests; test names, assertion values and coverage must be checked against a pinned version of the companion codebase.
 
 ### Tolerance
 
