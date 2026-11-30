@@ -296,9 +296,8 @@ The extension alone is not sufficient. A heuristic detection process can be used
 
 ```
 1. Read the first N lines (for example, 30).
-2. For each candidate delimiter, count the fields in every line.
-3. If a delimiter produces at least two fields and the field count
-   is consistent (or frequently consistent) across rows, classify as CSV.
+2. For each candidate delimiter, use a record parser that recognizes quoted fields, doubled-quote escapes (`""`) and line breaks inside quoted fields. Count fields in logical records; do not simply count delimiter characters in raw lines.
+3. If a delimiter produces at least two fields in multiple logical records and the field count is reasonably consistent across records, classify the file as a CSV candidate.
 4. Plain text with no delimiter or only one column is not classified as CSV.
 ```
 
