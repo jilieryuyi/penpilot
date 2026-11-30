@@ -196,7 +196,7 @@ Architecture evolution is therefore not a simple replacement process. It produce
 - **Pure front-end parsing:** `ui/src` contains 38 files, and `lib/` contains API, preferences, AI models, recents and RAG code. There is no OPC unpacking or format parsing. This generation left no implementation remnants; its absence is the evidence.
 - **WASM:** `examples/wasm/main.go` remains as a minimal `syscall/js` example (`office "penpilot"` plus `ExportText` and `ExportImages`). It is the example entry point from the period when the entire kernel was compiled to WASM.
 
-The historical status of a deleted implementation cannot be inferred from the current code structure alone. Such conclusions should be supported by both historical records and the current repository: check the design record and verify that the corresponding implementation has actually been removed.
+The historical status of a deleted implementation cannot be inferred from the cited source snapshot alone. Such conclusions should be supported by both historical records and the cited source snapshot: check the design record and verify that the corresponding implementation has actually been removed.
 
 **5. Distribution of work across the current layers.**
 
@@ -334,7 +334,7 @@ Retaining LDL2 was an explicit architectural decision. It allowed the front-end 
 
 ### Engineering Analysis: Four Independent Decoders for the Same Protocol
 
-LDL2 has **four independent decoders** in the repository. This resulted from the history of different runtime forms and export paths: during the WASM era, `render/`, `display/viewer/` and `editor/js/` each needed replay functionality, while Go-side HTML export later embedded another implementation.
+LDL2 has **four independent decoders** in the associated source repository. This resulted from the history of different runtime forms and export paths: during the WASM era, `render/`, `display/viewer/` and `editor/js/` each needed replay functionality, while Go-side HTML export later embedded another implementation.
 
 The work plan `openspec/changes/add-editor-pdf-support/tasks.md` records the synchronization requirement:
 
