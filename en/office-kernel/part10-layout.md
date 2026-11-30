@@ -937,6 +937,51 @@ The 25 MB PPT input that caused 1.44 GB of allocation represents 58× expansion.
 
 ---
 
+## 11.14 Unicode Line Breaking, Grapheme Boundaries and Shaping {#ch-11-14}
+
+Text layout involves three boundaries that are easy to conflate: user-perceived character boundaries, Unicode line-break opportunities and glyph-cluster boundaries produced by font shaping. They are not equivalent. Splitting strings directly by UTF-8 bytes, Unicode code points or simple character arrays can break combining sequences, emoji sequences, cursive scripts and shaping results.
+
+### What the Three Mechanisms Define
+
+| Mechanism | Main question | Relevant specification or component |
+|---|---|---|
+| Grapheme segmentation | Which code points form one user-perceived character unit? | Unicode UAX #29 |
+| Line-break opportunities | At which positions may a line break be considered? | Unicode UAX #14 |
+| Glyph shaping | How does a character sequence map to glyphs, positions and cluster information? | OpenType shaping; commonly implemented with HarfBuzz |
+
+UAX #14 defines line-break opportunities; it does not select the final break for a particular line width. The actual break also depends on font metrics, paragraph constraints, punctuation rules and the layout algorithm. Grapheme boundaries from UAX #29 cannot replace line-break rules either: a grapheme cluster should generally remain intact, but whether a break is permitted between adjacent clusters is still determined by line-breaking rules.
+
+### Connecting Shaping Results to Line Layout
+
+For Arabic, Indic scripts and Latin text containing ligatures, the mapping from characters to glyphs is not one-to-one. Shaping may change glyph count, glyph widths and positioning relationships. A line-breaking algorithm must therefore not assume that every Unicode code point corresponds to an independent drawing unit with a fixed width.
+
+A robust conceptual pipeline is:
+
+1. Determine paragraph direction and language context required for bidirectional processing.
+2. Organize text runs by grapheme clusters and script boundaries, avoiding splits inside combining sequences.
+3. Invoke font shaping to obtain glyph sequences, cluster mappings and metrics.
+4. Generate candidate break opportunities using UAX #14 and format-specific tailoring.
+5. Map candidate breaks to safe cluster boundaries and calculate line capacity using actual glyph advances.
+6. After selecting a break, reshape affected fragments with the correct context rather than reusing glyph connections that crossed the break.
+
+This is a conceptual separation of responsibilities. Implementations may cache shaping results, but cache keys should account for the text run, font, size, language, script, direction, OpenType features and relevant context. Caching glyph widths by text alone can produce incorrect hits after font substitution, direction changes or feature changes.
+
+### Chinese Typography and Unicode Rules
+
+Chinese typography also requires punctuation constraints, hanging punctuation, compression and line-head/line-end rules. These are generally layout policies applied on top of Unicode line-break opportunities. An implementation should distinguish:
+
+- Candidate breaks supplied by Unicode rules;
+- Prohibited breaks imposed by the document format or typography specification;
+- Product policies for hanging, compression and overflow;
+- The final break determined by line width and glyph metrics.
+
+It is incorrect to describe “a break is allowed between any two Han characters” as an unconditional rule. Punctuation, non-breaking spaces, combining sequences, inline objects and language-specific rules can all change the candidate set.
+
+### Verification Corpus
+
+A line-breaking test corpus should include combining marks, variation selectors, regional-indicator flags, ZWJ emoji sequences, Arabic joining, Indic scripts, mixed-direction text, mixed Chinese and Western punctuation, and long unbreakable runs. Tests should verify at least three properties: no break falls inside a prohibited cluster; line-width calculation uses metrics consistent with final rendering; and logical text extraction order is not confused with visual display order.
+
+
 ## Chapter Summary
 
 1. The layout pipeline consists of multiple stages, each with different input dependencies and cache-invalidation conditions.
