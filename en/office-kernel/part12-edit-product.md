@@ -693,6 +693,56 @@ Packaging: electron-builder packages for the target platform
 
 ---
 
+## 13.11 Edit Transactions, Undo/Redo and Operation Semantics {#ch-13-11}
+
+Editing operations change more than the currently visible content. They may affect node relationships, style inheritance, resource references, pagination and pending-save state. If the interface directly mutates several underlying objects and updates dirty flags and undo records separately, partial success, inconsistent state or unreliable recovery can result. Editing operations need explicit semantic boundaries and a transaction that manages their effects together.
+
+### Operation Model
+
+A user intent should be represented as a verifiable semantic operation, rather than treating mouse events or widget state as persistent document changes. An operation should describe at least:
+
+- The target document and stable address of the target node;
+- The operation type and parameters;
+- The document revision or preconditions on which execution depends;
+- The affected semantic objects and relationships;
+- The execution result, diagnostics and optional inverse-operation data.
+
+For example, “insert text into a paragraph” should specify the insertion position and text. Caret movement, scrolling and selection highlighting are interface state and must not be recorded as document-content changes.
+
+### Transaction Boundaries and Atomicity
+
+A compound edit may involve several low-level changes, such as deleting a selection, splitting text runs, inserting a new run and updating relationships. Before commit, the transaction should validate all preconditions and update the model, revision and affected derived state within one atomic boundary.
+
+If a transaction fails, the system must restore the pre-commit state. It must not leave modified nodes alongside stale indexes or resource references. Large operations may be computed in batches, but their externally visible commit boundaries must remain explicit. If partial commits are permitted, they should be defined as separate transactions rather than implicit partial success.
+
+### Undo and Redo
+
+Two common implementation approaches are:
+
+| Approach | Basic mechanism | Main trade-off |
+|---|---|---|
+| Inverse operations | Retain enough information to restore the previous state and apply an inverse | Saves full-snapshot space, but inverse operations must be correct |
+| State snapshots | Save the model or affected local state before and after an operation | Direct restoration, but higher storage cost |
+
+A practical system may combine them: compact operation records for ordinary text edits and snapshots of the necessary scope for complex structural changes. In either case, undo records must cover affected relationships and resources, not merely the visible text.
+
+Redo should replay a validated semantic operation or restore its deterministic result. It should not simply replay old mouse events, because event coordinates and interface state may have changed. A new document modification normally invalidates the redo branch after the current undo position; this rule must be consistent across the interaction and persistence layers.
+
+### Relationship to Collaboration and Persistence
+
+Undoing a local operation is not the same as undoing an operation already observed by other collaborators. In a collaborative environment, an inverse operation may conflict with subsequent edits and must be revalidated against operation semantics, revisions and conflict policies. A local undo stack must not be treated as a distributed operation log.
+
+Saving should commit a model state that has passed transaction validation and record its corresponding revision. If edits continue while a save is in progress, the system must distinguish the saved revision from the current in-memory revision. Otherwise, completion of an older save could incorrectly clear the dirty state of newer edits.
+
+### Verification
+
+- Verify preconditions, successful results and rollback for each operation type;
+- Verify that execute-then-undo restores the model under the defined equivalence relation;
+- Verify that execute-undo-redo produces the same semantic result;
+- Cover compound operations across paragraphs, cells, resource references and style inheritance;
+- Verify revision and dirty-state handling when saving overlaps with editing;
+- In collaborative scenarios, verify conflict detection for undo rather than treating it as a local stack rollback.
+
 ## Chapter Summary
 
 1. A run is a basic fragment carrying local text formatting. When formatting only part of a run, split it at the selection boundaries.
