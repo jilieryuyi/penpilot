@@ -172,7 +172,7 @@ The system must therefore distinguish three types of address information, used r
 | **Semantic selector** (node address) | “**Which location** in the document?” | High; does not drift with ordinary edits | Node is deleted |
 | **Geometry** (hit map / page box) | “**Which position** on the screen?” | Very low | Any re-layout |
 
-The key constraint is: **the three address types must be queried through their corresponding interfaces and must not be mixed**. This is the AI-specific application of the distinction already introduced in [10.7]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }}).
+The key constraint is: **the three address types must be queried through their corresponding interfaces and must not be mixed**. Document identity selects the session, the content fingerprint verifies a version, the semantic selector locates a node, and geometry locates a page or screen position. This is the AI-specific application of the distinction already introduced in [10.7]({{ '/en/office-kernel/part09-model.html#ch-10-7' | relative_url }}).
 
 ### Session Identity: Content Hash vs. File Path
 
