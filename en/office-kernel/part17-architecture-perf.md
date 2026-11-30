@@ -696,7 +696,7 @@ This finding indicates that performance analysis should not immediately proceed 
 | `xls` | `.xls` | 2,889,728 | 2,824.1 ms | 81.9 MB |
 | `doc` | `.doc` | 3,140,389 | 1,266.8 ms | 373.9 MB |
 
-Consider the `ppt` row: **a 25 MB input causes 1.47 GB of allocations**—approximately 58 times the input size. This ratio can be used as an anomaly signal. A parser that builds a DOM or AST may commonly allocate around 3–10 times the input size. When the ratio is substantially higher, inspect for repeated data expansion or incorrect length calculations.
+Consider the `ppt` row: **a 25 MB input causes 1.47 GB of allocations**—approximately 58 times the input size. This ratio can be used as an anomaly signal. Allocation ratios vary substantially with file format, parser strategy, retained object model, decompression and decoding work. The current manuscript does not provide a cross-format sample set, so it cannot establish a general allocation range for DOM/AST parsers. The approximately 58× ratio in this sample is an investigation clue, not a universal threshold.
 
 ### Implementation Analysis: Two Amplifiers
 
@@ -777,6 +777,8 @@ The measured results were:
 | `mallocs` | 25,245,275 | **189,690** | −99.2% |
 | `num_gc` | 10 | 0.5 | — |
 
+> The final `num_gc` value of 0.5 cannot be a count from a single run. The original report is not archived with the manuscript, so it is not possible to establish whether this is a multi-run mean or another aggregate. It is retained as a historical transcription and is not interpreted further.
+
 **The approximately 121-fold improvement primarily came from correcting an existing logic error, not from ordinary local tuning.** The report explicitly makes this distinction in its first conclusion, so that gains from fixing incorrect behavior are not mistaken for routine optimization gains.
 
 The third example from the same report is `xls`: **a 28-fold speedup with only a 6.2% reduction in allocations**.
@@ -807,7 +809,7 @@ If these gains are combined into a single performance-improvement figure, it bec
 ```
 range      (=SUM($A$1:$A$2000))       → 1,162.7 ms / 818.35 MB
 rangesheet (=SUM(Data!$A$1:$A$2000))  →    17.35 ms /   4.14 MB
-                                         8.8× time / 198× allocation
+                                         approximately 67.0× by the displayed wall-time values / 198× by allocation; the manuscript's 8.8× figure conflicts with this calculation and requires verification against the original report
 ```
 
 **The same code, the same probe and the same range differ only by the worksheet prefix `Data!`.**
@@ -839,7 +841,7 @@ This paired experiment turns a performance hypothesis into a measurable baseline
 | 4 | Zero-copy single-argument `formulaSUM` (`refTokens` dual loading) | Main cause of the 97.2% allocation reduction in `rangesheet` | Low |
 | 5 | Preallocate `tableCells` | Main cause of the 25.4% allocation reduction in `lookup` | None |
 | 6 | Replace `tableRowNumbers` with a bitmap (`[]bool`) | Removes `map[int]struct{}` and `sort.Ints` | Low |
-| 7 | Add the `rangesheet` probe tier | Makes the 8.8× difference a regression-gate metric | None |
+| 7 | Add the `rangesheet` probe tier | Makes the workload contrast a regression-gate metric | None |
 
 The common feature of items 1 and 2 is that maps are moved from function-local scope to package-level variables. Reconstructing a `map[string]int` on every evaluation creates a fixed overhead that is easy to overlook. Even if one operation takes only hundreds of nanoseconds, repeating it 500,000 times can accumulate into hundreds of milliseconds.
 
@@ -914,26 +916,28 @@ The sample is `nvshen.pdf`: 1,316,582 bytes, 178 pages, a mixed text/image scann
 | Wall time per round | **34,180.7 ms** | **8,971.7 ms** | −73.8% |
 | Cumulative allocation per round | **4,522.0 MB** | **1,344.8 MB** | −70.3% |
 | Allocation count per round | **468,270,409** | **3,978,575** | **−99.15%** |
-| GC cycles | 350 | 122 (steady state 57–59) | −65% |
-| Peak resident heap | 62.8 MB | 34.2 MB | −45.5% |
+| GC statistic (definition pending) | 350 | 122 (steady state 57–59) | −65% |
+| `peak_mb` (reported peak metric; definition pending) | 62.8 MB | 34.2 MB | −45.5% |
 | **Post-GC heap usage (report metric)** | **13.96 MB** | **14.17 MB** | **Approximately unchanged** |
 
 The final two metrics should be considered together:
 
-- **Cumulative allocation fell by about 70%, while the post-GC heap figure in the report remained almost unchanged** (13.96 → 14.17 MB). This indicates a change in cumulative allocation behavior, not necessarily in the process's resident footprint. A post-GC heap figure must not be equated with process RSS or operating-system resident memory. The result indicates a change in cumulative allocation behavior, not necessarily in the process's resident footprint.
+- **Cumulative allocation fell by about 70%, while the post-GC heap figure in the report remained almost unchanged** (13.96 → 14.17 MB). This indicates a change in cumulative allocation behavior, not necessarily in the process's resident footprint. A post-GC heap figure must not be equated with process RSS or operating-system resident memory.
 - Of the 468 million allocations before optimization, approximately **100 million were one-time objects created by per-pixel interface boxing**. They did not survive a GC cycle, but each incurred allocation and later collection costs.
 
 The relationship between `mallocs` and post-GC heap usage can help characterize allocation behavior. A very high allocation count alongside a small post-GC heap figure (approximately 468 million allocations and 14 MB in this sample) is consistent with many short-lived objects. These two metrics alone do not identify their source; pprof data and the corresponding code paths are still required.
 
 ### Implementation: Staged A/B Tests with Attribution to Symbols
 
-| Stage | Optimizations included | Wall time | Allocation | Allocation count | GC |
+| Stage | Optimizations included | Wall time | Allocation | Allocation count | GC statistic (definition pending) |
 |---|---|---:|---:|---:|---:|
 | Baseline | — | 34,180.7 ms | 4,522.0 MB | 468,270,409 | 350 |
 | A | #1 | 20,897.1 ms | 2,535.3 MB | 104,751,042 | 249 |
 | B | #1–#3 | 16,477.5 ms | 2,510.2 MB | 103,800,627 | 170.7 |
 | C | #1–#5 | 9,992.7 ms | 2,125.5 MB | 3,030,936 | 143.7 |
 | D | #1–#8 | **9,858.9 ms** | **1,325.7 MB** | **3,028,287** | **79.3** |
+
+> **Metric-definition note:** The GC column contains non-integer values such as 170.7, 143.7 and 79.3, which cannot be interpreted as counts from a single run. Because the source report and per-run records are not archived with the manuscript, the aggregation method cannot currently be verified. These figures are retained only as transcribed historical values; no GC-count reduction is inferred from them. The `peak_mb` field is also retained under the report's name because its sampling target and definition require confirmation from the original report.
 
 The change from B to C is particularly important: **wall time fell by 39.4%, allocation by 15.3%, and allocation count by 97.1%**. The time reduction tracks the allocation-count reduction more closely, indicating that interface boxing was a major source of overhead in this stage.
 
