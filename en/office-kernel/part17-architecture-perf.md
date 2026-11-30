@@ -25,6 +25,8 @@ goals:
 
 The preceding chapters introduced the principal design and implementation of the system. This chapter examines how the document-processing engine evolved, drawing on code entry points, design comments, performance reports and historical records. It explains the technical problems that motivated each change.
 
+> **Source-evidence scope:** The `cmd/`, `ui/src/` and `editor/js/` paths, file counts and line numbers cited in this chapter come from the companion document-engine source repository, not this manuscript repository. The manuscript repository does not include that source snapshot, and this chapter does not yet pin its repository URL or commit SHA. Readers therefore cannot independently verify those paths, counts or implementation-status claims from this manuscript alone. Before publication, provide the source-repository link, a fixed commit and the verification date; until then, treat these details as project records supplied by the author.
+
 Unlike a static architecture description, an engineering evolution record reveals the context of design decisions, the limitations exposed by previous approaches and the effects of subsequent changes. For example, changes in the runtime environment may require responsibilities to be redistributed among modules; memory peaks during large-document processing may motivate streaming mechanisms; and incremental reflow requires its invalidation conditions and regression tests to be verified.
 
 This chapter draws primarily on six categories of implementation materials and historical records. The code paths in the table identify the relevant implementations. The source files themselves are not bundled with the current book repository, so readers should verify them against the corresponding source-code revision.
@@ -97,15 +99,15 @@ The two attempts to move processing into the browser failed for different reason
 
 The parser was rewritten in JavaScript. The same `word/document.xml` then had two interpreters: one in Go and one in JavaScript. Both implementations had to be maintained and fixed independently, increasing the risk that their behavior would diverge. Whether rendering differences appeared still depended on their input handling, font environments and drawing rules.
 
-The evidence in the current repository is that `ui/src` contains only 38 files, and `lib/` contains `api.js`, `prefs.js`, `aiModels.js` and `useRecents.js`. There is **no format-parsing implementation**, and `ui/package.json` has no DOCX or PDF parsing dependency.
+In the source snapshot cited by this chapter, `ui/src` contains only 38 files, and `lib/` contains `api.js`, `prefs.js`, `aiModels.js` and `useRecents.js`. There is **no format-parsing implementation**, and `ui/package.json` has no DOCX or PDF parsing dependency.
 
 **Second attempt: use a WASM runtime.**
 
 Instead of rewriting the engine, the Go kernel was compiled to WASM and run in the browser. Logically, there was only one main implementation. However, the approach encountered several constraints (see [18.1](#ch-18-1)):
 
-- A 32-bit address space imposes a **4 GiB limit**, with the practical file-import size constrained to approximately 1 GiB.
+- A 32-bit linear address space has a theoretical **4 GiB ceiling**, but usable memory depends on the runtime and host. In the project's historical target environment, practical file imports were limited to approximately 1 GiB; this is an implementation observation, not a general WebAssembly file-size limit.
 - `SharedArrayBuffer` requires cross-origin isolation (COI) headers, which are not always available from the host.
-- WASM has **no system-font access**, so font loading requires separate paths.
+- The WASM runtime itself does not provide direct access to the host operating system's font filesystem. A browser host can still expose available fonts through CSS and Canvas APIs, but font enumeration, file loading and embedded-font handling require separate mechanisms.
 - The “single implementation” goal was only partially achieved: font parsing was implemented independently in JavaScript (`parseEmbedFonts`) and Go (`File.ensureEmbedFonts`).
 
 The criterion is clear: **WASM solved language duplication but did not solve implementation duplication across runtime locations.** When the same processing logic is maintained in multiple implementations, additional compatibility tests and synchronization mechanisms are required; otherwise, differences can accumulate over time.
@@ -121,7 +123,7 @@ Browser: decode LDL2 → draw to canvas → return hit-test/edit intent
 
 “Front-end/back-end consistency” consequently changed from a **code-alignment problem** into a **protocol problem**. LDL2 defines common byte-level semantics for drawing instructions, but different replay backends may still produce different results because of fonts, graphics APIs or device environments. Cross-backend comparison tests remain necessary.
 
-The current server implementation performs document parsing, layout and write-back on the server. The browser receives and replays drawing instructions delivered page by page. The relevant implementation can be examined through the editor interfaces under `cmd/` and `editor/js/canvas-replay.js`.
+The server implementation in the cited source snapshot performs document parsing, layout and write-back on the server. The browser receives and replays drawing instructions delivered page by page. The relevant implementation can be examined through the editor interfaces under `cmd/` and `editor/js/canvas-replay.js`.
 
 > DOCX parsing, layout and write-back all run on the server (`penpilot --editor`). The front end replays only the drawing instructions delivered for each page. The front end no longer contains a WASM runtime and no longer unpacks OPC or exports DOCX locally.
 
