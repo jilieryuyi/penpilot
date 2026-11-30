@@ -88,7 +88,7 @@ PenPilot 的处理链路覆盖文档生命周期的主要阶段：
 
 1. **能力等级不等于当前接入状态。** Markdown、HTML 和纯文本登记在流式世界，能力上限为 fullEdit，但当前使用静态预览路径，不提供编辑器内编辑。应分别通过 Openable、Integrated 和 Editable 等能力判定判断打开、引擎接入与编辑状态。
 2. **可编辑不代表能够写回源格式。** DOC、MOBI、AZW3、LIT 和 CHM 等格式在打开时映射到 OOXML 内容模型，保存结果为 DOCX；PPT 和 CSV 也不提供原格式写回。
-3. **inkAnnotation 是能力上限，不代表所有格式均已实现全部操作。** 当前 PDF 提供批注、墨迹、表单及增量保存；OFD 提供批注、墨迹及整包重打包写回。DjVu、CBZ、CBR 和 PDG 目前以渲染和只读访问为主。四个固定页格式均未接入表单：formFill 在固定页世界一律按未接入拒绝。
+3. **inkAnnotation 是能力上限，不代表所有格式均已实现全部操作。** 当前 PDF 提供批注、墨迹、表单及增量保存；OFD 提供批注、墨迹及整包重打包写回。DjVu、CBZ、CBR 和 PDG 目前以渲染和只读访问为主。表单填写仅由 PDF 接入；OFD、DjVu、CBZ、CBR 和 PDG 均未接入该能力，针对这些格式的 formFill 操作按 not_integrated 拒绝。
 
 ## 5. 文档世界与能力等级
 
