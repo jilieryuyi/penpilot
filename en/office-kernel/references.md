@@ -103,4 +103,9 @@ Conclusions marked [EXPERIMENT] are valid only when the following conditions are
 3. **Consistent rendering environment:** Use the same rendering backend and DPI. Pixel-level comparison is meaningful only when the rendering environment is consistent.
 4. **Explicit software versions:** Record the exact versions of the tested software, such as Word, LibreOffice, and Acrobat.
 
+5. **Experimental traceability:** Preserve raw measurements, sample SHA-256 values, code commit IDs, build flags, environment details and correctness assertions. Performance figures in the text should link to their records; summary numbers or screenshots alone do not constitute a complete evidence chain.
+6. **Explicit statistical method:** Measure cold starts and warm runs separately, retain per-run data, and define whether a reported value is a mean, median, percentile or peak. Do not report percentiles with unjustified precision when the sample size is insufficient.
+7. **Classify conclusions:** Distinguish reproducible results, observational results and design expectations. Results that have not been independently repeated must not be presented as stable performance gains.
+
+
 If these conditions are not maintained, experimental results should be used at most to compare semantic and geometric consistency. They should not be used to claim pixel-level equivalence.
