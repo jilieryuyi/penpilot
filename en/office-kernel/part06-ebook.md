@@ -53,7 +53,7 @@ OEBPS/*.xhtml                 ← reading content
 | Structure | Purpose | Common pitfall |
 |---|---|---|
 | `<metadata>` | Title, author, language and identifier | If there are multiple `dc:identifier` elements, use `<meta refines>` to identify the primary one. |
-| `<manifest>` | Maps id → href → media type | `href` is **relative to the OPF file** and must be resolved with `path.Join`. |
+| `<manifest>` | Maps id → href → media type | `href` is a **URL reference relative to the OPF Package Document**. Resolve it using URL/IRI base-resolution rules, then map the resolved path to a ZIP member; `path.Join` is not a substitute. |
 | `<spine>` | Reading order (list of idref values) | An item with `linear="no"` is not part of the main reading sequence. |
 | `<guide>` | Navigation entry points in older publications | Deprecated, but still present in some publications. |
 
@@ -62,12 +62,12 @@ OEBPS/*.xhtml                 ← reading content
 EPUB 2 uses `toc.ncx` (`navMap` containing nested `navPoint` elements). EPUB 3 uses `nav.xhtml` (an `<ol>` inside `<nav epub:type="toc">`).
 
 ```
-Prefer nav.xhtml when present; otherwise use toc.ncx.
-If the two chapter structures disagree, use the spine as the basis for
-reconstructing the reading order.
+EPUB 2: the spine's toc attribute identifies the NCX document.
+EPUB 3: the manifest item with properties="nav" identifies the navigation document.
+The spine defines reading order; nav/NCX describes the table-of-contents hierarchy.
 ```
 
-The mere presence of a navigation file does not establish that it is the active source of navigation. An EPUB 3 file may retain `toc.ncx` for compatibility. The actual navigation structure must be determined from the package document's relationships and the requirements of the EPUB version.
+The mere presence of `nav.xhtml` or `toc.ncx` does not establish which navigation document is active. EPUB 2 associates the NCX through the spine's `toc` attribute; EPUB 3 identifies the navigation document through a manifest item with `properties="nav"`. The spine defines linear reading order, while the navigation document describes the table-of-contents hierarchy. If they differ, the spine must not be used as a substitute for reconstructing the TOC hierarchy.
 
 ### Rendering Pipeline
 
@@ -222,7 +222,7 @@ The starting value of `recindex` and its relationship to image records must be i
 | Do not truncate to `textLength` | Garbled text at the end | Truncate to the declared length |
 | Calculate `recindex` from zero | Every image is shifted by one | Start from 1 |
 | Assume `textEncoding` is UTF-8 | Western text is garbled | Read the field |
-| Fail to skip EXTH padding | Subsequent fields are misaligned | Align each record to 4 bytes |
+| Misread EXTH length or trailing padding | Subsequent fields are misaligned | Read records by their declared lengths; apply four-byte alignment only to the EXTH block's trailing padding |
 
 ### Engineering Analysis: Record-Level Error Isolation
 
