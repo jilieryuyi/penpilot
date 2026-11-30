@@ -584,7 +584,7 @@ slide 上 <p:ph type="title"/>  →  layout 上同名 ph  →  master 上同名 
 ```
 ① 打开原包（不重建！）
 ② 只替换被修改的 part 字节
-③ 若新增 part：写字节 → 追加 rel → 追加 ContentType Override
+③ 若新增 part：写入字节 → 追加 rel → 确保 `[Content_Types].xml` 中存在适用的类型声明（必要时新增 `Default` 或 `Override`）
 ④ 若删除 part：删字节 → 删 rel → 视情况删 Override
 ⑤ 保留其余所有未修改 part（包括 media）；对需要重新序列化的未知 XML，应尽可能保留节点、属性和值
 ⑥ 重新打包（可以用原压缩方法，不必重压全部）
