@@ -5,6 +5,7 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP = {".git", "_site", ".jekyll-cache", "node_modules", "vendor"}
@@ -80,9 +81,20 @@ def scan(path):
 
 def main():
     for p in ROOT.rglob("*"):
-        if p.is_file() and p.suffix.lower() in {".md", ".html", ".css", ".svg"} and not any(x in SKIP for x in p.parts):
+        if not p.is_file() or any(x in SKIP for x in p.parts):
+            continue
+        if p.suffix.lower() in {".md", ".html", ".css", ".svg"}:
             scan(p)
-    print(f"Local asset references checked: {checked}; missing: {len(errors)}")
+        if p.suffix.lower() == ".svg":
+            try:
+                root = ET.parse(p).getroot()
+                if root.tag.rsplit("}", 1)[-1].lower() != "svg":
+                    errors.append(f"{p.relative_to(ROOT)}: root element is not svg")
+                if not root.attrib.get("viewBox"):
+                    errors.append(f"{p.relative_to(ROOT)}: SVG has no viewBox; responsive scaling may fail")
+            except (ET.ParseError, OSError) as exc:
+                errors.append(f"{p.relative_to(ROOT)}: invalid SVG XML: {exc}")
+    print(f"Local asset references checked: {checked}; SVG files parsed: {sum(1 for p in ROOT.rglob('*.svg') if p.is_file() and not any(x in SKIP for x in p.parts))}; missing/invalid: {len(errors)}")
     for e in errors:
         print("ERROR:", e)
     return 1 if errors else 0
